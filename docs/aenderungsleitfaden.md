@@ -25,6 +25,15 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Das Verhalten bei breiten Fenstern ändern | `project.godot` | `window/stretch/aspect` | `expand` zeigt mehr Hintergrund |
 | Stein-Art-IDs oder Anordnung ändern | `data/layouts/` | Layout-JSON-Dateien | Kommt mit T13 |
 
+## Log und Ereignisse (Autoloads)
+
+| Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
+|---|---|---|---|
+| Das Präfix einer Log-Meldung ändern | `autoload/game_log.gd` | `PREFIX_INFO`, `PREFIX_WARN`, `PREFIX_ERROR` | Wirkt auf alle Ausgaben dieser Stufe |
+| Ein neues Log-Level ergänzen (z. B. DEBUG) | `autoload/game_log.gd` | neue Funktion | Nach dem Muster von `info()` ergänzen |
+| Ein neues Spielereignis ergänzen | `autoload/game_events.gd` | neue `signal`-Zeile | Nur Deklaration, keine Logik |
+| Einen Autoload ein- oder ausschalten | `project.godot` | Abschnitt `[autoload]` | `*` vor dem Pfad = aktiv |
+
 ## Regeln, Tests, Werkzeug
 
 | Ich möchte ... | Datei | Konstante / Funktion | Hinweis |

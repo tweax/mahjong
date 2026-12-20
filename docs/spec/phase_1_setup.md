@@ -70,7 +70,8 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. Skripte ohne `class_name`. 2. Autoloads eintragen. 3. Aufruf in der Hauptszene testen. 4. Handbuch: Was ist ein Autoload, was ist ein Signal.
 - **Akzeptanzkriterien:** `GameLog.info("test")` erscheint mit Präfix in der Konsole. Beide Autoloads laden ohne Fehler. AK-STD.
 - **Teststrategie:** Manuell in `_ready()` der Platzhalterszene.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Notiz (T06):** Beide Skripte ohne `class_name` angelegt (`extends Node`), in `project.godot` als Autoloads `GameLog` und `GameEvents` eingetragen (aktiviert, `*`-Präfix). Autoload-Syntax und `push_warning`/`push_error` vorher per Context7 für Godot 4.8 geprüft. Teststrategie sinngemäß umgesetzt: Die Platzhalterszene kommt erst mit T07, stattdessen Prüfung mit einer temporären Checkszene (nachher gelöscht, nicht committet): `GameLog.info` erschien mit Präfix `[INFO]` in der Konsole, `warn`/`error` als WARNING/ERROR mit Präfix, beide `GameEvents`-Signale wurden verbunden, ausgelöst und empfangen; Exit-Code 0, beide Autoloads ohne Fehler geladen. Alle 12 Tests bestehen (Exit-Code 0), Secret-Scan besteht (Exit-Code 0). Godot hat für die neuen Skripte `.uid`-Dateien erzeugt; wie bei den früheren Aufgaben mitcommittet. Handbuch-Abschnitt: `docs/handbuch/01_phase_1_setup.md`.
 
 ### T07 – SceneRouter und Platzhalterszenen
 - **Ziel:** Szenenwechsel zwischen Hauptmenü, Spiel und Einstellungen.

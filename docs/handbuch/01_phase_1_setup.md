@@ -242,3 +242,75 @@ Dateinamen.
   alles andere bedeutet Fehler. Skripte und CI können daran erkennen, ob
   der Scan bestanden hat.
   wird.
+
+## T06 – GameLog und GameEvents (Autoloads)
+
+### Was wurde gebaut
+- `autoload/game_log.gd`: das Log-Skript `GameLog`. Es hat drei Funktionen:
+  `info()`, `warn()` und `error()`. Jede Meldung bekommt ein Präfix
+  (`[INFO]`, `[WARN]`, `[ERROR]`), damit man in der Konsole sofort sieht,
+  wie wichtig sie ist.
+- `autoload/game_events.gd`: der Signal-Bus `GameEvents`. Hier stehen nur
+  Signale (Benachrichtigungen) über Spielereignisse, aktuell
+  `game_started` (Spiel beginnt) und `game_finished` (Spiel endet).
+  Absichtlich ohne Logik.
+- `project.godot`: neuer Abschnitt `[autoload]`. Dort sind beide Skripte
+  als Autoloads eingetragen (Zeile beginnt mit `*` = aktiviert).
+
+### Was ist ein Autoload?
+Ein Autoload ist ein Skript, das beim Spielstart **einmalig** geladen wird
+und immer im Hintergrund mitläuft – egal, welche Szene gerade sichtbar ist.
+Godot erzeugt aus dem Skript automatisch einen Node. Im ganzen Spiel ist es
+unter seinem Namen verfügbar: Man schreibt einfach `GameLog.info("...")`,
+ohne die Datei einzubinden. Eingetragen wird ein Autoload in
+`project.godot` (oder im Editor: Projekt > Projekteinstellungen >
+Globals > Autoload). Autoload-Skripte müssen von `Node` erben und haben
+keine `class_name`.
+
+### Was ist ein Signal?
+Ein Signal ist eine Godot-Benachrichtigung: "Etwas ist passiert!". Ein
+Empfänger meldet (connect) eine Funktion an, ein Sender löst das Signal aus
+(emit). Alle Empfänger werden aufgerufen. So bleiben Programme lose
+verbunden: Das Spiel kennt zum Beispiel die spätere Statistik nicht
+persönlich, die Statistik hört nur auf `GameEvents.game_finished`.
+
+### So funktioniert es (Schritt für Schritt)
+1. Spiel starten (oder Testskript laufen lassen). Godot lädt beide
+   Autoloads aus `project.godot`, bevor irgendeine Szene startet.
+2. Irgendwo im Spiel: `GameLog.info("Runde gestartet")` – in der Konsole
+   erscheint `[INFO] Runde gestartet`.
+3. `GameLog.warn("...")` und `GameLog.error("...")` melden als WARNING
+   bzw. ERROR (Godot-Funktionen `push_warning` / `push_error`).
+4. Ereignis senden: `GameEvents.game_started.emit("turtle", "Standard")`.
+5. Ereignis empfangen: in der empfangenden Datei eine Funktion
+   `func auf_spielstart(layout_id: String, theme_id: String) -> void:`
+   anlegen und verbinden:
+   `GameEvents.game_started.connect(auf_spielstart)`.
+
+### Wo ändere ich was?
+- **Präfixe der Meldungen ändern:** `autoload/game_log.gd`, Konstanten
+  `PREFIX_INFO`, `PREFIX_WARN`, `PREFIX_ERROR`.
+- **Neues Log-Level (z. B. DEBUG):** in `autoload/game_log.gd` nach dem
+  Muster der vorhandenen Funktionen ergänzen.
+- **Neues Spielereignis:** in `autoload/game_events.gd` eine neue Zeile
+  `signal ...` nach dem Muster der vorhandenen ergänzen.
+- **Autoloads ein-/ausschalten:** `project.godot`, Abschnitt `[autoload]`
+  (`*` vor dem Pfad = aktiv).
+
+### Typische Änderungen
+- **Ich möchte eine Meldung anders formatiert sehen:** Präfix-Konstanten in
+  `autoload/game_log.gd` anpassen.
+- **Ein neues Modul (z. B. Statistik) soll auf Spielende reagieren:**
+  Funktion mit passendem Dictionary-Parameter anlegen und in `_ready()` mit
+  `GameEvents.game_finished.connect(...)` verbinden. Nichts am Spielcode
+  ändern.
+
+### Begriffe
+- **Autoload:** Beim Start einmalig geladenes Hintergrund-Skript, im ganzen
+  Spiel unter seinem Namen verfügbar (siehe oben).
+- **Signal-Bus:** Eine zentrale Stelle (hier `GameEvents`), an der
+  Ereignisse nur "ausgerufen" werden. Empfänger hören von selbst hin.
+- **emit / connect:** `emit` löst ein Signal aus, `connect` meldet eine
+  Funktion als Empfänger an.
+- **Dictionary:** Eine Tabelle aus Schlüssel und Wert, z. B.
+  `{"won": true}`. Wird für `game_finished` als Ergebnis-Daten benutzt.

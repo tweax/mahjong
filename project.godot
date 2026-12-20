@@ -24,3 +24,11 @@ window/stretch/aspect="expand"
 
 renderer/rendering_method="gl_compatibility"
 textures/canvas_textures/default_texture_filter=2
+
+; Autoloads (T06): Skripte, die beim Spielstart einmalig geladen werden
+; und im ganzen Spiel ueber ihren Namen verfuegbar sind.
+; Das "*" vor dem Pfad bedeutet: aktiviert.
+[autoload]
+
+GameLog="*res://autoload/game_log.gd"
+GameEvents="*res://autoload/game_events.gd"

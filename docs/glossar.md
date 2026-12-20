@@ -29,9 +29,19 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Signal:** Eine Godot-Benachrichtigung. Ein Objekt "sendet" ein Signal
   ("Ich wurde angeklickt!"), andere Objekte haben dafür eine Funktion
   hinterlegt und reagieren darauf. So bleiben Programme lose verbunden.
+  Auslösen heißt `emit`, Verbinden heißt `connect`.
+- **Signal-Bus:** Eine zentrale Stelle, an der Spielereignisse nur
+  "ausgerufen" werden. Im Projekt: `autoload/game_events.gd` (Autoload
+  `GameEvents`) mit den Signalen `game_started` und `game_finished`.
+  Spätere Module (Statistik, Steam) hören auf diese Signale, statt am
+  Spielcode etwas zu ändern.
 - **Autoload:** Ein Programm (Skript), das beim Start des Spiels einmalig
   geladen wird und immer im Hintergrund mitläuft, egal welche Szene gerade
-  sichtbar ist. Zum Beispiel: das Log-Skript `GameLog` (folgt mit T06).
+  sichtbar ist. Im Projekt seit T06: `GameLog` (Log-Ausgabe) und
+  `GameEvents` (Signal-Bus). Eingetragen in `project.godot`.
+- **Dictionary:** Eine Tabelle aus Schlüssel und Wert, z. B.
+  `{"won": true}`. Wird unter anderem für die Ergebnis-Daten von
+  `GameEvents.game_finished` benutzt.
 - **Szene (Scene):** Eine "Bühne" in Godot: eine Datei (`.tscn`) mit allen
   Knoten (Nodes), die sichtbar oder abrufbar sind, z. B. das Hauptmenü.
 - **Node (Knoten):** Ein Baustein einer Szene, z. B. ein Sprite (Bild),
