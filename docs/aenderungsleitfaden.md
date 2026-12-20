@@ -25,6 +25,16 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Das Verhalten bei breiten Fenstern ändern | `project.godot` | `window/stretch/aspect` | `expand` zeigt mehr Hintergrund |
 | Stein-Art-IDs oder Anordnung ändern | `data/layouts/` | Layout-JSON-Dateien | Kommt mit T13 |
 
+## Szenen und Navigation
+
+| Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
+|---|---|---|---|
+| Ändern, wohin ein Button führt | `scripts/ui/main_menu.gd` o. Szenen-Skript | `_on_..._button_pressed()` | Ruft eine `SceneRouter.go_to_...`-Funktion auf |
+| Die Szenenpfade ändern | `autoload/scene_router.gd` | `SCENE_PATH_MAIN_MENU`, `SCENE_PATH_GAME`, `SCENE_PATH_SETTINGS` | Pfad muss auf eine existierende .tscn zeigen |
+| Eine neue Szene ergänzen | `scenes/` + `autoload/scene_router.gd` | neue `SCENE_PATH_...` + `go_to_...`-Funktion | Nach dem Muster der vorhandenen Szenen |
+| Die Texte der Platzhalter ändern | `scenes/*.tscn` | Label-/Button-Text | Nur Anzeige, keine Logik |
+| Ändern, welche Szene beim Start erscheint | `project.godot` | `run/main_scene` | Standard: `res://scenes/main_menu.tscn` |
+
 ## Log und Ereignisse (Autoloads)
 
 | Ich möchte ... | Datei | Konstante / Funktion | Hinweis |

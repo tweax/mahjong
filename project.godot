@@ -12,6 +12,7 @@ config_version=5
 [application]
 
 config/name="Mahjong"
+run/main_scene="res://scenes/main_menu.tscn"
 
 [display]
 
@@ -32,3 +33,4 @@ textures/canvas_textures/default_texture_filter=2
 
 GameLog="*res://autoload/game_log.gd"
 GameEvents="*res://autoload/game_events.gd"
+SceneRouter="*res://autoload/scene_router.gd"

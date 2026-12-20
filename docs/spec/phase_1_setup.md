@@ -81,7 +81,8 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. Autoload. 2. Platzhalterszenen mit Label und Zurück-Button. 3. Startszene = Hauptmenü.
 - **Akzeptanzkriterien:** Zwischen den Szenen wechseln funktioniert ohne Fehler. AK-STD.
 - **Teststrategie:** Manuell, 1920x1080.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Notiz (T07):** Autoload `SceneRouter` (`autoload/scene_router.gd`, ohne `class_name`) mit den drei Funktionen `go_to_main_menu()`, `go_to_game()`, `go_to_settings()` und den Pfad-Konstanten `SCENE_PATH_*`. Wichtiger Befund beim Testen: Ein Szenenwechsel direkt aus `_ready()` der Startszene wird von Godot 4.8 mit "Parent node is busy adding/removing children" abgelehnt; der Router ruft `change_scene_to_file` deshalb per `call_deferred` auf (per Context7-Check als korrektes Godot-4.8-Muster verifiziert, Fehler reproduziert und danach behoben). Drei Platzhalterszenen (`scenes/main_menu.tscn`, `scenes/game.tscn`, `scenes/settings_menu.tscn`) mit Label, Buttons und kleinen Skripten in `scripts/ui/`; `run/main_scene` = Hauptmenü; Autoload in `project.godot` eingetragen. Teststrategie sinngemäß umgesetzt (manuell, headless): temporärer Check-Autoload (nachher entfernt, nicht committet) wechselte Hauptmenü → Spiel → Einstellungen → Hauptmenü; alle drei Wechsel ohne Fehler (leere stderr, Bestätigungsmeldungen der Platzhalter-Skripte). Alle 12 Tests bestehen (Exit-Code 0), Secret-Scan besteht (Exit-Code 0). Godot hat `.uid`-Dateien für die neuen Skripte erzeugt; mitcommittet. Handbuch-Abschnitt: `docs/handbuch/01_phase_1_setup.md`.
 
 ### T08 – GameFrame, Hintergrund und Auflösungs-Testhilfe
 - **Ziel:** Alle Inhalte liegen in einem festen 16:9-Spielbereich. Breitere Fenster (21:9, 32:9) zeigen nur zusätzlichen Hintergrund links und rechts, höhere (16:10) oben und unten. Das Spielfeld ändert sich dadurch nie.

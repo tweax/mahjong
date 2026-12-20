@@ -38,12 +38,26 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Autoload:** Ein Programm (Skript), das beim Start des Spiels einmalig
   geladen wird und immer im Hintergrund mitläuft, egal welche Szene gerade
   sichtbar ist. Im Projekt seit T06: `GameLog` (Log-Ausgabe) und
-  `GameEvents` (Signal-Bus). Eingetragen in `project.godot`.
+  `GameEvents` (Signal-Bus), seit T07: `SceneRouter` (Szenenwechsel).
+  Eingetragen in `project.godot`.
 - **Dictionary:** Eine Tabelle aus Schlüssel und Wert, z. B.
   `{"won": true}`. Wird unter anderem für die Ergebnis-Daten von
   `GameEvents.game_finished` benutzt.
 - **Szene (Scene):** Eine "Bühne" in Godot: eine Datei (`.tscn`) mit allen
   Knoten (Nodes), die sichtbar oder abrufbar sind, z. B. das Hauptmenü.
+- **Szenenwechsel:** Die aktuelle Szene wird durch eine andere ersetzt
+  (Godot-Funktion `change_scene_to_file`). Im Projekt immer über den
+  Autoload `SceneRouter` mit seinen Funktionen `go_to_...`.
+- **Startszene (Main Scene):** Die Szene, die beim Spielstart zuerst
+  geladen wird. Eingestellt über `run/main_scene` in `project.godot`;
+  im Projekt: `scenes/main_menu.tscn`.
+- **Platzhalterszene:** Eine vorübergehende Szene mit nur Text und Buttons.
+  Sie markiert, wo später der echte Inhalt kommt (z. B. `scenes/game.tscn`).
+- **`call_deferred`:** Ein Aufruf, der erst am Ende des aktuellen Bildes
+  ausgeführt wird. Wichtig für Szenenwechsel, damit sie nie mitten im
+  Aufbau einer Szene passieren (Godot würde das mit einem Fehler ablehnen).
+- **`_ready()`:** Eine Godot-Funktion, die einmal aufgerufen wird, wenn ein
+  Knoten und alle seine Kinder bereit sind (Szene vollständig geladen).
 - **Node (Knoten):** Ein Baustein einer Szene, z. B. ein Sprite (Bild),
   ein Button oder eine Fläche. Nodes werden zu Bäumen zusammengesetzt.
 - **Control:** Eine Art von Node für die Oberfläche (Buttons, Labels,

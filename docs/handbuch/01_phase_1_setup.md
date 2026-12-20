@@ -314,3 +314,70 @@ persönlich, die Statistik hört nur auf `GameEvents.game_finished`.
   Funktion als Empfänger an.
 - **Dictionary:** Eine Tabelle aus Schlüssel und Wert, z. B.
   `{"won": true}`. Wird für `game_finished` als Ergebnis-Daten benutzt.
+
+## T07 – SceneRouter und Platzhalterszenen
+
+### Was wurde gebaut
+- `autoload/scene_router.gd`: der Szenenwechsel-Autoload `SceneRouter`. Er
+  hat drei Funktionen: `go_to_main_menu()`, `go_to_game()` und
+  `go_to_settings()`. Die Szenenpfade stehen als Konstanten
+  (`SCENE_PATH_MAIN_MENU`, `SCENE_PATH_GAME`, `SCENE_PATH_SETTINGS`) oben
+  in der Datei.
+- `scenes/main_menu.tscn`, `scenes/game.tscn`, `scenes/settings_menu.tscn`:
+  drei Platzhalterszenen. Jede zeigt einen zentrierten Text (Label) und
+  Buttons. Das Hauptmenü hat "Spiel starten" und "Einstellungen", die
+  beiden anderen einen "Zurück zum Hauptmenü"-Button.
+- `scripts/ui/main_menu.gd`, `scripts/ui/game_placeholder.gd`,
+  `scripts/ui/settings_placeholder.gd`: die kleinen Skripte der Szenen. Sie
+  verbinden die Buttons mit dem SceneRouter und melden beim Laden eine
+  Log-Zeile (hilfreich beim Testen).
+- `project.godot`: zwei neue Einträge. `run/main_scene` legt fest, dass das
+  Spiel im Hauptmenü startet, und im Abschnitt `[autoload]` steht jetzt
+  auch `SceneRouter`.
+
+### So funktioniert es (Schritt für Schritt)
+1. Spiel starten: Godot lädt die Autoloads (inkl. `SceneRouter`) und dann
+   die Startszene `scenes/main_menu.tscn` (eingestellt über
+   `run/main_scene` in `project.godot`).
+2. Klick auf einen Button: Das Signal "pressed" des Buttons ist in der
+   Szene (.tscn) mit einer `_on_...`-Funktion des Szenen-Skripts verbunden.
+3. Die Funktion ruft z. B. `SceneRouter.go_to_game()` auf.
+4. Der SceneRouter wechselt die Szene mit
+   `get_tree().change_scene_to_file(...)`. Der Wechsel ist verschoben
+   (`call_deferred`), damit er nie mitten im Aufbau einer Szene passiert –
+   das wäre ein Godot-Fehler.
+5. Gelingt der Wechsel nicht, meldet der SceneRouter einen Fehler über
+   `GameLog.error(...)`.
+
+### Wo ändere ich was?
+- **Wohin ein Button führt:** das passende Szenen-Skript in `scripts/ui/`,
+  Funktion `_on_..._button_pressed()`.
+- **Szenenpfade:** `autoload/scene_router.gd`, Konstanten `SCENE_PATH_...`.
+- **Texte und Layout der Platzhalter:** die .tscn-Dateien in `scenes/`
+  (Label-Text, Button-Text).
+- **Welche Szene beim Start erscheint:** `project.godot`,
+  `run/main_scene`.
+- **Eine neue Szene ergänzen:** neue .tscn in `scenes/`, im SceneRouter
+  eine neue Konstante und eine neue `go_to_...`-Funktion nach dem Muster.
+
+### Typische Änderungen
+- **Ich möchte eine neue Szene (z. B. Hilfebildschirm):** Datei
+  `scenes/hilfe.tscn` anlegen (Kopie einer vorhandenen Platzhalterszene
+  ist ein guter Startpunkt), im SceneRouter `SCENE_PATH_HILFE` und
+  `go_to_hilfe()` ergänzen, in der Quellszene einen Button verbinden.
+- **Ein Button soll etwas anderes tun:** die `_on_...`-Funktion in
+  `scripts/ui/main_menu.gd` (oder dem jeweiligen Szenen-Skript) anpassen.
+
+### Begriffe
+- **Szene (.tscn):** Eine Datei mit allen Knoten (Nodes) eines Bildschirms,
+  z. B. das Hauptmenü.
+- **Startszene (main scene):** Die Szene, die beim Spielstart zuerst
+  geladen wird. Hier: `scenes/main_menu.tscn`.
+- **Platzhalterszene:** Eine vorübergehende Szene mit nur Text und Buttons.
+  Sie markiert, wo später der echte Inhalt kommt.
+- **Szenenwechsel:** Die aktuelle Szene wird durch eine andere ersetzt
+  (`change_scene_to_file`). Der Inhalt der alten Szene verwirft dabei.
+- **`call_deferred`:** Führt einen Aufruf erst am Ende des aktuellen
+  Bildes aus. Wichtig bei Szenenwechseln, die aus `_ready()` kommen können.
+- **`_ready()`:** Godot-Funktion, die einmal aufgerufen wird, wenn ein Knoten
+  und seine Kinder bereit sind (Szene vollständig geladen).
