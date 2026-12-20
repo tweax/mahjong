@@ -38,7 +38,8 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. `.clinerules` anlegen. 2. `.gitignore` anlegen oder ergänzen (bestehende Einträge behalten). 3. Prüfen: `git ls-files` enthält nichts aus `.godot/`, keine Schlüssel, keine Zugangsdaten. 4. Dateien manuell auf Geheimnisse prüfen (das Scan-Skript kommt erst in T04). 5. Commit `T03: ...` und `git push`, um den Ablauf zu prüfen.
 - **Akzeptanzkriterien:** `.clinerules` ist identisch mit dem Text oben. `.gitignore` enthält alle Pflichtmuster. Commit liegt im Remote. Bei Git-Fehlern wurde gestoppt und gemeldet, nichts erzwungen. AK-STD (soweit schon anwendbar).
 - **Teststrategie:** `git status`, `git log -1`, Remote im Browser ansehen.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Notiz (T03):** `.clinerules` lag bereits als unbegleitete Datei vor und war exakt mit dem geforderten Text identisch (Zeichengleichheit geprüft, inklusive Gedankenstrich in "4.0–4.3"); sie wurde unverändert übernommen und committet. `.gitignore` neu angelegt mit allen Pflichtmustern aus `06_git_und_sicherheit.md`; die Einträge `.clinerules`, `Themes/`, `data/` und `docs/` werden bewusst NICHT ignoriert. `.godot/` war vorher als unbegleiteter Ordner sichtbar und wird durch die neue `.gitignore` ausgeblendet (wie gewünscht nie im Repository). Prüfung `git ls-files`: enthält keinen Eintrag aus `.godot/`, keine Schlüssel oder Zugangsdaten. Manuelle Geheimnisprüfung beider Dateien ohne Befund (Scan-Skript kommt erst in T04). Commit und Push ohne Git-Fehler. Handbuch-Abschnitt: `docs/handbuch/01_phase_1_setup.md`.
 
 ### T04 – Secret-Scan-Skript
 - **Ziel:** Vor jedem Commit automatisch prüfen, dass keine sensiblen Daten im Repository landen.

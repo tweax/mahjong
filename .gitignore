@@ -1,0 +1,28 @@
+# Godot
+.godot/
+export_credentials.cfg
+*.translation.tmp
+# Builds
+build/
+# Geheimnisse und lokale Konfiguration (NIE committen)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets*
+cline_mcp_settings.json
+mcp_settings.json
+steam_appid.txt
+steam/*.local.vdf
+steam/local.*
+steam/output/
+ssfn*
+config.vdf
+# Editor, System, Logs
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.log

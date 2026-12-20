@@ -1,0 +1,4 @@
+# Godot 4.8 Projekt-Regeln WICHTIG!
+- Wir entwickeln in **Godot 4.8 (stable)**.
+- Nutze vor dem Schreiben von Godot-Code immer das Context7 MCP-Tool (`query-docs`) mit der Library-ID `/godotengine/godot-docs`, um aktuelle APIs, Node-Eigenschaften und GDScript-Syntax für Godot 4.8 zu prüfen.
+- Vermeide veraltete Syntax oder Workarounds aus Godot 4.0–4.3.

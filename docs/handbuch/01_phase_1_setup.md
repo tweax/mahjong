@@ -115,3 +115,59 @@ später `00_einstieg.md` (wird in Aufgabe T05 angelegt).
   (hier: der Runner selbst) überhaupt funktionieren.
 - **`class_name`:** Macht eine GDScript-Klasse im ganzen Projekt unter einem
   Namen verfügbar, z. B. `TestBase`.
+
+## T03 – Git-Regeln, `.clinerules` und `.gitignore`
+
+### Was wurde gebaut
+- `.clinerules`: die Regeln für den KI-Agenten. Sie schreibt vor, in
+  Godot 4.8 (stable) zu entwickeln, die Godot-Doku vor jedem Godot-Code
+  über das Context7-Werkzeug zu prüfen und veraltete Syntax zu vermeiden.
+  Der Inhalt ist in der Spezifikation (`docs/spec/phase_1_setup.md`, T03)
+  fest vorgegeben und wurde genau so übernommen.
+- `.gitignore`: die Liste aller Dateien und Ordner, die Git NICHT ins
+  Repository aufnehmen soll. Sie schützt zwei Dinge:
+  1. Große oder maschinelle Dateien (z. B. den Godot-Cache `.godot/`)
+     bleiben außen vor.
+  2. Geheimnisse (Passwörter, Token, Schlüssel, lokale Steam-Konfiguration)
+     können versehentlich nie hochgeladen werden.
+
+### So funktioniert es (Schritt für Schritt)
+1. Git fragt bei `git add .` oder `git status` für jede Datei: Ist sie in
+   `.gitignore` gelistet? Trifft ein Muster zu, wird die Datei ignoriert
+   und taucht nicht mehr als "untracked" auf.
+2. Wichtig zu wissen: `.gitignore` wirkt nur für Dateien, die Git noch
+   NICHT kennt. Schon einmal committete Dateien bleiben trotzdem im
+   Repository, egal was in der Liste steht. Deshalb kommt die Liste so
+   früh (vor dem ersten Commit von Code und Daten).
+3. Die Muster aus `docs/spec/06_git_und_sicherheit.md` sind alle
+   eingetragen. Bewusst FEHLT in der Liste: `.clinerules`, `Themes/`,
+   `data/` und `docs/` – diese Inhalte gehören ins Repository.
+
+### Wo ändere ich was?
+- Neue Agentenregel: Datei `.clinerules` (Achtung: der Text ist in
+  `docs/spec/phase_1_setup.md` (T03) festgelegt; Änderungen dort erst
+  abstimmen).
+- Etwas soll künftig nicht mehr mitcommittet werden: passendes Muster
+  in `.gitignore` ergänzen, eine Zeile pro Muster, mit Kommentar für den
+  Abschnitt.
+- Ein bereits committetes Datei-Trotzdem-ignorbierens: nicht möglich mit
+  `.gitignore` allein; zuerst aus der Version entfernen. Im Zweifel
+  nachfragen, bevor daran gearbeitet wird.
+
+### Typische Änderungen
+- **Ich sehe plötzlich viele neue Dateien in `git status`:** Prüfen, ob
+  `.gitignore` die Datei nicht ausnahmsweise braucht. Ein neuer Ordner
+  mit Cache-Daten? Muster ergänzen.
+- **Ein Dokument soll nicht hochgeladen werden:** Muster ergänzen und
+  prüfen, ob die Datei schon im Repository ist (`git ls-files <Datei>`).
+
+### Begriffe
+- **.gitignore:** Textdatei mit Muster, die Git sagt, welche Dateien es
+  bei `git add` und `git status` übersehen soll.
+- **Muster:** Ein Eintrag in `.gitignore`. `*.log` ignoriert z. B. alle
+  Dateien mit Endung `.log`, `.godot/` ignoriert den ganzen Ordner.
+- **Untracked:** Eine Datei, die im Arbeitsordner liegt, aber von Git noch
+  nie gespeichert (committet) wurde.
+- **Secret:** Eine geheime Information (Passwort, API-Schlüssel, Token).
+  Secrets gehören niemals in ein Repository, das geteilt oder veröffentlicht
+  wird.
