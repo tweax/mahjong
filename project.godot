@@ -1,0 +1,26 @@
+; Godot-Projektdatei fuer "Mahjong" (Godot 4.8 stable).
+; Diese Datei kann auch im Editor unter "Projekt > Projekteinstellungen" bearbeitet werden.
+;
+; Wichtigste Einstellungen (Details siehe docs/handbuch/01_phase_1_setup.md):
+;   - Viewport 1920x1080, Stretch Mode "canvas_items", Aspect "expand"
+;     => breite Fenster (21:9, 32:9) zeigen mehr Hintergrund, das Spielfeld bleibt 16:9.
+;   - Renderer "gl_compatibility" (Compatibility): laeuft auf alter Hardware, reicht fuer 2D.
+;   - Texturfilter "Linear Mipmap" (Wert 2): verkleinerte Steine bleiben scharf.
+
+config_version=5
+
+[application]
+
+config/name="Mahjong"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+textures/canvas_textures/default_texture_filter=2
