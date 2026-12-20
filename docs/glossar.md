@@ -1,0 +1,64 @@
+# Glossar
+
+Erklärungen der Begriffe, die in diesem Projekt vorkommen. Die Liste wächst
+mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
+
+## Spiel-Begriffe (Mahjong)
+
+- **Stein (Tile):** Ein einzelner Spielstein mit einer aufgedruckten Fläche
+  (zum Beispiel "3 Bambus"). Intern haben Steine englische IDs wie
+  `bamboo_3`.
+- **Paar:** Zwei Steine mit derselben Fläche. Ziel des Spiels: alle Steine
+  paarweise abräumen.
+- **Match-Gruppe:** Alle Steine einer Art zusammen (z. B. alle "3 Bambus").
+  Bei einer Gruppe gibt es immer gerade so viele Steine, dass sie alle
+  Paare bilden können.
+- **frei:** Ein Stein darf angeklickt werden, wenn (1) kein Stein auf ihm
+  liegt und (2) links ODER rechts neben ihm kein Stein liegt. Diese Regel
+  steht später in der Funktion `is_tile_free()`.
+- **Ebene (Layer):** Die Höhe eines Steins im Stapel. Ebene 0 liegt auf dem
+  Tisch, darüber können Ebenen 1, 2, ... gestapelt werden.
+- **Layout:** Die feste Anordnung aller Stein-Positionen eines Spiels
+  (zum Beispiel das klassische "Turtle"-Layout). Layouts werden als
+  JSON-Dateien in `data/layouts/` gespeichert.
+- **Theme:** Ein Satz Startgrafiken (Ordner `Themes/<Name>/`), der aussieht,
+  wie die Steine, Symbole und der Hintergrund dargestellt werden.
+
+## Godot- und Programmier-Begriffe
+
+- **Signal:** Eine Godot-Benachrichtigung. Ein Objekt "sendet" ein Signal
+  ("Ich wurde angeklickt!"), andere Objekte haben dafür eine Funktion
+  hinterlegt und reagieren darauf. So bleiben Programme lose verbunden.
+- **Autoload:** Ein Programm (Skript), das beim Start des Spiels einmalig
+  geladen wird und immer im Hintergrund mitläuft, egal welche Szene gerade
+  sichtbar ist. Zum Beispiel: das Log-Skript `GameLog` (folgt mit T06).
+- **Szene (Scene):** Eine "Bühne" in Godot: eine Datei (`.tscn`) mit allen
+  Knoten (Nodes), die sichtbar oder abrufbar sind, z. B. das Hauptmenü.
+- **Node (Knoten):** Ein Baustein einer Szene, z. B. ein Sprite (Bild),
+  ein Button oder eine Fläche. Nodes werden zu Bäumen zusammengesetzt.
+- **Control:** Eine Art von Node für die Oberfläche (Buttons, Labels,
+  Flächen). Sie kann positioniert, skaliert und in Container eingeordnet
+  werden.
+- **Viewport:** Die Zeichenfläche des Spiels in Pixeln. Dieses Projekt
+  rechnet in einer Referenz-Viewport von 1920x1080 (`GameConfig.REFERENCE_SIZE`).
+- **Stretch Mode (Streckmodus):** Wie Godot das Spiel auf die tatsächliche
+  Fenstergröße skaliert. Hier: `canvas_items` mit `expand`.
+- **GDScript:** Die Skriptsprache von Godot, ähnlich wie Python. Dateien
+  enden auf `.gd`.
+- **`class_name`:** Ein Schlüsselwort in GDScript. Damit wird eine Klasse
+  im ganzen Projekt unter einem Namen verfügbar (z. B. `GameConfig`).
+- **const (Konstante):** Ein fester Wert, der zur Laufzeit nicht geändert
+  werden kann. Alle einstellbaren Werte des Spiels stehen in
+  `scripts/config/game_config.gd`.
+- **Vector2 / Vector2i:** Ein Wert mit zwei Zahlen (x und y), oft eine
+  Größe in Pixeln. `Vector2i` nimmt nur ganze Zahlen.
+- **JSON:** Ein Textformat, um Daten auszutauschen und zu speichern. Im
+  Projekt: Layout-Dateien und Speichstände.
+- **Test-Runner:** Das Skript `tests/run_tests.gd`, das alle Tests
+  automatisch ausführt und PASS/FAIL meldet.
+- **Headless:** Godot ohne Fenster starten. Schneller und ohne Bildschirm
+  möglich.
+- **Exit-Code:** Die Zahl, mit der ein Programm endet: 0 = alles ok,
+  alles andere = Problem.
+- **Secret-Scan:** Das Skript `tools/check_secrets.gd`, das vor jedem Commit
+  prüft, dass keine sensiblen Daten im Repository landen.

@@ -36,7 +36,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T02 | Test-Runner-Gerüst | `docs/spec/phase_1_setup.md` |
 | `[x]` | T03 | Git-Regeln, `.clinerules` und `.gitignore` | `docs/spec/phase_1_setup.md` |
 | `[x]` | T04 | Secret-Scan-Skript | `docs/spec/phase_1_setup.md` |
-| `[ ]` | T05 | Handbuch-Gerüst und GameConfig | `docs/spec/phase_1_setup.md` |
+| `[x]` | T05 | Handbuch-Gerüst und GameConfig | `docs/spec/phase_1_setup.md` |
 | `[ ]` | T06 | GameLog und GameEvents (Autoloads) | `docs/spec/phase_1_setup.md` |
 | `[ ]` | T07 | SceneRouter und Platzhalterszenen | `docs/spec/phase_1_setup.md` |
 | `[ ]` | T08 | GameFrame, Hintergrund und Auflösungs-Testhilfe | `docs/spec/phase_1_setup.md` |

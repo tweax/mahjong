@@ -59,7 +59,8 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. `00_einstieg.md`: Projekt öffnen, Spiel starten, Tests starten, Git-Ablauf, Ordnerübersicht in einfachen Worten. 2. Glossar mit den ersten Begriffen (Stein, Paar, frei, Ebene, Layout, Theme, Match-Gruppe, Signal, Autoload). 3. Änderungsleitfaden als Tabelle "Ich möchte ... -> Datei/Konstante" (zunächst Steingröße, Hinweisdauer). 4. GameConfig.
 - **Akzeptanzkriterien:** Ein Leser mit Programmierkenntnissen, aber ohne Godot-Erfahrung, kann nach `00_einstieg.md` Projekt öffnen, starten und Tests ausführen. Jede Konstante hat einen verständlichen Kommentar. AK-STD.
 - **Teststrategie:** Anleitung selbst Schritt für Schritt durchgehen.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Notiz (T05):** Alle vier Dateien angelegt; GameConfig mit allen neun geforderten Konstanten (identische Namen und Werte wie in der Schnittstelle), jede mit Kommentar (Was, Einheit, Wirkung bei Änderung). Godot-4.8-Syntax für `const` mit Typangabe vorab per Context7 geprüft. Verifiziert: Projekt-Import ohne Fehler (Exit-Code 0), `game_config.gd` mit `--check-only` ohne Fehler/Warnungen, alle Tests bestehen (Exit-Code 0), Secret-Scan besteht (Exit-Code 0). Teststrategie umgesetzt: In `00_einstieg.md` dokumentierte Befehle (Import, Tests, Secret-Scan) selbst ausgeführt; "Spiel starten" ist bewusst als "noch nicht möglich (keine Szene bis T08)" dokumentiert – das Akzeptanzkriterium "starten" ist damit bis T08 sinngemäß nicht voll prüfbar. `00_einstieg.md`, `docs/glossar.md` und `docs/aenderungsleitfaden.md` enthalten keine chinesischen Zeichen und keine sensiblen Daten.
 
 ### T06 – GameLog und GameEvents (Autoloads)
 - **Ziel:** Einheitliche Log-Ausgabe und ein Signalbus für Spielereignisse, damit spätere Erweiterungen (Statistik, Steam) nichts im Spielcode ändern müssen.
