@@ -20,7 +20,8 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. TestBase. 2. Runner mit `DirAccess`. 3. Sanity-Test (1+1==2). 4. Startbefehle in `tests/README.md` für Windows und Linux dokumentieren (inkl. vorherigem `--import`). 5. Kurz mit einem absichtlich fehlschlagenden Test den Exit-Code 1 prüfen, danach wieder entfernen.
 - **Akzeptanzkriterien:** Befehl aus `01_technik.md` zeigt PASS-Zeilen und Exit-Code 0. Fehlschlagender Test ergibt Exit-Code 1. Jede Testfunktion hat einen Kommentar, was geprüft wird und warum. AK-STD.
 - **Teststrategie:** Beide Befehle ausführen.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Notiz (T02):** Runner nach Schnittstelle umgesetzt: findet `tests/test_*.gd` per `DirAccess`, ruft alle `test_`-Methoden auf, Ausgabe `PASS/FAIL <Datei>.<Methode>`, `quit(0)`/`quit(1)`. `test_base.gd` passt auf das Muster, wird aber im Runner ausdrücklich übersprungen (Hilfsklasse, kein Test). Verifiziert mit Godot 4.8.stable headless unter Windows: PASS-Lauf Exit-Code 0, Lauf mit absichtlich falschem Test Exit-Code 1 (Test danach entfernt). Befehle in `tests/README.md` für Windows und Linux inkl. vorherigem `--import` dokumentiert. Handbuch-Abschnitt: `docs/handbuch/01_phase_1_setup.md`.
 
 ### T03 – Git-Regeln, `.clinerules` und `.gitignore`
 - **Ziel:** Agentenregeln und Git-Schutz einrichten, Git-Ablauf (Commit und Push nach jeder Aufgabe) einmal real prüfen.
