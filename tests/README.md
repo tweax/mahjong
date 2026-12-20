@@ -16,8 +16,9 @@ Dann im Projektordner (dort, wo `project.godot` liegt) im Terminal ausführen:
 - **Windows:** `godot.exe --headless --path . -s res://tests/run_tests.gd`
 - **Linux:** `godot --headless --path . -s res://tests/run_tests.gd`
 
-(`godot`/`godot.exe` durch den Pfad zu deiner Godot-4.8-Datei ersetzen, z. B.
-`C:\Users\...\Godot_v4.8-stable_win64_console.exe`.)
+(`godot`/`godot.exe` durch den Pfad zu deiner Godot-4.8-Datei ersetzen. Den
+Beispiel-Pfad bitte ohne persönlichen Benutzernamen aufschreiben, z. B. mit
+`...` am Anfang.)
 
 - `--headless` startet Godot ohne Fenster (schneller, läuft auch auf Servern).
 - `-s res://tests/run_tests.gd` sagt Godot: "Führe dieses Skript als eigenes
@@ -37,6 +38,20 @@ Wichtig: `test_base.gd` passt zwar auf das Muster `test_*.gd`, ist aber die
 Hilfsklasse für alle Tests (erkennbar am Namen `test_base.gd`) und wird vom
 Runner übersprungen.
 
+## Secret-Scan (vor jedem Commit)
+
+Der Secret-Scan prueft das Repository auf sensible Daten und verbotene
+Dateinamen. Befehl im Projektordner:
+
+- **Windows:** `godot.exe --headless --path . -s res://tools/check_secrets.gd`
+- **Linux:** `godot --headless --path . -s res://tools/check_secrets.gd`
+
+Optional prueft `-- --history` zusaetzlich den gesamten Git-Verlauf.
+Ergebnis: `Secret-Scan BESTANDEN` (Exit-Code 0) oder `Secret-Scan
+FEHLGESCHLAGEN` mit Liste der Funde (Exit-Code 1). Gefundene Werte werden
+absichtlich nie im Klartext angezeigt. Details:
+`docs/handbuch/01_phase_1_setup.md` (Abschnitt T04).
+
 ## Aufbau
 
 | Datei | Aufgabe |
@@ -44,6 +59,7 @@ Runner übersprungen.
 | `run_tests.gd` | Der Runner: findet Tests, ruft sie auf, wertet aus, setzt den Exit-Code. |
 | `test_base.gd` | Hilfsklasse `TestBase` mit `assert_true`, `assert_eq` und der Fehlerliste `failures`. Kein Test selbst. |
 | `test_sanity.gd` | Beispieltests zum Üben und als Beweis, dass der Runner funktioniert. |
+| `test_secret_scanner.gd` | Tests fuer den Secret-Scanner (`tools/secret_scanner.gd`): jeder Muster-Treffer und harmlose Texte. |
 | `README.md` | Diese Datei. |
 
 ## Ausgabe verstehen

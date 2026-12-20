@@ -49,7 +49,7 @@ Gilt für alle Aufgaben: AK-STD aus `03_konventionen.md`. Git-Ablauf nach jeder 
 - **Schritte:** 1. Tests mit Beispieltexten (je ein Treffer pro Muster, ein harmloser Text). 2. Scanner. 3. Skript. 4. Befehl in `tests/README.md` und im Handbuch dokumentieren.
 - **Akzeptanzkriterien:** Testtexte mit Passwort, Token, privatem Schlüssel, `+login name`, absolutem Benutzerpfad werden gefunden, harmlose Texte nicht. Verbotene Dateinamen (`.env`, `*.pem`, `ssfn*`, `cline_mcp_settings.json`) werden gefunden. Das Skript läuft unter Windows und Linux, Exit-Code 0 im sauberen Projekt. Treffer werden nie im Klartext ausgegeben. AK-STD.
 - **Teststrategie:** Automatisch plus manuell: temporäre Datei `test_secret.txt` mit `password=abc` anlegen, Skript muss anschlagen, Datei danach löschen.
-- **Status:** `[ ]`
+- **Status:** `[x]` – Scanner-Klasse + Tests (TDD), Scan-Skript mit Standard- und `--history`-Modus, Allowlist mit Begründungen. Alle 12 Tests grün, Standard-Scan und `--history`-Scan bestehen (Exit-Code 0), manuell geprüft: temporäre Datei mit Beispiel-Wert schlägt an und wird maskiert gemeldet. Doku in `tests/README.md` und Handbuch T04. Hinweis: Der Verlauf enthält alte Doku-Fassung und lokale Cline-Checkpoint-Refs mit harmlosen Treffern – dafür Allowlist-Einträge mit Begründung.
 
 ### T05 – Handbuch-Gerüst und GameConfig
 - **Ziel:** Dokumentation für den Wiedereinstieg und zentrale Konfigurationsdatei anlegen.

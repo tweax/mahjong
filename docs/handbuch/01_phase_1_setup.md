@@ -168,6 +168,77 @@ später `00_einstieg.md` (wird in Aufgabe T05 angelegt).
   Dateien mit Endung `.log`, `.godot/` ignoriert den ganzen Ordner.
 - **Untracked:** Eine Datei, die im Arbeitsordner liegt, aber von Git noch
   nie gespeichert (committet) wurde.
-- **Secret:** Eine geheime Information (Passwort, API-Schlüssel, Token).
+- **Secret** – Eine geheime Information (Passwort, API-Schlüssel, Token).
   Secrets gehören niemals in ein Repository, das geteilt oder veröffentlicht
+- **Secret** – Eine geheime Information (Passwort, API-Schlüssel, Token).
+  Secrets gehören niemals in ein Repository, das geteilt oder veröffentlicht
+  wird.
+
+## T04 – Secret-Scan-Skript
+
+### Was wurde gebaut
+- `tools/secret_scanner.gd`: Die Klasse `SecretScanner` mit zwei Prüf-
+  Funktionen. `find_problems_in_text(...)` durchsucht einen Text Zeile für
+  Zeile nach verdächtigen Mustern, `is_forbidden_file_name(...)` prüft, ob
+  ein Dateiname auf einer Verbotsliste steht (z. B. `.env` oder Dateien mit
+  Endung `.pem`).
+- `tools/check_secrets.gd`: Der Start-Befehl für den Scan. Er fragt Git alle
+  Projekt-Dateien ab, scannt jede Textdatei und beendet sich mit Exit-Code
+  0 (alles ok) oder 1 (Funde oder Fehler).
+- `tools/check_secrets_allowlist.txt`: Liste bekannter, harmloser Treffer
+  (Doku und Testmaterial) mit Begründung. Nur der Pfad pro Zeile zählt.
+- `tests/test_secret_scanner.gd`: Tests für den Scanner. Jeder Test zeigt
+  ein Muster aus der Sicherheits-Doku: Beispiel-Treffer müssen gefunden,
+  harmloser Text darf nicht gefunden werden.
+
+### So starte ich den Secret-Scan
+Im Projektordner (dort, wo `project.godot` liegt):
+
+- **Windows:** `godot.exe --headless --path . -s res://tools/check_secrets.gd`
+- **Linux:** `godot --headless --path . -s res://tools/check_secrets.gd`
+
+Am Ende erscheint `Secret-Scan BESTANDEN` (Exit-Code 0) oder
+`Secret-Scan FEHLGESCHLAGEN` mit einer Liste der Funde (Exit-Code 1).
+Optional hängt man `-- --history` an: dann wird zusätzlich der gesamte
+Git-Verlauf (`git log --all -p`) geprüft.
+
+Wichtig: Gefundene Werte werden **nie im Klartext** ausgegeben. Gemeldet
+wird nur Dateiname, Zeilennummer und Art des Musters.
+
+Was der Scanner sucht (Details in `docs/spec/06_git_und_sicherheit.md`):
+Zeilen mit Passwort- oder Token-Wörtern und einem Wert dahinter, Kopfzeilen
+privater Schlüssel-Dateien, bekannte Token-Präfixe, steamcmd-Anmeldungen
+mit Namen und absolute Pfade mit Benutzernamen. Dazu die Verbotsliste für
+Dateinamen.
+
+### Was tun bei einem Fund?
+1. Nicht committen – der Exit-Code 1 blockiert den Commit-Gedanken von selbst.
+2. Die gemeldete Datei ansehen und den Fund entfernen oder die Datei
+   löschen.
+3. Scan erneut ausführen, bis er besteht.
+4. War trotzdem schon ein Commit mit Geheimnissen raus: sofort stoppen und
+   den Auftraggeber informieren (siehe `docs/spec/06_git_und_sicherheit.md`).
+
+### Wo ändere ich was?
+- **Neues Suchmuster:** Konstante in `tools/secret_scanner.gd` ergänzen und
+  in `_erstelle_muster_liste()` eintragen; passenden Test in
+  `tests/test_secret_scanner.gd` ergänzen.
+- **Neuer verbotener Dateiname:** `VERBOTENE_DATEINAME_MUTER` in
+  `tools/secret_scanner.gd` ergänzen.
+- **Harmloser Treffer in Doku/Test:** Eintrag in
+  `tools/check_secrets_allowlist.txt` (Format: `pfad | Begruendung`).
+  Neue Einträge nur mit Zustimmung des Auftraggebers.
+
+### Begriffe
+- **Scanner:** Ein Programm, das Texte automatisch nach verdächtigen
+  Mustern durchsucht.
+- **Muster (RegEx):** Eine Kurz-Schreibweise für „Text, der wie so aussieht".
+  Der Scanner nutzt reguläre Ausdrücke, um zeilenweise Treffer zu finden.
+- **Maskiert:** Ein Fund wird so angezeigt, dass der geheime Wert selbst
+  nicht sichtbar wird – nur Datei, Zeile und Muster-Art.
+- **Allowlist:** Eine Liste von Ausnahmen. Dateien darauf sind bekannte,
+  harmlose Treffer (z. B. Beispiel-Trigger in der Doku).
+- **Exit-Code:** Die Zahl, mit der ein Programm endet: 0 bedeutet Erfolg,
+  alles andere bedeutet Fehler. Skripte und CI können daran erkennen, ob
+  der Scan bestanden hat.
   wird.
