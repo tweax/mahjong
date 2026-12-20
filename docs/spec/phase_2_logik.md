@@ -1,0 +1,124 @@
+# Phase 2 – Spiellogik (ohne Grafik, mit automatischen Tests)
+Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoloads. **Test zuerst schreiben, dann umsetzen.** Diese Phase ist der beste Einstieg zum Wiederlernen: Der Code ist reine Logik, besonders einfach geschrieben und Schritt für Schritt kommentiert (Regeln aus `03_konventionen.md`). Zahlen und Grenzwerte (z. B. Versuche des Generators) stehen in `GameConfig`.
+
+### T09 – Steinarten (TileKinds) und Tile
+- **Ziel:** Alle 42 Steinarten, Match-Gruppen und die Datenklasse für einen Stein.
+- **Abhängigkeiten:** T02
+- **Dateien:** `scripts/logic/tile_kinds.gd`, `scripts/logic/tile.gd`, `tests/test_tile_kinds.gd`
+- **Schnittstelle:** `TileKinds`: `static func all_kinds() -> Array[StringName]` (42), `static func copies_of(kind: StringName) -> int` (4 oder 1), `static func match_group(kind: StringName) -> StringName`, `static func is_valid_kind(kind: StringName) -> bool`. `Tile`: Felder laut `04`, `func position_key() -> Vector3i`.
+- **Schritte:** 1. Test. 2. Konstanten und Funktionen. 3. Tile.
+- **Akzeptanzkriterien:** 42 eindeutige IDs. `match_group(&"flower_3") == &"flower"`, `season_*` analog, `bamboo_3` bleibt `bamboo_3`. AK-STD.
+- **Teststrategie:** Automatisch (`test_tile_kinds.gd`).
+- **Status:** `[ ]`
+
+### T10 – Paarungsregel tiles_match
+- **Ziel:** Regel, wann zwei Steine ein Paar bilden.
+- **Abhängigkeiten:** T09
+- **Dateien:** `scripts/logic/match_rules.gd`, `tests/test_match_rules.gd`
+- **Schnittstelle:** `static func tiles_match(a: Tile, b: Tile) -> bool`
+- **Schritte:** 1. Test mit Tabelle. 2. Umsetzung wie Beispiel in `03`.
+- **Akzeptanzkriterien:** Gleiche ID true. `character_3` und `character_4` false. `flower_1`/`flower_4` true. `season_2`/`flower_2` false. `dragon_red`/`dragon_green` false. Derselbe Stein zweimal false. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T11 – Steinsatz-Fabrik
+- **Ziel:** Liste aller 144 Steinarten und 72 Paare.
+- **Abhängigkeiten:** T09
+- **Dateien:** `scripts/logic/tile_set_factory.gd`, `tests/test_tile_set_factory.gd`
+- **Schnittstelle:** `static func create_kind_list() -> Array[StringName]` (144 Einträge), `static func create_pairs(rng: RandomNumberGenerator) -> Array` (72 Einträge, je `[kind_a, kind_b]`, Blumen und Jahreszeiten zufällig untereinander gepaart, Reihenfolge gemischt).
+- **Schritte:** 1. Test. 2. Umsetzung.
+- **Akzeptanzkriterien:** 144 Steine, jede normale ID genau 4x, Blumen/Jahreszeiten je 1x. 72 Paare, bei jedem gilt gleiche Match-Gruppe. Gleiche Seeds liefern gleiche Ergebnisse. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T12 – Layout laden und validieren
+- **Ziel:** JSON-Layouts parsen und prüfen.
+- **Abhängigkeiten:** T02
+- **Dateien:** `scripts/logic/layout_data.gd`, `scripts/logic/layout_loader.gd`, `tests/test_layout_loader.gd`
+- **Schnittstelle:** `LayoutData`: `id: String`, `display_name: String`, `cols: int`, `rows: int`, `positions: Array[Vector3i]`. `LayoutLoader`: `static func parse(json_text: String) -> LayoutData` (null bei Fehler), `static func load_from_file(path: String) -> LayoutData`, `static func validate(data: LayoutData) -> Array[String]` (leer = gültig). Regeln siehe `04`.
+- **Schritte:** 1. Tests mit Inline-JSON-Strings (gültig, ungerade Anzahl, Überlappung, schwebender Stein, falsche Version, kaputtes JSON). 2. Umsetzung.
+- **Akzeptanzkriterien:** Jeder Fehlerfall liefert eine verständliche Fehlermeldung, kein Absturz. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T13 – Turtle-Layout als JSON
+- **Ziel:** `turtle.json` mit 144 Steinen.
+- **Abhängigkeiten:** T12
+- **Dateien:** `tools/generate_turtle_layout.gd`, `data/layouts/turtle.json`, `tests/test_turtle_layout.gd`
+- **Schnittstelle:** Generator (`extends SceneTree`) erzeugt die Datei nach der Tabelle in `04`.
+- **Schritte:** 1. Generatorskript schreiben und ausführen (`godot --headless --path . -s res://tools/generate_turtle_layout.gd`). 2. Test schreiben.
+- **Akzeptanzkriterien:** Datei lädt, `validate()` ist leer, 144 Steine, Ebenen 87/36/16/4/1. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T14 – Board: Positionssuche und is_tile_free
+- **Ziel:** Brett mit Steinen und der Regel "frei".
+- **Abhängigkeiten:** T09, T12
+- **Dateien:** `scripts/logic/board.gd`, `tests/test_board.gd`
+- **Schnittstelle:** siehe `05` (Board). `setup(positions)` legt Tiles ohne Art an und füllt das Dictionary.
+- **Schritte:** 1. Tests mit Mini-Layouts. 2. `get_tile_at`, `is_tile_free` mit Regeln aus `04`, `get_free_tiles`, `remaining_count`.
+- **Akzeptanzkriterien:** Einzelner Stein frei. Von oben bedeckter Stein nicht frei (auch bei halbem Versatz, z. B. dy=1). Stein mit Nachbarn links und rechts blockiert. Eine freie Seite genügt. Entfernte Steine blockieren nicht mehr. Im Turtle-Start sind genau die erwarteten Steine frei (mindestens die beiden Seitensteine links und rechts). AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T15 – Lösbare Verteilung (BoardGenerator)
+- **Ziel:** Steinarten so verteilen, dass das Brett garantiert lösbar ist.
+- **Abhängigkeiten:** T11, T14
+- **Dateien:** `scripts/logic/board_generator.gd`, `tests/test_board_generator.gd`
+- **Schnittstelle:** `static var last_solution: Array` (Paare in Abräumreihenfolge). `static func assign_kinds(board: Board, pairs: Array, rng: RandomNumberGenerator) -> bool` und `static func generate(layout: LayoutData, seed_value: int) -> Board`.
+- **Algorithmus (rückwärts):** Solange nicht entfernte Positionen existieren: freie Positionen holen, zwei zufällige wählen, das nächste Paar aus `pairs` zuweisen, beide vorübergehend als entfernt markieren, Paar in `last_solution` speichern. Gibt es weniger als zwei freie Positionen: Abbruch (false). Am Ende die vorübergehend entfernten Steine zurücksetzen. `generate` versucht bei Fehlschlag mit abgeleitetem Seed erneut (max. `MAX_ATTEMPTS = 50`).
+- **Schritte:** 1. Test (Replay der `last_solution`). 2. Umsetzung.
+- **Akzeptanzkriterien:** Für 200 verschiedene Seeds auf dem Turtle-Layout: alle 144 Steine haben eine Art, Replay der Lösung entfernt jedes Paar legal (beide frei, `tiles_match`) bis das Brett leer ist. Gleicher Seed gleiches Brett. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T16 – Paar entfernen, Verlauf, Undo
+- **Ziel:** Züge ausführen und rückgängig machen.
+- **Abhängigkeiten:** T14
+- **Dateien:** `scripts/logic/move_history.gd`, `scripts/logic/board.gd` (ändern), `tests/test_move_history.gd`
+- **Schnittstelle:** `MoveHistory`: `push(a: Tile, b: Tile) -> void`, `pop() -> Array` (leer wenn nichts da), `is_empty() -> bool`, `size() -> int`, `clear() -> void`. Board: `remove_pair(a, b)`, `restore_pair(a, b)`.
+- **Schritte:** 1. Tests. 2. Umsetzung.
+- **Akzeptanzkriterien:** Nach Entfernen werden verdeckte Steine frei. Nach Wiederherstellen ist der Zustand identisch zu vorher. `pop()` auf leerem Verlauf liefert leeres Array. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T17 – Hinweis-Logik (HintFinder)
+- **Ziel:** Mögliche Paare finden.
+- **Abhängigkeiten:** T10, T14
+- **Dateien:** `scripts/logic/hint_finder.gd`, `tests/test_hint_finder.gd`
+- **Schnittstelle:** `static func find_all_pairs(board: Board) -> Array[Array]` (jedes Element `[Tile, Tile]`, jedes Paar nur einmal), `static func find_hint(board: Board, rng: RandomNumberGenerator) -> Array` (leer wenn keins), `static func has_move(board: Board) -> bool`.
+- **Schritte:** 1. Tests mit präparierten Brettern. 2. Freie Steine nach Match-Gruppe gruppieren, Kombinationen bilden.
+- **Akzeptanzkriterien:** 4 freie gleiche Steine ergeben 6 Paare. Blumen untereinander werden gefunden. Kein Paar: leere Liste, `has_move` false. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T18 – Mischen (Shuffler)
+- **Ziel:** Verbleibende Steine neu verteilen, Lösbarkeit erhalten.
+- **Abhängigkeiten:** T15, T17
+- **Dateien:** `scripts/logic/shuffler.gd`, `tests/test_shuffler.gd`
+- **Schnittstelle:** `static func shuffle(board: Board, rng: RandomNumberGenerator) -> bool` (false, wenn weniger als 2 Steine übrig).
+- **Algorithmus:** Verbleibende Arten sammeln, nach Match-Gruppe zu Paaren bilden, `BoardGenerator.assign_kinds` nur auf den verbleibenden Positionen anwenden (Lösbarkeit bleibt garantiert).
+- **Schritte:** 1. Tests. 2. Umsetzung.
+- **Akzeptanzkriterien:** Vielfachmenge der Arten vor und nach dem Mischen gleich. Entfernte Steine unverändert. Danach existiert mindestens ein Zug, und `last_solution` löst das Restbrett vollständig. AK-STD.
+- **Teststrategie:** Automatisch (mehrere Seeds, mehrere Spielstände).
+- **Status:** `[ ]`
+
+### T19 – GameSession: Auswahl und Zugablauf
+- **Ziel:** Klick-Logik und Signale.
+- **Abhängigkeiten:** T15, T16
+- **Dateien:** `scripts/logic/game_session.gd`, `tests/test_game_session.gd`
+- **Schnittstelle:** Signale und `start`, `on_tile_clicked` laut `05`. Ablauf: Nicht frei: `blocked_tile_clicked`. Nichts gewählt: wählen. Gleicher Stein: abwählen. Anderer freier Stein, passt: `pair_removed`, Verlauf. Passt nicht: `invalid_selection(alt, neu)`, danach ist der neue Stein gewählt.
+- **Schritte:** 1. Tests mit Signal-Zählern. 2. Umsetzung. `extends RefCounted`.
+- **Akzeptanzkriterien:** Alle fünf Fälle lösen die richtigen Signale aus, Brett-Zustand stimmt. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T20 – GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen
+- **Ziel:** Spielende-Erkennung, Zähler und Hilfsfunktionen in der Session.
+- **Abhängigkeiten:** T17, T18, T19
+- **Dateien:** `scripts/logic/session_counters.gd`, `scripts/logic/game_session.gd` (ändern, bei über 150 Codezeilen aufteilen), `tests/test_game_session_end.gd`
+- **Schnittstelle:** `SessionCounters`: `hints`, `undos`, `shuffles`, `elapsed_seconds`, `pairs_removed`. Session: `request_hint()`, `request_all_pairs()` (zählt als ein Hinweis), `undo()`, `shuffle()`, `pause()`, `resume()`, `tick(delta)`, Zustände aus `05`. Gewonnen bei `remaining_count() == 0`, `STUCK` wenn Steine übrig, aber kein Zug. `game_finished(result)` bei WON; bei STUCK erst, wenn der Spieler aufgibt (`give_up()`).
+- **Schritte:** 1. Tests. 2. Umsetzung. 3. `tick` zählt nur im Zustand PLAYING.
+- **Akzeptanzkriterien:** Komplettes Durchspielen per `last_solution` ergibt WON mit korrektem Ergebnis-Dictionary. Präpariertes Brett ohne Zug ergibt STUCK, danach Undo oder Mischen zurück zu PLAYING. Pause stoppt die Zeit, Klicks in Pause werden ignoriert. Hinweis, Undo und Mischen erhöhen die Zähler. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`

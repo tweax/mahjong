@@ -1,0 +1,52 @@
+# Phase 5 – Hilfefunktionen, Undo, Mischen, Spielende
+Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x1440.
+
+### T34 – Hinweis-Button
+- **Ziel:** Ein mögliches Paar deutlich markieren.
+- **Abhängigkeiten:** T26, T20
+- **Dateien:** `scripts/game/game_controller.gd` (ändern), `scripts/view/tile_view.gd` (ändern)
+- **Schnittstelle:** `hint_pressed` -> `session.request_hint()` -> `hint_shown(a, b)` -> beide Views `HINT`. Hinweisstil laut Einstellung: `pulse` (pulsierend) oder `outline` (statischer farbiger Rahmen). Hinweis endet nach `HINT_DURATION = 3.0` s oder beim nächsten Klick. Kein Zug möglich: Signal `no_move_available`, HUD zeigt Meldung.
+- **Schritte:** 1. Verdrahten. 2. Stile. 3. Timer.
+- **Akzeptanzkriterien:** Hinweis markiert immer zwei freie, passende Steine. Zähler `hints` steigt. AK-STD.
+- **Teststrategie:** Manuell plus bestehende Logik-Tests.
+- **Status:** `[ ]`
+
+### T35 – Alle freien Paare anzeigen
+- **Ziel:** Option, alle möglichen Paare farblich gruppiert zu zeigen.
+- **Abhängigkeiten:** T34
+- **Dateien:** `scripts/game/game_controller.gd` (ändern), `scenes/hud.tscn` (ändern)
+- **Schnittstelle:** Zusätzlicher Button/Hotkey `A`. `session.request_all_pairs()` -> `hints_shown(pairs)`. Jedes Paar bekommt eine Farbe aus einer Palette von 6 Farben (zyklisch). Zählt als ein Hinweis.
+- **Schritte:** 1. Palette als Konstante. 2. Anzeige. 3. Ausblenden beim nächsten Klick.
+- **Akzeptanzkriterien:** Alle Paare sichtbar, Farben unterscheidbar, Anzeige verschwindet sauber. AK-STD.
+- **Teststrategie:** Manuell.
+- **Status:** `[ ]`
+
+### T36 – Undo- und Mischen-Button
+- **Ziel:** Rückgängig und Mischen bedienbar.
+- **Abhängigkeiten:** T34
+- **Dateien:** `scripts/game/game_controller.gd` (ändern), `scripts/view/board_view.gd` (ändern)
+- **Schnittstelle:** `undo_pressed` -> `session.undo()` -> `undo_done(a, b)` -> `restore_tile_view`. `shuffle_pressed` -> `session.shuffle()` -> `board_shuffled` -> Views neu zuweisen (Texturen), kurzer Tween. Buttons deaktiviert, wenn nicht möglich (kein Verlauf, weniger als 2 Steine).
+- **Schritte:** 1. Verdrahten. 2. Deaktivierung. 3. Animation.
+- **Akzeptanzkriterien:** Mehrfaches Undo bis zum Anfang funktioniert. Nach Mischen ist das Brett lösbar (mindestens ein Zug). AK-STD.
+- **Teststrategie:** Manuell.
+- **Status:** `[ ]`
+
+### T37 – Pause-Overlay
+- **Ziel:** Pause, die das Brett verbirgt.
+- **Abhängigkeiten:** T26
+- **Dateien:** `scenes/pause_overlay.tscn`, `scripts/ui/pause_overlay.gd`
+- **Schnittstelle:** Signale `resume_pressed`, `menu_pressed`, `new_game_pressed`. In PAUSED: Brett unsichtbar, Zeit steht. Automatische Pause bei Fensterfokusverlust.
+- **Schritte:** 1. Overlay. 2. Verdrahten. 3. Fokus-Event.
+- **Akzeptanzkriterien:** Zeit läuft in Pause nicht, Steine sind nicht erkennbar, Fortsetzen stellt exakt den Zustand wieder her. AK-STD.
+- **Teststrategie:** Manuell.
+- **Status:** `[ ]`
+
+### T38 – Spielende-Dialoge
+- **Ziel:** Sieg- und Keine-Züge-Dialog.
+- **Abhängigkeiten:** T20, T26
+- **Dateien:** `scenes/end_dialog.tscn`, `scripts/ui/end_dialog.gd`
+- **Schnittstelle:** `func show_win(result: Dictionary) -> void` (Zeit, Hinweise, Undos; Buttons Neues Spiel, Hauptmenü). `func show_stuck() -> void` (Buttons Mischen, Zug zurück, Neues Spiel). Signale je Button.
+- **Schritte:** 1. Dialog. 2. Verdrahten mit `state_changed`.
+- **Akzeptanzkriterien:** Bei Sieg erscheint der Dialog mit korrekten Werten. Bei präpariertem Brett ohne Zug erscheint der STUCK-Dialog und alle drei Wege führen zurück ins Spiel. AK-STD.
+- **Teststrategie:** Manuell (STUCK per Debug-Taste erzwingen).
+- **Status:** `[ ]`

@@ -1,0 +1,52 @@
+# Phase 4 – Theme-System
+Gilt für alle Aufgaben: AK-STD. Regeln zu Pfaden und Groß-/Kleinschreibung siehe `01` und `04`.
+
+### T29 – Generator für das Standard-Theme
+- **Ziel:** 42 Platzhalter-PNGs im Ordner `Themes/Standard/`.
+- **Abhängigkeiten:** T09
+- **Dateien:** `tools/bitmap_font.gd`, `tools/generate_standard_theme.gd`, `Themes/Standard/*.png`, `Themes/Standard/theme.json`
+- **Schnittstelle:** `BitmapFont5x7` (Konstante mit Pixelmustern für Ziffern 0-9 und Buchstaben C, B, O, E, S, W, N, R, G, D, F). Generator (`extends SceneTree`) zeichnet mit `Image` (256x352, RGBA8, abgerundete Ecken, elfenbeinfarbener Stein mit Rand): Zeichen = rote Ziffer + "C", Bambus = grüne Ziffer + "B", Kreise = blaue Ziffer + "O", Winde = Buchstabe E/S/W/N, Drachen rot/grün = gefüllte Raute, weiß = leerer Rahmen, Blumen = rosa Kreis + Ziffer, Jahreszeiten = orange Dreieck + Ziffer. Speichert `<kind_id>.png`. Keine Schriftzeichen außer Ziffern und lateinischen Buchstaben.
+- **Schritte:** 1. Bitmap-Font. 2. Zeichenfunktionen. 3. Generator ausführen. 4. `theme.json` mit `display_name`.
+- **Akzeptanzkriterien:** 42 Dateien, jede 256x352, Ecken transparent, alle Steine unterscheidbar. AK-STD.
+- **Teststrategie:** Manuell (Bilder ansehen), automatisch: Anzahl und Größe.
+- **Status:** `[ ]`
+
+### T30 – ThemeScanner
+- **Ziel:** Theme-Ordner finden und prüfen.
+- **Abhängigkeiten:** T29
+- **Dateien:** `scripts/themes/theme_info.gd`, `scripts/themes/theme_scanner.gd`, `tests/test_theme_scanner.gd`
+- **Schnittstelle:** `ThemeInfo`: `id: String` (Ordnername), `display_name: String`, `path: String`, `is_valid: bool`, `problems: Array[String]`. `ThemeScanner`: `static func get_themes_root() -> String` (Exe-Ordner/Themes wenn vorhanden, sonst globalisierter `res://Themes`), `static func scan(root: String) -> Array[ThemeInfo]` (alphabetisch), `static func check_theme(path: String) -> Array[String]` (Probleme, Vergleich gegen `DirAccess.get_files()`).
+- **Schritte:** 1. Tests mit temporären Ordnern unter `user://test_themes/`. 2. Umsetzung.
+- **Akzeptanzkriterien:** Vollständiges Theme gültig. Fehlende Datei: ungültig mit Dateiname im Problem. Datei `Circle_1.png` (falsche Schreibweise) wird als Problem erkannt, auch unter Windows. Leere und fremde Dateien stören nicht. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T31 – ThemeLoader (Bilder zur Laufzeit)
+- **Ziel:** Texturen aus einem Theme-Ordner laden.
+- **Abhängigkeiten:** T30
+- **Dateien:** `scripts/themes/theme_loader.gd`, `tests/test_theme_loader.gd`
+- **Schnittstelle:** `static func load_textures(info: ThemeInfo) -> Dictionary` (Schlüssel `StringName` Steinart, Wert `Texture2D`; leer bei Fehler). Je Bild: `Image.load_from_file`, in RGBA8 wandeln, `generate_mipmaps()`, `ImageTexture.create_from_image`. Warnung bei abweichendem Seitenverhältnis.
+- **Schritte:** 1. Test mit Standard-Theme. 2. Umsetzung.
+- **Akzeptanzkriterien:** 42 Texturen für "Standard". Defektes Bild führt zu leerem Ergebnis plus Warnung, kein Absturz. AK-STD.
+- **Teststrategie:** Automatisch.
+- **Status:** `[ ]`
+
+### T32 – ThemeManager (Autoload)
+- **Ziel:** Themes beim Start einbinden und umschalten.
+- **Abhängigkeiten:** T31, T25
+- **Dateien:** `autoload/theme_manager.gd`, `scripts/view/board_view.gd` (ändern), `scripts/view/tile_view.gd` (ändern)
+- **Schnittstelle:** `signal theme_changed(theme_id: String)`, `func refresh_themes() -> void`, `func get_theme_infos() -> Array[ThemeInfo]`, `func set_current_theme(id: String) -> void` (ungültig: Warnung und "Standard"), `func get_current_id() -> String`, `func get_texture(kind: StringName) -> Texture2D`. `BoardView` hört auf `theme_changed`.
+- **Schritte:** 1. Autoload beim Start scannen. 2. BoardView anbinden.
+- **Akzeptanzkriterien:** Das Spiel zeigt die Standard-Grafiken. Debug-Taste T wechselt durch alle gültigen Themes zur Laufzeit. AK-STD.
+- **Teststrategie:** Manuell.
+- **Status:** `[ ]`
+
+### T33 – Test-Theme "Herbst" und Groß-/Kleinschreibung
+- **Ziel:** Zweites Theme zur Prüfung der automatischen Einbindung.
+- **Abhängigkeiten:** T32
+- **Dateien:** `tools/generate_test_theme.gd`, `Themes/Herbst/*.png`
+- **Schnittstelle:** Generator kopiert Standard und verschiebt Farben ins Orange/Braune (Farbton per Pixelmanipulation).
+- **Schritte:** 1. Generator. 2. Ausführen. 3. Manuell eine Datei falsch benennen (`Circle_1.png`).
+- **Akzeptanzkriterien:** "Herbst" taucht ohne Codeänderung auf und ist spielbar. Mit falsch benannter Datei: Warnung im Log, Theme ungültig, Fallback auf "Standard". Danach Datei zurückbenennen. AK-STD.
+- **Teststrategie:** Manuell unter Windows und Linux.
+- **Status:** `[ ]`

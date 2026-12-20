@@ -1,0 +1,82 @@
+# Phase 3 – Darstellung und Steuerung des Bretts
+Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelpositionen. Teststrategie bei UI immer mit 1920x1080 und 3440x1440.
+
+### T21 – TileView (Szene und Zustände)
+- **Ziel:** Ein einzelner Stein als Szene mit den Zuständen frei, blockiert, gewählt, Hinweis.
+- **Abhängigkeiten:** T09
+- **Dateien:** `scripts/view/board_geometry.gd`, `scripts/view/tile_view.gd`, `scenes/tile_view.tscn`
+- **Schnittstelle:** `BoardGeometry` (rechnet nur; die Werte `TILE_SIZE = Vector2(128, 176)`, `CELL_SIZE = Vector2(64, 88)`, `LAYER_OFFSET = Vector2(-8, -8)` liegen in `GameConfig`; `static func tile_position(tile: Tile) -> Vector2`). `TileView extends Control` mit `enum VisualState { FREE, BLOCKED, SELECTED, HINT }`, `func setup(tile: Tile) -> void`, `func set_texture(tex: Texture2D) -> void`, `func set_visual_state(s: VisualState) -> void`. BLOCKED: abgedunkelt. SELECTED: heller Rahmen und leicht größer. HINT: pulsierend (Tween). `mouse_filter = IGNORE`.
+- **Schritte:** 1. Geometrie. 2. Szene mit `TextureRect` und Rahmen. 3. Platzhalterfarbe pro Steinart, solange kein Theme geladen ist.
+- **Akzeptanzkriterien:** Alle vier Zustände sind klar unterscheidbar. AK-STD.
+- **Teststrategie:** Manuell mit Testszene, Zustände per Tasten umschalten.
+- **Status:** `[ ]`
+
+### T22 – BoardView: Steine aufbauen und positionieren
+- **Ziel:** Alle Steine des Bretts als Views anzeigen.
+- **Abhängigkeiten:** T14, T21
+- **Dateien:** `scripts/view/board_view.gd`
+- **Schnittstelle:** `BoardView extends Node2D`: `build(board: Board) -> void`, `refresh_free_states() -> void` (setzt FREE/BLOCKED), `get_view(tile: Tile) -> TileView`, `remove_tile_view(tile: Tile) -> void`, `restore_tile_view(tile: Tile) -> void`, `get_board_size() -> Vector2`. Reihenfolge: niedrigere Ebenen zuerst, `z_index = tile.z`.
+- **Schritte:** 1. Views anlegen, positionieren mit `BoardGeometry`. 2. Größe aus Layout berechnen.
+- **Akzeptanzkriterien:** Turtle-Layout wird korrekt aufgebaut, Ebenen überdecken sich richtig, freie und blockierte Steine sind sichtbar unterscheidbar. AK-STD.
+- **Teststrategie:** Manuell mit Testszene.
+- **Status:** `[ ]`
+
+### T23 – BoardFit: Einpassen und Zentrieren
+- **Ziel:** Brett in den Spielbereich (GameFrame, 16:9) skalieren. Das Ergebnis hängt nicht vom Seitenverhältnis des Fensters ab, ein breiteres Fenster zeigt nur mehr Hintergrund.
+- **Abhängigkeiten:** T22
+- **Dateien:** `scripts/view/board_fit.gd`, `scripts/view/board_area.gd`, `tests/test_board_fit.gd`
+- **Schnittstelle:** `BoardFit`: `static func compute(board_size: Vector2, frame_size: Vector2, fill_ratio: float = GameConfig.BOARD_FILL_RATIO) -> Dictionary` (`{ "scale": float, "offset": Vector2 }`, uniform, zentriert, nie verzerrt). `BoardArea extends Control` liegt im GameFrame, enthält `BoardView` und berechnet bei `resized` neu. `frame_size` ist immer die Größe des GameFrame, nie die Fenstergröße.
+- **Schritte:** 1. Test. 2. Funktion. 3. Control.
+- **Akzeptanzkriterien:** Test: Für Fenster 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) ist der GameFrame gleich groß (1920x1080) und `compute` liefert identische Werte, das Spielfeld ist also in jedem breiten Fenster gleich groß. Für 1280x720 und 1920x1200 (16:10) passt das Brett komplett in den GameFrame, ist zentriert, Skala x gleich Skala y. AK-STD.
+- **Teststrategie:** Automatisch für `compute`, manuell für das Control.
+- **Status:** `[ ]`
+
+### T24 – Mauseingabe: Stein unter dem Mauszeiger
+- **Ziel:** Klick und Hover auf den obersten Stein unter dem Zeiger.
+- **Abhängigkeiten:** T23
+- **Dateien:** `scripts/view/tile_picker.gd`, `scripts/view/board_area.gd` (ändern), `tests/test_tile_picker.gd`
+- **Schnittstelle:** `TilePicker`: `static func pick(board: Board, board_point: Vector2) -> Tile` (nicht entfernte Steine, höchste Ebene zuerst, Rechteck aus `BoardGeometry`; null wenn keiner). `BoardArea`: Signale `tile_clicked(tile: Tile)`, `tile_hovered(tile: Tile)`, wandelt Mausposition mit Skala/Offset in Brettkoordinaten um.
+- **Schritte:** 1. Test. 2. Picker. 3. Eingabe verdrahten.
+- **Akzeptanzkriterien:** Bei überlappenden Steinen wird der obere gewählt. Treffer stimmen bei Skalierung 1.0 und 0.5. Klick neben das Brett gibt nichts zurück. AK-STD.
+- **Teststrategie:** Automatisch für `pick`, manuell für die Maus.
+- **Status:** `[ ]`
+
+### T25 – Game-Szene verdrahten
+- **Ziel:** Spielbare Partie: Session, Brett und Eingabe verbunden.
+- **Abhängigkeiten:** T20, T24
+- **Dateien:** `scenes/game.tscn`, `scripts/game/game_controller.gd`
+- **Schnittstelle:** `GameController`: erzeugt `GameSession`, lädt `turtle.json` über `LayoutLoader`, startet mit Zufallsseed, ruft `session.tick(delta)` in `_process`, sendet `GameEvents.game_started(layout_id, theme_id)` beim Start und `GameEvents.game_finished(result)` am Ende (Stufe 1 braucht keine Steam-Kenntnis), verbindet `tile_clicked` mit `on_tile_clicked`, reagiert auf Session-Signale (Hervorhebung, Entfernen mit kurzem Fade per Tween, `refresh_free_states()`).
+- **Schritte:** 1. Szene. 2. Controller. 3. Konsolen-Ausgabe der Seed-Nummer.
+- **Akzeptanzkriterien:** Eine komplette Partie ist per Maus spielbar bis zum Sieg. Ungültige Klicks stören nicht. AK-STD.
+- **Teststrategie:** Manuell, 1920x1080 und 3440x1440, mindestens eine Partie.
+- **Status:** `[ ]`
+
+### T26 – HUD im Spielbereich
+- **Ziel:** Anzeige und Buttons.
+- **Abhängigkeiten:** T08, T25
+- **Dateien:** `scenes/hud.tscn`, `scripts/ui/hud.gd`
+- **Schnittstelle:** `Hud` im `GameFrame`: Zeit (mm:ss), verbleibende Steine, Buttons Menü, Neu, Hinweis, Undo, Mischen, Pause. Signale `menu_pressed`, `new_game_pressed`, `hint_pressed`, `undo_pressed`, `shuffle_pressed`, `pause_pressed`. `func update_time(seconds: float) -> void`, `func update_remaining(count: int) -> void`, `func set_button_enabled(name: StringName, enabled: bool) -> void`. Texte per `tr("HUD_...")` (bis T42 erscheinen die Schlüssel).
+- **Schritte:** 1. Szene mit Containern (oben Info, unten oder seitlich Buttons). 2. Skript.
+- **Akzeptanzkriterien:** Buttons groß und klar (Mindesthöhe 64 px bei 1080p), bei 21:9 genau wie bei 16:9 im Spielbereich (nicht am Fensterrand), Zeit läuft. AK-STD.
+- **Teststrategie:** Manuell, 1920x1080 und 3440x1440.
+- **Status:** `[ ]`
+
+### T27 – Tastatur- und Gamepad-Steuerung
+- **Ziel:** Spielbar ohne Maus.
+- **Abhängigkeiten:** T25
+- **Dateien:** `scripts/view/board_cursor.gd`, `project.godot` (InputMap laut `04`), `tests/test_board_cursor.gd`
+- **Schnittstelle:** `BoardCursor`: `static func find_next(board: Board, from: Tile, direction: Vector2i) -> Tile` (nächster FREIER Stein in Richtung, sonst `from`). Node-Teil: bewegt Cursor-Rahmen, `select` löst `tile_clicked` aus, Hotkeys `hint`, `undo`, `shuffle`, `pause`, `new_game` rufen die HUD-Signale.
+- **Schritte:** 1. Test für `find_next`. 2. Cursor. 3. InputMap.
+- **Akzeptanzkriterien:** Cursor springt nur auf freie Steine, alle Richtungen funktionieren, Auswahl und Hotkeys auch per Gamepad. AK-STD.
+- **Teststrategie:** Automatisch für `find_next`, manuell mit Tastatur (und Gamepad, falls vorhanden).
+- **Status:** `[ ]`
+
+### T28 – Skalierungstest Phase 3
+- **Ziel:** Brett, HUD und Hintergrund in allen Seitenverhältnissen prüfen und beheben.
+- **Abhängigkeiten:** T26
+- **Dateien:** je nach Befund
+- **Schnittstelle:** –
+- **Schritte:** 1. Spiel mit F1-F7 durchschalten. 2. Befunde in `docs/test_report.md` notieren. 3. Fehler beheben.
+- **Akzeptanzkriterien:** In 1280x720, 1920x1080, 1920x1200, 2560x1080, 3440x1440, 3840x2160, 3840x1080: Brett unverzerrt, zentriert, vollständig sichtbar, Steine klickbar. **In 21:9 und 32:9 sind Brett und HUD genauso groß und liegen an derselben Stelle wie in 16:9 mit gleicher Höhe, nur der Hintergrund ist breiter.** AK-STD.
+- **Teststrategie:** Manuell, Tabelle ausfüllen.
+- **Status:** `[ ]`
