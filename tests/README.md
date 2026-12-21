@@ -2,6 +2,9 @@
 
 Dieser Ordner enthält den Test-Runner und die Testdateien des Projekts.
 
+Hinweis: Godot-Pfad einmalig als Umgebungsvariable GODOT_BIN setzen (der
+Pfad selbst gehört nicht ins Repository).
+
 ## Wie starte ich die Tests?
 
 Einmalig vor dem ersten Testlauf (baut den Cache für `class_name`-Klassen wie

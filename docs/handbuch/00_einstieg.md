@@ -15,8 +15,9 @@ Spezifikation `SPEC.md` (Index) und in `docs/spec/`.
 - Godot 4.8 stable (herunterladen von godotengine.org, kein Installer
   nötig, es ist eine einzige Datei).
 - Git (für den Umgang mit dem Repository).
-- Optional: den Godot-Editor-Pfad in der Umgebungsvariable `PATH`
-  eintragen, damit der Befehl `godot` von überall funktioniert.
+- Godot-Pfad einmalig als Umgebungsvariable `GODOT_BIN` setzen (der Pfad
+  selbst gehört nicht ins Repository). Godot wird immer darüber gestartet,
+  z. B. `& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`.
 
 ## 1. Projekt öffnen
 

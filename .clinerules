@@ -2,3 +2,4 @@
 - Wir entwickeln in **Godot 4.8 (stable)**.
 - Nutze vor dem Schreiben von Godot-Code immer das Context7 MCP-Tool (`query-docs`) mit der Library-ID `/godotengine/godot-docs`, um aktuelle APIs, Node-Eigenschaften und GDScript-Syntax für Godot 4.8 zu prüfen.
 - Vermeide veraltete Syntax oder Workarounds aus Godot 4.0–4.3.
+- Starte Godot immer über die Umgebungsvariable `GODOT_BIN` (in PowerShell: `& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`). Suche niemals auf der Festplatte nach Godot.exe. Prüfe zu Beginn einmal mit `& $env:GODOT_BIN --version`; funktioniert das nicht, höre auf und frage nach, statt zu suchen.
