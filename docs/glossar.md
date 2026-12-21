@@ -15,6 +15,11 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Paare bilden können. Ausnahme: Blumen (alle untereinander) und
   Jahreszeiten (alle untereinander) bilden zusammen je eine gemeinsame
   Match-Gruppe, auch wenn die Zahlen verschieden sind.
+- **Paarungsregel (tiles_match):** Die Funktion
+  `MatchRules.tiles_match(a, b)` in `scripts/logic/match_rules.gd`
+  (seit T10). Sie sagt ja oder nein, ob zwei Steine ein Paar bilden:
+  ihre Match-Gruppen müssen gleich sein, und es müssen zwei
+  verschiedene, art-behaftete Steine sein.
 - **Steinart (Kind):** Die interne ID der Steinfläche, z. B. `bamboo_3`.
   Es gibt genau 42 Steinarten (seit T09 in `scripts/logic/tile_kinds.gd`
   geklärt: 27 Zahlen-Arten, 4 Winde, 3 Drachen, 4 Blumen, 4 Jahreszeiten).

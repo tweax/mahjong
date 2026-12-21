@@ -72,4 +72,55 @@ Regel hat einen automatischen Test in `tests/`.
 - **StringName:** Godot-Text, der nur einmal im Speicher liegt
   (`&"bamboo_3"`). Schneller zu vergleichen als normaler Text.
 - **position_key:** Die Position eines Steins als `Vector3i(x, y, z)`,
+## T10 – Paarungsregel tiles_match
+
+### Was wurde gebaut
+- `scripts/logic/match_rules.gd`: die Klasse `MatchRules` mit der
+  Paarungs-Regel `MatchRules.tiles_match(a, b)`. Sie entscheidet:
+  Bilden diese zwei Steine ein Paar?
+- `tests/test_match_rules.gd`: 4 automatische Tests dafür, darunter
+  eine große Tabelle mit 14 Paar-Fällen (inkl. Rückwärts-Prüfung).
+
+### So funktioniert es (Schritt für Schritt)
+1. `tiles_match(a, b)` prüft in drei Schritten:
+   - **Schritt 1:** Ist `a` und `b` dasselbe Objekt? Dann `false`.
+     Ein Stein kann nie sein eigenes Paar sein (im Spiel wäre das
+     nur doppeltes Anklicken).
+   - **Schritt 2:** Fehlt einem Stein die Art (`kind == &""`)? Dann
+     `false`. Leere Steine sind nur vorbereitete Positionen.
+   - **Schritt 3:** Die Match-Gruppen werden verglichen:
+     `TileKinds.match_group(a.kind) == TileKinds.match_group(b.kind)`.
+2. Die Gruppen-Logik kommt komplett aus T09 (`tile_kinds.gd`):
+   - normale Art = ihre eigene Gruppe (`bamboo_3` nur gegen `bamboo_3`),
+   - alle Blumen = Gruppe `flower` (Blume passt gegen JEDE Blume),
+   - alle Jahreszeiten = Gruppe `season` (analog).
+3. Die Regel ist **richtungsunabhängig**: `tiles_match(a, b)` und
+   `tiles_match(b, a)` liefern immer dasselbe Ergebnis. Das prüft
+   die Tabelle in `test_match_rules.gd` automatisch.
+
+### Wo ändere ich was?
+- **Die Paarungs-Regel selbst:** `scripts/logic/match_rules.gd`,
+  Funktion `tiles_match()`. Zuerst den Test anpassen!
+- **Welche Arten zusammengehören:** `scripts/logic/tile_kinds.gd`,
+  Funktion `match_group()` (siehe T09). Diese Datei hier fragt die
+  Antwort nur ab.
+- **Eine neue Sonderregel** (z. B. "alle Winde passen untereinander"):
+  in `tiles_match()` als zusätzliche Bedingung einbauen, mit
+  Kommentaren in einfachem Deutsch.
+
+### Typische Änderungen
+- **Ich möchte, dass zwei neue Steinarten zusammenpassen:** Die Regel
+  läuft über Match-Gruppen. Lege die neuen Arten in
+  `tile_kinds.gd` in dieselbe Gruppe (Muster: Blumen) und ergänze
+  Zeilen in der Test-Tabelle in `test_match_rules.gd`.
+- **Ein Paar wird im Spiel nicht anerkannt, sollte aber passen:**
+  Prüfe die Test-Tabelle in `test_match_rules.gd`: ist der Fall dort
+  abgedeckt? Wenn ja und er besteht, liegt das Problem woanders
+  (z. B. bei der Klick-Logik der Session, T19).
+
+### Begriffe
+- **Paarungsregel (tiles_match):** Die Funktion, die ja oder nein
+  sagt, ob zwei Steine zusammen ein Paar bilden.
+- **Richtungsunabhängig:** Die Reihenfolge der Steine spielt keine
+  Rolle: A zu B passt genau wie B zu A.
   benutzt als Dictionary-Schlüssel im Brett.

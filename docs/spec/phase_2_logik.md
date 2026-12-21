@@ -19,7 +19,7 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Test mit Tabelle. 2. Umsetzung wie Beispiel in `03`.
 - **Akzeptanzkriterien:** Gleiche ID true. `character_3` und `character_4` false. `flower_1`/`flower_4` true. `season_2`/`flower_2` false. `dragon_red`/`dragon_green` false. Derselbe Stein zweimal false. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Zusätzlich beschlossen (nicht in den Akzeptanzkriterien, aber sinnvoll): Steine OHNE Art (`kind == &""`) bilden kein Paar – leere Steine sind nur vorbereitete Positionen. Die Regel ist richtungsunabhängig (a/b und b/a gleich), das prüft die Test-Tabelle mit 14 Fällen. Godot musste nach dem Anlegen von `class_name MatchRules` einmal headless im Editor-Modus gescannt werden, damit der Test-Runner die neue Klasse kennt.
 
 ### T11 – Steinsatz-Fabrik
 - **Ziel:** Liste aller 144 Steinarten und 72 Paare.

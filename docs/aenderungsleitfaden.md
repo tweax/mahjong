@@ -53,7 +53,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 
 | Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
 |---|---|---|---|
-| Eine Spielregel ändern (z. B. "frei") | `scripts/logic/` | z. B. `is_tile_free()` | Kommt ab Phase 2; Regeln sind dort kommentiert |
+| Eine Spielregel ändern (z. B. "frei") | `scripts/logic/` | z. B. `is_tile_free()` | Regeln sind dort kommentiert |
+| Die Paarungs-Regel ändern (welche Steine ein Paar sind) | `scripts/logic/match_rules.gd` | `tiles_match()` | Seit T10; zuerst Tests in `tests/test_match_rules.gd` anpassen. Gruppen selbst: `tile_kinds.gd`, `match_group()` |
 | Einen Test ergänzen | `tests/test_thema.gd` | neue `test_`-Methode | Anleitung in `tests/README.md` |
 | Den Test-Runner erweitern | `tests/run_tests.gd` | z. B. `find_test_files()` | Nur dort, wenn nötig, nachfragen |
 | Das Secret-Scan-Muster ändern | `tools/secret_scanner.gd` | Muster-Liste | Doku: `docs/spec/06_git_und_sicherheit.md` |
