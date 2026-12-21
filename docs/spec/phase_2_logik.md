@@ -90,7 +90,7 @@ Global-Class-Cache registriert, sonst "Parse error" im Test-Runner.
 - **Schritte:** 1. Tests. 2. Umsetzung.
 - **Akzeptanzkriterien:** Nach Entfernen werden verdeckte Steine frei. Nach Wiederherstellen ist der Zustand identisch zu vorher. `pop()` auf leerem Verlauf liefert leeres Array. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `MoveHistory` in `scripts/logic/move_history.gd` mit `push(a, b)`, `pop()` (leeres Array wenn nichts da), `is_empty()`, `size()`, `clear()` – genau die Schnittstelle aus der Spezifikation. Der eigentliche Undo-Button kommt mit T19/T20 (GameSession): `verlauf.pop()` + `Board.restore_pair(a, b)`. `Board.remove_pair(a, b)` und `restore_pair(a, b)` in `scripts/logic/board.gd`; beide ignorieren null/Steine, die nicht am Brett stehen. 7 Tests in `tests/test_move_history.gd`, darunter die Abnahmekriterien: verdeckte Steine werden nach dem Entfernen frei, und nach `restore_pair()` ist das Brett zustandsidentisch (frei-Regel, `remaining_count`).
 
 ### T17 – Hinweis-Logik (HintFinder)
 - **Ziel:** Mögliche Paare finden.

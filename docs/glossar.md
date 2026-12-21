@@ -44,6 +44,18 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   werden sie seit T12 mit `LayoutLoader` (`scripts/logic/layout_loader.gd`).
 - **Theme:** Ein Satz Startgrafiken (Ordner `Themes/<Name>/`), der aussieht,
   wie die Steine, Symbole und der Hintergrund dargestellt werden.
+- **Zug-Verlauf (MoveHistory):** Der Stapel aller abgeräumten
+  Steinpaare, seit T16 in `scripts/logic/move_history.gd`. Er merkt
+  sich jeden Zug als `[Stein a, Stein b]` und liefert den letzten
+  Zug per `pop()` zurück – die Grundlage für den Undo-Button.
+- **Stapel-Prinzip (LIFO):** "Last in, first out": Wer den Verlauf
+  zurücknimmt, holt immer den ZULETZT gemerkten Zug als erstes
+  zurück. Genau so funktioniert ein Stapel echter Teller.
+- **remove_pair / restore_pair:** Die beiden `Board`-Funktionen
+  (seit T16 in `scripts/logic/board.gd`): `remove_pair(a, b)` räumt
+  zwei Steine vom Brett ab (`removed = true`), `restore_pair(a, b)`
+  holt sie wieder zurück – der Spielzustand ist danach exakt der von
+  vorher.
 
 ## Godot- und Programmier-Begriffe
 

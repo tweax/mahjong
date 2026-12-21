@@ -14,10 +14,10 @@ extends RefCounted
 ## - Ein Stein ist FREI, wenn er nicht bedeckt ist und NICHTS auf beiden
 ##   Seiten blockiert (also links ODER rechts frei ist).
 ##
-## Abgrenzung: Die Steine haben hier noch keine Art (kind == &""). Das
-## Verteilen der Paare auf die Positionen ist Aufgabe T15
-## (scripts/logic/board_generator.gd), das Abhaengen und
-## Ruegaengig-Machen ist Aufgabe T16.
+## Abgrenzung: Das Abhaengen von Steinpaaren (remove_pair) und das
+## Ruegaengig-Machen (restore_pair) steht unten in dieser Datei (T16).
+## Die Zug-Historie fuer Undo ist eine eigene Datei:
+## scripts/logic/move_history.gd (T16).
 
 ## x-Abstand eines direkten Seiten-Nachbarn, gemessen in Rasterfeldern.
 ## (Steine sind doppelt so breit wie ein Rasterfeld => 2 Felder Abstand.)
@@ -77,6 +77,46 @@ func remaining_count() -> int:
 		if not tile.removed:
 			anzahl += 1
 	return anzahl
+
+
+## Entfernt ein Paar vom Brett: Beide Steine werden als entfernt markiert
+## (removed = true). Ab diesem Moment rechnet die frei-Regel sie fuer die
+## anderen Steine automatisch nicht mehr mit: entfernte Steine blockieren
+## nichts und bedecken nichts (siehe _ist_bedeckt / _ist_seitlich_blockiert).
+## [param tile_a] Der erste Stein des Paares.
+## [param tile_b] Der zweite Stein des Paares.
+func remove_pair(tile_a: Tile, tile_b: Tile) -> void:
+	_entfernen_markieren(tile_a, true)
+	_entfernen_markieren(tile_b, true)
+
+
+## Holt ein zuvor entferntes Paar wieder zurueck ans Brett (fuer Undo).
+## Die removed-Marken der beiden Steine werden geloescht. Mehr ist nicht
+## noetig: Da "frei" und "blockiert" live aus den Marken gerechnet werden,
+## ist das Brett dadurch EXAKT im Zustand von vor dem Entfernen.
+## [param tile_a] Der erste Stein des Paares.
+## [param tile_b] Der zweite Stein des Paares.
+func restore_pair(tile_a: Tile, tile_b: Tile) -> void:
+	_entfernen_markieren(tile_a, false)
+	_entfernen_markieren(tile_b, false)
+
+
+## Setzt oder loescht die removed-Marke eines Steins - aber nur, wenn der
+## Stein WIRKLICH auf diesem Brett steht. Ein null-Stein oder ein Stein
+## von einem anderen Brett wird ignoriert: Das verhindert Abstuerze und
+## passt fremde Steine versehentlich am Brett weg.
+## [param tile] Der Stein, dessen Marke geaendert wird.
+## [param neue_marke] true = entfernt, false = wieder am Brett.
+func _entfernen_markieren(tile: Tile, neue_marke: bool) -> void:
+	# Sonderfall zuerst (Guard Clause): null ist nie ein Spielstein.
+	if tile == null:
+		return
+	# Gehoert der Stein zu diesem Brett? Aufgerufen wird er ueber die
+	# Position; nur das EXAKTE Objekt (nicht ein anderer Stein an der
+	# gleichen Position) darf sich aendern.
+	if get_tile_at(tile.x, tile.y, tile.z) != tile:
+		return
+	tile.removed = neue_marke
 
 
 ## Liegt auf dem Stein ein nicht entfernter Stein der naechsten Ebene

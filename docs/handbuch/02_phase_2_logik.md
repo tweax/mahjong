@@ -514,4 +514,68 @@ Regel hat einen automatischen Test in `tests/`.
   Beweis (und der Hilfeführer) für die Lösbarkeit.
 - **Abgeleiteter Seed:** `seed_value + Versuchsnummer`; macht
   Wiederholbarkeit und neue Versuche in einem.
-  Steins; so werden Steine im Dictionary wiedergefunden.
+
+## T16 – Paar entfernen, Verlauf, Undo
+
+### Was wurde gebaut
+- `scripts/logic/move_history.gd` (Klasse `MoveHistory`): Der
+  Zug-Verlauf des Spiels. Jeder abgeräumte Zug (die zwei Tiles
+  `[a, b]`) wird oben auf einen Stapel gelegt; `pop()` nimmt den
+  obersten Zug wieder herunter und liefert ihn als Array. Der Stapel
+  funktioniert nach dem Stapel-Prinzip: der zuletzt abgeräumte Zug
+  ist der erste, der zurückgeholt wird (wie ein echter Undo-Button).
+  Dazu: `is_empty()`, `size()`, `clear()` (für ein neues Spiel).
+- `scripts/logic/board.gd` (erweitert): `remove_pair(a, b)` räumt
+  zwei Steine vom Brett ab (beide werden `removed = true`);
+  `restore_pair(a, b)` holt sie zurück. Damit wird aus den
+  "entfernten" Steinen wieder der alte Zustand – auch die "frei"-Regel
+  (T14) passt sich automatisch an, weil sie `removed`-Steine ignoriert.
+- `tests/test_move_history.gd`: 7 automatische Tests, darunter der
+  Abnahmetest: Nach dem Entfernen werden verdeckte Steine frei, und
+  nach `restore_pair()` ist das Brett zustandsidentisch zu vorher.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Der Stapel:** `MoveHistory` ist wie ein Stapel Teller. `push(a, b)`
+   legt einen Zug oben auf, `pop()` nimmt den obersten Zug weg und gibt
+   ihn als `[Stein a, Stein b]` zurück. `pop()` auf leerem Stapel liefert
+   ein leeres Array (kein Fehler).
+2. **Entfernen:** `Board.remove_pair(a, b)` setzt bei beiden Steinen
+   `removed = true`. Steine, die nicht am Brett stehen oder null sind,
+   werden ignoriert (kein Absturz).
+3. **Warum verdeckte Steine frei werden:** Die "frei"-Regel aus T14
+   fragt bei jedem Nachbarn erst `removed` ab. Ein entfernter Stein
+   blockiert und bedeckt nichts mehr – das steckt schon in T14,
+   T16 macht es nur erst benutzbar.
+4. **Undo:** Der eigentliche Undo-Button kommt mit T19/T20 (GameSession).
+   Er macht dann nur zwei Schritte: `verlauf.pop()` holt das letzte
+   Paar und `Board.restore_pair(a, b)` setzt `removed = false` zurück –
+   der Zustand ist exakt der von vorher.
+
+### Wo ändere ich was?
+- **Wie der Verlauf gespeichert wird:** `scripts/logic/move_history.gd`,
+  die Liste `_zuege`. ZUERST die Tests in
+  `tests/test_move_history.gd` anpassen, dann den Code.
+- **Was beim Entfernen/Wiederherstellen passiert:**
+  `scripts/logic/board.gd`, Funktionen `remove_pair()` und
+  `restore_pair()`.
+- **Wie viele Züge maximal gemerkt werden:** Derzeit unbegrenzt.
+  Falls später begrenzt werden soll: Konstante in
+  `scripts/config/game_config.gd` anlegen (nie eine Zahl direkt im Code).
+
+### Typische Änderungen
+- **Undo stellt den Zustand nicht korrekt wieder her:** Test
+  `test_wiederherstellen_stellt_den_zustand_wieder_her` und
+  `test_entfernen_macht_verdeckte_steine_frei` prüfen genau das.
+  Prüfe erst `restore_pair()` in `board.gd`, dann die Stapel-Reihenfolge
+  in `move_history.gd`.
+- **Ich möchte den Verlauf für den Speicher begrenzen:** Neue
+  Konstante in `game_config.gd` anlegen und in `push()` prüfen, ob der
+  Stapel voll ist. Zuerst die Tests anpassen.
+
+### Begriffe
+- **MoveHistory (Zug-Verlauf):** Der Stapel aller abgeräumten Züge in
+  `scripts/logic/move_history.gd`; die Grundlage für Undo.
+- **Stapel-Prinzip (LIFO):** "Last in, first out": Der zuletzt
+  abgeräumte Zug ist der erste, der wieder zurückgeholt wird.
+- **remove_pair / restore_pair:** Die beiden `Board`-Funktionen zum
+  Abäumen (seit T16) und Zurückholen eines Paars.
