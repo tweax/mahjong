@@ -70,7 +70,17 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Test (Replay der `last_solution`). 2. Umsetzung.
 - **Akzeptanzkriterien:** Für 200 verschiedene Seeds auf dem Turtle-Layout: alle 144 Steine haben eine Art, Replay der Lösung entfernt jedes Paar legal (beide frei, `tiles_match`) bis das Brett leer ist. Gleicher Seed gleiches Brett. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `BoardGenerator` in
+`scripts/logic/board_generator.gd` mit `assign_kinds()` (Rückwärts-Verfahren: freie
+Steine holen, zwei zufällige wählen, nächstes Paar zuweisen, beide vorübergehend als
+entfernt markieren, Paar in `last_solution` merken; bei weniger als zwei freien Steinen
+Abbruch mit `false` und Zurücksetzen) und `generate()` (bis `GENERATOR_MAX_ATTEMPTS`
+Versuche mit abgeleitetem Seed `seed_value + Versuch`). 5 Tests in
+`tests/test_board_generator.gd`, darunter die Abnahme: 200 Seeds auf dem Turtle-Layout,
+jedes Brett hat 144 Arten und das Replay der `last_solution` räumt jedes Paar legal ab
+(`is_tile_free` + `tiles_match`), bis das Brett leer ist. Neuer Fund beim Testen: Neue
+`class_name`-Dateien werden erst nach einem `--editor --quit`-Import im
+Global-Class-Cache registriert, sonst "Parse error" im Test-Runner.
 
 ### T16 – Paar entfernen, Verlauf, Undo
 - **Ziel:** Züge ausführen und rückgängig machen.

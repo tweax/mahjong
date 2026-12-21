@@ -140,7 +140,16 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Seed (Startwert):** Der Startwert eines Zufallszahlen-Generators
   (`RandomNumberGenerator`). Derselbe Seed erzeugt immer dieselbe
   Zahlenfolge. Seit T11 benutzt, damit ein gemischtes Steinset bei
-  gleichem Seed reproduzierbar ist.
+  gleichem Seed reproduzierbar ist. Seit T15 auch für Bretter:
+  `BoardGenerator.generate()` mit gleichem `seed_value` erzeugt
+  immer dasselbe Brett; bei Fehlschlag wird der Seed je Versuch um
+  eins erhöht (abgeleiteter Seed).
+- **Lösbare Verteilung:** Eine Verteilung der Steinarten auf ein
+  Brett, bei der das Brett garantiert komplett abgeräumt werden
+  kann. Seit T15 vom `BoardGenerator`
+  (`scripts/logic/board_generator.gd`) per Rückwärts-Verfahren
+  erzeugt; die Abräum-Reihenfolge steht in
+  `BoardGenerator.last_solution`.
 - **Mischen (Shuffle):** Die Reihenfolge einer Liste wird zufällig
   durchgemischt. In diesem Projekt per Fisher-Yates-Verfahren in
   `_mische_mit_rng()` (seit T11 in `tile_set_factory.gd`): seeded,

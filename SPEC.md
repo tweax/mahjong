@@ -50,7 +50,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T12 | Layout laden und validieren | `docs/spec/phase_2_logik.md` |
 | `[x]` | T13 | Turtle-Layout als JSON | `docs/spec/phase_2_logik.md` |
 | `[x]` | T14 | Board: Positionssuche und is_tile_free | `docs/spec/phase_2_logik.md` |
-| `[ ]` | T15 | Lösbare Verteilung (BoardGenerator) | `docs/spec/phase_2_logik.md` |
+| `[x]` | T15 | Lösbare Verteilung (BoardGenerator) | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T16 | Paar entfernen, Verlauf, Undo | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T17 | Hinweis-Logik (HintFinder) | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T18 | Mischen (Shuffler) | `docs/spec/phase_2_logik.md` |

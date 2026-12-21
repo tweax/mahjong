@@ -446,4 +446,72 @@ Regel hat einen automatischen Test in `tests/`.
 - **frei:** Nicht entfernt, nicht bedeckt und links ODER rechts frei.
   Nur freie Steine darf man anklicken.
 - **position_key():** Der `Vector3i`-Schlüssel `(x, y, z)` eines
+- **position_key():** Der `Vector3i`-Schlüssel `(x, y, z)` eines
+  Steins; so werden Steine im Dictionary wiedergefunden.
+
+## T15 – Lösbare Verteilung (BoardGenerator)
+
+### Was wurde gebaut
+- `scripts/logic/board_generator.gd` (Klasse `BoardGenerator`):
+  Verteilt die 72 Paare aus `TileSetFactory` (T11) so auf die
+  Brett-Positionen, dass das Brett garantiert komplett abgeräumt
+  werden kann. Nach jedem erfolgreichen Aufruf steht die
+  Abräum-Lösung in `BoardGenerator.last_solution` (Paare in genau
+  dieser Reihenfolge abraumen = Spiel gewinnen).
+- `tests/test_board_generator.gd`: 5 automatische Tests, darunter
+  der große Abnahmetest: 200 verschiedene Seeds auf dem
+  Turtle-Layout – jedes Brett hat 144 Arten, und das Replay der
+  Lösung räumt jedes Paar legal ab (beide Steine frei,
+  `MatchRules.tiles_match`), bis das Brett leer ist.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Der Trick – rückwärts denken:** Man stellt sich vor, man räumt
+   ein VOLLES Brett ab und filmt das. Der Generator dreht den Film
+   um: Er legt Steinpaare auf ein (scheinbar) leeres Brett, bis es
+   voll ist.
+2. **Ein Schritt:** `assign_kinds()` fragt beim Brett alle freien
+   Steine ab (`Board.get_free_tiles()`, T14), zieht daraus zwei
+   zufällige verschiedene, gibt ihnen das nächste Paar aus der
+   Liste und markiert beide vorübergehend als entfernt
+   (`removed = true`).
+3. **Warum das garantiert klappt:** Jeder merken-Schritt wurde in
+   einem Brettzustand gemacht, in dem beide Steine WIRKlich frei
+   waren. Die gemerkte Reihenfolge ist deshalb automatisch eine
+   legale Abräum-Reihenfolge – man muss sie nicht mal umdrehen.
+4. **Am Ende:** Alle `removed`-Marken werden gelöscht; das Spiel
+   startet bei einem vollen Brett.
+5. **Fehlschlag:** Gibt es weniger als zwei freie Steine (z. B. ein
+   2er-Stapel), bricht `assign_kinds()` mit `false` ab und setzt
+   alles zurück. `generate()` versucht dann mit abgeleitetem Seed
+   (`seed_value + Versuchsnummer`) neu, höchstens
+   `GameConfig.GENERATOR_MAX_ATTEMPTS` (50) Mal. Derselbe
+   `seed_value` erzeugt so immer dasselbe Brett.
+
+### Wo ändere ich was?
+- **Wie die Paare verteilt werden:** `scripts/logic/board_generator.gd`,
+  Funktion `assign_kinds()`. ZUERST die Tests in
+  `tests/test_board_generator.gd` anpassen, dann den Code.
+- **Wie oft versucht wird:** Konstante `GENERATOR_MAX_ATTEMPTS` in
+  `scripts/config/game_config.gd` – nie eine Zahl direkt im Code.
+- **Wie die 72 Paare zusammengesetzt werden:**
+  `scripts/logic/tile_set_factory.gd` (T11); der Generator hängt nur
+  dran.
+
+### Typische Änderungen
+- **Ein Seed erzeugt ein kaputtes Brett:** Test
+  `test_200_seeds_alle_bretter_sind_loesbar` meldet dann den
+  konkreten Seed. Die Lösung muss dort Schritt für Schritt durch das
+  Replay (`_replay_loesung()`) geprüft werden: Welches Paar kann
+  nicht frei abraumiert werden?
+- **Ich möchte mehr Versuche bei Fehlschlag:** Nur
+  `GENERATOR_MAX_ATTEMPTS` in `game_config.gd` erhöhen.
+
+### Begriffe
+- **BoardGenerator:** Die Klasse in
+  `scripts/logic/board_generator.gd`, die Bretter mit garantierter
+  Lösbarkeit erzeugt.
+- **last_solution:** Alle Paare in Abräum-Reihenfolge; sie ist der
+  Beweis (und der Hilfeführer) für die Lösbarkeit.
+- **Abgeleiteter Seed:** `seed_value + Versuchsnummer`; macht
+  Wiederholbarkeit und neue Versuche in einem.
   Steins; so werden Steine im Dictionary wiedergefunden.
