@@ -74,12 +74,26 @@ func find_test_files() -> Array[String]:
 ## [return] Anzahl der fehlerhaften Methoden (0 = Test erfolgreich).
 func run_single_test(file_name: String) -> int:
 	var script := load(TEST_DIR + file_name)
+	if script == null:
+		push_error("Testdatei nicht geladen: " + file_name)
+		return 1
 	if not (script is GDScript):
 		push_error("Kein gültiges GD-Skript: " + file_name)
+		return 1
+	# WICHTIG: Ein Skript mit Übersetzungs-Fehler (z. B. ein unbekannter
+	# Name im Code) wird von load() trotzdem als GDScript geliefert, ist
+	# aber nicht erstellbar. can_instantiate() prüft das vorher. Ohne diese
+	# Prüfung würde script.new() stillschweigend fehlschlagen und der Runner
+	# fälschlich "PASS" melden, obwohl die Testdatei nie gestartet ist.
+	if not script.can_instantiate():
+		push_error("Testdatei hat Uebersetzungs-Fehler: " + file_name)
 		return 1
 	# Jede Testdatei erbt von TestBase, daher erzeugt "script.new()"
 	# direkt eine Instanz mit "failures" und den Prüf-Funktionen.
 	var test_instance: RefCounted = script.new()
+	if test_instance == null:
+		push_error("Testdatei konnte nicht erzeugt werden: " + file_name)
+		return 1
 	if not (test_instance is TestBase):
 		push_error("Testdatei erbt nicht von TestBase: " + file_name)
 		return 1

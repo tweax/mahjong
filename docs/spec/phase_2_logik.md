@@ -28,8 +28,8 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schnittstelle:** `static func create_kind_list() -> Array[StringName]` (144 Einträge), `static func create_pairs(rng: RandomNumberGenerator) -> Array` (72 Einträge, je `[kind_a, kind_b]`, Blumen und Jahreszeiten zufällig untereinander gepaart, Reihenfolge gemischt).
 - **Schritte:** 1. Test. 2. Umsetzung.
 - **Akzeptanzkriterien:** 144 Steine, jede normale ID genau 4x, Blumen/Jahreszeiten je 1x. 72 Paare, bei jedem gilt gleiche Match-Gruppe. Gleiche Seeds liefern gleiche Ergebnisse. AK-STD.
-- **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Teststrategie:** Automatisch (`test_tile_set_factory.gd`).
+- **Status:** `[x]` – erledigt. Notiz: Godot 4.8 hat fuer `RandomNumberGenerator` keine eingebaute Misch-Funktion (es gibt kein `shuffle_array`; `Array.shuffle()` benutzt den globalen Zufalls-Seed und waere damit nicht reproduzierbar). Deshalb eigenstaendiger Fisher-Yates-Mischschritt `_mische_mit_rng()` in `tile_set_factory.gd`, angetrieben vom uebergebenen Generator. Zusaetzlich der Test-Runner (`tests/run_tests.gd`) gehaertet: `load()` liefert bei Uebersetzungs-Fehlern trotzdem ein GDScript-Objekt, und `script.new()` muesste dann stillschweigend fehlschlagen – der Runner haette faelschlich "PASS" gemeldet. Pruefung per `can_instantiate()` und `null`-Checks ergaenzt (waehrend T11 aufgefallen, als die erste Fabrik-Version Parse-Fehler hatte).
 
 ### T12 – Layout laden und validieren
 - **Ziel:** JSON-Layouts parsen und prüfen.

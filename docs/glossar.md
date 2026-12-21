@@ -26,6 +26,9 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Exemplar:** Ein einzelner physischer Stein einer Art im Spiel.
   Normale Arten: 4 Exemplare. Blumen und Jahreszeiten: je 1 Exemplar.
   Zusammen 144 Steine.
+- **Steinsatz (Tile Set):** Alle 144 Steine eines Spiels. Die Liste
+  wird mit `TileSetFactory.create_kind_list()` erstellt (seit T11 in
+  `scripts/logic/tile_set_factory.gd`).
 - **frei:** Ein Stein darf angeklickt werden, wenn (1) kein Stein auf ihm
   liegt und (2) links ODER rechts neben ihm kein Stein liegt. Diese Regel
   steht später in der Funktion `is_tile_free()`.
@@ -129,3 +132,15 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Testszene `scenes/debug/scale_test.tscn`. Nur im Debug-Build; die Tasten
   F1 bis F7 setzen sieben Fenstergroessen, um das Verhalten bei
   verschiedenen Seitenverhältnissen zu prüfen.
+- **Seed (Startwert):** Der Startwert eines Zufallszahlen-Generators
+  (`RandomNumberGenerator`). Derselbe Seed erzeugt immer dieselbe
+  Zahlenfolge. Seit T11 benutzt, damit ein gemischtes Steinset bei
+  gleichem Seed reproduzierbar ist.
+- **Mischen (Shuffle):** Die Reihenfolge einer Liste wird zufällig
+  durchgemischt. In diesem Projekt per Fisher-Yates-Verfahren in
+  `_mische_mit_rng()` (seit T11 in `tile_set_factory.gd`): seeded,
+  also reproduzierbar – anders als `Array.shuffle()`, das den
+  globalen Zufalls-Seed des Spiels benutzt.
+- **Fisher-Yates:** Einfaches Misch-Verfahren: Eine Liste wird von
+  hinten nach vorne durchlaufen, und jedes Element wird mit einem
+  zufällig gewählten Element aus den noch nicht gemischten vertauscht.

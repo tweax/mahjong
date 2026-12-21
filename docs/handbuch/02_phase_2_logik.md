@@ -72,6 +72,8 @@ Regel hat einen automatischen Test in `tests/`.
 - **StringName:** Godot-Text, der nur einmal im Speicher liegt
   (`&"bamboo_3"`). Schneller zu vergleichen als normaler Text.
 - **position_key:** Die Position eines Steins als `Vector3i(x, y, z)`,
+  benutzt als Dictionary-Schlüssel im Brett.
+
 ## T10 – Paarungsregel tiles_match
 
 ### Was wurde gebaut
@@ -123,4 +125,78 @@ Regel hat einen automatischen Test in `tests/`.
   sagt, ob zwei Steine zusammen ein Paar bilden.
 - **Richtungsunabhängig:** Die Reihenfolge der Steine spielt keine
   Rolle: A zu B passt genau wie B zu A.
-  benutzt als Dictionary-Schlüssel im Brett.
+
+## T11 – Steinsatz-Fabrik
+
+### Was wurde gebaut
+- `scripts/logic/tile_set_factory.gd`: die Klasse `TileSetFactory` mit
+  zwei Funktionen:
+  - `TileSetFactory.create_kind_list()`: die Liste aller **144 Steine**
+    eines kompletten Sets (jede normale Art 4-mal, Blumen und
+    Jahreszeiten je 1-mal).
+  - `TileSetFactory.create_pairs(rng)`: die Liste der **72 Paare**.
+    Jedes Paar ist `[art_a, art_b]`. Blumen werden zufällig unter
+    einander gepaart, Jahreszeiten ebenso. Die Reihenfolge aller Paare
+    wird am Ende noch gemischt. `rng` ist ein seeded
+    Zufallszahlen-Generator (`RandomNumberGenerator`): gleicher Seed
+    = gleiches Ergebnis.
+- `tests/test_tile_set_factory.gd`: 7 automatische Tests dafür.
+- `tests/run_tests.gd`: Der Test-Runner prüft jetzt zusätzlich, dass
+  jede Testdatei auch wirklich erzeugt werden kann (Details unten).
+
+### So funktioniert es (Schritt für Schritt)
+1. `create_kind_list()` geht alle 42 Steinarten aus `TileKinds.all_kinds()`
+   (T09) durch und hängt jede Art-so oft an, wie
+   `TileKinds.copies_of(kind)` sagt: 34 normale Arten × 4 Exemplare +
+   8 Einzel-Arten × 1 Exemplar = **144 Steine**.
+2. `create_pairs()` arbeitet in drei Schritten:
+   - **Schritt 1 – normale Arten:** Jede der 34 normalen Arten bringt
+     ihre eigenen zwei Paare mit (`[bamboo_3, bamboo_3]` zweimal).
+     34 × 2 = 68 Paare.
+   - **Schritt 2 – Blumen und Jahreszeiten:** Die 4 Blumen werden
+     untereinander gemischt und zu 2 Paaren zusammengesetzt, die
+     4 Jahreszeiten genauso (4 + 4 Einzel-Steine = 4 weitere Paare).
+     Zusammen also 68 + 4 = **72 Paare**.
+   - **Schritt 3 – mischen:** Die Reihenfolge aller 72 Paare wird
+     noch einmal gemischt, damit aufeinanderfolgende Spiele
+     unterschiedlich starten.
+3. Das Mischen macht die Helfer-Funktion `_mische_mit_rng()` nach dem
+   **Fisher-Yates-Verfahren**: Die Liste wird von hinten nach vorne
+   durchlaufen, und jedes Element wird mit einem zufällig gewählten
+   Platz aus den noch nicht gemischten vertauscht. Die Zufallszahlen
+   kommen NUR aus dem übergebenen Generator – dadurch ist das
+   Ergebnis bei gleichem Seed immer gleich. Nicht benutzt wird
+   `Array.shuffle()`: Das nutzt den globalen Zufalls-Seed des Spiels
+   und wäre damit nicht reproduzierbar.
+
+### Wo ändere ich was?
+- **Wie die Paare zusammengesetzt werden:**
+  `scripts/logic/tile_set_factory.gd`, Funktion `create_pairs()`.
+  Zuerst den Test in `tests/test_tile_set_factory.gd` anpassen!
+- **Welche Arten es gibt und wie oft:** `scripts/logic/tile_kinds.gd`
+  (T09) und `scripts/config/game_config.gd`
+  (`COPIES_OF_NORMAL_KIND`, `COPIES_OF_SINGLE_KIND`). Die Fabrik
+  fragt diese Zahlen nur ab und kennt sie nicht selbst.
+- **Das Mischen selbst:** `_mische_mit_rng()` in
+  `tile_set_factory.gd`.
+
+### Typische Änderungen
+- **Ich brauche ein wiederholbares Brett (z. B. für eine
+  Tageausforderung):** Den Seed irgendwo speichern (z. B. im
+  Savegame) und bei Bedarf einen neuen `RandomNumberGenerator` mit
+  demselben `seed`-Wert anlegen. `create_pairs()` liefert dann immer
+  dieselben 72 Paare in derselben Reihenfolge.
+- **Der Test-Runner meldet "Testdatei hat Uebersetzungs-Fehler":**
+  Die Testdatei hat einen Tipp- oder Syntax-Fehler. Seit T11 meldet
+  der Runner das ausdrücklich, statt stillschweigend "PASS" zu
+  zeigen (vorher wäre ein kaputter Test unbemerkt durchgerutscht).
+  Die Fehlermeldung im Terminal zeigt die Stelle.
+
+### Begriffe
+- **Steinsatz (Tile Set):** Alle 144 Steine eines Spiels, als Liste
+  aus `TileSetFactory.create_kind_list()`.
+- **Paar-Liste:** Die 72 `[art_a, art_b]`-Einträge, die der spätere
+  Brett-Generator (T15) auf dem Brett verteilt.
+- **Seed:** Der Startwert eines Zufallszahlen-Generators. Gleicher
+  Seed = gleiche Zahlenfolge = gleiches Mischen.
+- **Fisher-Yates:** Einfaches Misch-Verfahren (siehe oben bei Schritt 3).
