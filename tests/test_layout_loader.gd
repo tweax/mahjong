@@ -60,6 +60,17 @@ const JSON_SCHWEBEND: String = """{ "format_version": 1, "id": "schwebend", "nam
 # Dasselbe wie JSON_SCHWEBEND, aber (0,0,1) hat jetzt Auflage durch
 # (0,0,0): dieses Layout ist gueltig. Der Gegencheck zum Test oben.
 const JSON_SCHWEBEND_MIT_AUFLAGE: String = """{ "format_version": 1, "id": "auflage", "name": "Auflage", "grid": { "cols": 8, "rows": 4 }, "tiles": [ [0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 0, 1], [4, 2, 0], [6, 2, 0] ] }"""
+# (T13) Halbversetzter Stein: (1,1,1) steht NICHT auf exakt einem Stein,
+# sondern halb versetzt auf vier Steinen der Ebene darunter ((0,0), (2,0),
+# (0,2), (2,2)). Das ist erlaubt: als Auflage zaehlt jede Ueberlappung
+# (abs(dx) < 2 und abs(dy) < 2), genau wie das obere Stein-Paar des
+# Turtles (13,7,4). Siehe Regel 5 in docs/spec/04_datenmodelle.md.
+const JSON_HALBVERSATZ: String = """{ "format_version": 1, "id": "halbversatz", "name": "Halbversatz", "grid": { "cols": 8, "rows": 4 }, "tiles": [ [0, 0, 0], [2, 0, 0], [0, 2, 0], [2, 2, 0], [4, 0, 0], [1, 1, 1] ] }"""
+
+# (T13) Nur Kantenkontakt: (2,0,1) liegt neben (0,0,0) mit genau
+# 2 Halbfeldern Abstand. Das ist KEINE Ueberlappung (noetig ist
+# abs(dx) < 2), der Stein schwebt also und muss abgelehnt werden.
+const JSON_KANTE: String = """{ "format_version": 1, "id": "kante", "name": "Kante", "grid": { "cols": 8, "rows": 4 }, "tiles": [ [0, 0, 0], [2, 0, 1] ] }"""
 
 # Ein Stein liegt ausserhalb des Rasters: (3,0,0) mit cols = 4 waere
 # bis (5,...) gross, aber das Raster endet bei Spalte 3.
@@ -116,6 +127,28 @@ func test_gueltiges_layout() -> void:
 	# Schritt 3: Validierung findet keine Fehler.
 	var errors: Array[String] = LayoutLoader.validate(layout)
 	assert_eq(errors.size(), 0, "Gueltiges Layout darf keine Validierungs-Fehler haben: " + str(errors))
+
+## (T13) Ein halbversetzter Stein ist gueltig: (1,1,1) ueberlappt
+## vier Steine der Ebene darunter, auch wenn kein Stein direkt unter
+## ihm steht. So liegt z. B. das obere Stein-Paar des Turtles.
+func test_halbversetzter_stein_ist_gueltig() -> void:
+	var layout: LayoutData = LayoutLoader.parse(JSON_HALBVERSATZ)
+	assert_true(layout != null, "Halbversatz-Layout muss geladen werden (Fehler: " + LayoutLoader.last_error + ")")
+	if layout == null:
+		return
+	var errors: Array[String] = LayoutLoader.validate(layout)
+	assert_eq(errors.size(), 0, "Halbversetzter Stein mit vier Auflage-Steinen ist gueltig: " + str(errors))
+
+## (T13) Kantenkontakt ist keine Auflage: (2,0,1) liegt mit genau
+## 2 Halbfeldern Abstand an (0,0,0) vorbei. Das ist keine
+## Ueberlappung, der Stein schwebt und wird abgelehnt.
+func test_stein_nur_an_kante_wird_abgelehnt() -> void:
+	var layout: LayoutData = LayoutLoader.parse(JSON_KANTE)
+	assert_true(layout != null, "Kanten-Layout ist strukturell lesbar (Fehler: " + LayoutLoader.last_error + ")")
+	if layout == null:
+		return
+	var errors: Array[String] = LayoutLoader.validate(layout)
+	_hat_fehler_mit(errors, "schwebt", "test_stein_nur_an_kante_wird_abgelehnt")
 
 ## Ein Stein auf Ebene 1 mit Auflage darunter ist erlaubt.
 func test_stein_mit_auflage_ist_gueltig() -> void:
@@ -184,6 +217,10 @@ func test_ueberlappung() -> void:
 	_hat_fehler_mit(errors, "ueberlappen", "test_ueberlappung")
 
 ## Ein Stein ohne Auflage darunter schwebt und wird gemeldet.
+## (T13-Hinweis: "ohne Auflage" heisst jetzt "ohne Ueberlappung mit
+## einem Stein der Ebene darunter". Hier liegt unter (4,0,1) nur
+## (2,0,0) mit genau 2 Halbfeldern Abstand daneben: keine
+## Ueberlappung, also schwebt der Stein weiter.)
 func test_schwebender_stein() -> void:
 	var layout: LayoutData = LayoutLoader.parse(JSON_SCHWEBEND)
 	assert_true(layout != null, "Schweben ist strukturell lesbar (Fehler: " + LayoutLoader.last_error + ")")

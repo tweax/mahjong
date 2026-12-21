@@ -7,8 +7,9 @@
 ##        2. validate: prueft die Spielregeln (gerade Steinanzahl,
 ##           keine Ueberlappung, keine schwebenden Steine, alles im
 ##           Raster, ID nur aus a-z, 0-9 und _).
-## Zusammenspiel: T13 legt data/layouts/turtle.json an; dieses Skript
-##        liest sie spaeter. Der Test tests/test_layout_loader.gd
+## Zusammenspiel: Das Turtle-Layout data/layouts/turtle.json (T13)
+##        wurde mit tools/generate_turtle_layout.gd erzeugt und wird
+##        hier geladen. Der Test tests/test_layout_loader.gd
 ##        prueft jede Regel einzeln. Board-Aufbau kommt in T16 mit
 ##        scripts/board/board.gd.
 ## Wo aendere ich was?:
@@ -200,6 +201,9 @@ static func _pruefe_einzelne_positionen(layout: LayoutData, errors: Array[String
 ## Zwei Steine derselben Ebene ueberlappen sich, wenn sie in x UND
 ## y naeher als 2 Halbfelder auseinanderliegen (jeder Stein ist
 ## 2 x 2 gross, also muss mind. eine Richtung 2 oder mehr sein).
+## Die Rechnung selbst sitzt in LayoutData.ueberlappend() (T13):
+## dort ist diese Regel nur EIN MAL implementiert, damit sich Loader,
+## Generator und spaetere Brett-Logik nicht auseinanderlaufen.
 static func _pruefe_ueberlappung(layout: LayoutData, errors: Array[String]) -> void:
 	# Alle Paare vergleichen: bei ueblichen Layouts mit etwa
 	# 144 Steinen sind das rund 10.000 Vergleiche, schnell genug
@@ -210,26 +214,33 @@ static func _pruefe_ueberlappung(layout: LayoutData, errors: Array[String]) -> v
 			var b: Vector3i = layout.positions[index_b]
 			if a.z != b.z:
 				continue  # Unterschiedliche Ebenen koennen nicht ueberlappen.
-			var abstand_x: int = absi(a.x - b.x)
-			var abstand_y: int = absi(a.y - b.y)
-			if abstand_x < 2 and abstand_y < 2:
+			if LayoutData.ueberlappend(a, b):
 				errors.append("Steine " + str(index_a) + " " + str(a) + " und " + str(index_b) + " " + str(b) + " ueberlappen sich auf Ebene " + str(a.z) + ".")
 
-## Ein Stein auf Ebene 1 oder hoeher muss genau auf einem Stein der
-## darunterliegenden Ebene liegen (sonst wuerde er schweben).
+## Ein Stein auf Ebene 1 oder hoeher braucht Auflage: auf der Ebene
+## darunter muss mindestens EIN Stein liegen, mit dem er ueberlappt
+## (T13, Regel 5 in docs/spec/04_datenmodelle.md). Halbversetzt ist
+## erlaubt: der Stein muss nicht exakt auf einem einzigen Stein
+## sitzen. Nur wenn gar kein Stein der unteren Ebene ueberlappt,
+## schwebt er.
 static func _pruefe_schwebende_steine(layout: LayoutData, errors: Array[String]) -> void:
 	# Schneller Zugriff: welche Positionen existieren auf Ebene z?
-	var ebenen: Dictionary = {}  # z -> Dictionary mit Vector3i-Schluesseln
+	var ebenen: Dictionary = {}  # z -> Liste der Positionen auf dieser Ebene
 	for position: Vector3i in layout.positions:
 		if not ebenen.has(position.z):
-			ebenen[position.z] = {}
-		ebenen[position.z][position] = true
+			ebenen[position.z] = []
+		ebenen[position.z].append(position)
 	for position: Vector3i in layout.positions:
 		if position.z == 0:
 			continue  # Ebene 0 liegt auf dem Tisch, kann nicht schweben.
-		var unter_ebene: Dictionary = ebenen.get(position.z - 1, {})
-		# Gesucht wird der Platz DIREKT UNTER dem Stein: gleicher x
-		# und y, aber eine Ebene tiefer (z. B. (0,0,0) unter (0,0,1)).
-		var auflage_platz := Vector3i(position.x, position.y, position.z - 1)
-		if not unter_ebene.has(auflage_platz):
-			errors.append("Stein an " + str(position) + " schwebt: darunter (Ebene " + str(position.z - 1) + ") liegt kein Stein.")
+		var unter_ebene: Array = ebenen.get(position.z - 1, [])
+		# Auflage gesucht: IRGENDEIN Stein der unteren Ebene, mit dem
+		# der Stein ueberlappt (z. B. (1,1,1) auf (0,0,0): Abstand
+		# 1 in x und y -> ueberlappt, also erlaubt).
+		var hat_auflage: bool = false
+		for kandidat: Vector3i in unter_ebene:
+			if LayoutData.ueberlappend(position, kandidat):
+				hat_auflage = true
+				break
+		if not hat_auflage:
+			errors.append("Stein an " + str(position) + " schwebt: auf Ebene " + str(position.z - 1) + " liegt kein Stein, mit dem er ueberlappt.")

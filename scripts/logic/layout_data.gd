@@ -53,3 +53,20 @@ func _init(
 	cols = initial_cols
 	rows = initial_rows
 	positions = initial_positions
+
+# --- Die Ueberlappungs-Regel (T13) -------------------------------------------
+# Diese Funktion ist die EINZIGE Stelle im Projekt, an der die
+# Ueberlappungs-Regel aus docs/spec/04_datenmodelle.md gerechnet wird.
+# LayoutLoader (Validierung und Auflage-Pruefung), der
+# Layout-Generator (tools/generate_turtle_layout.gd) und die
+# Brett-Logik ab T14 nutzen sie alle, damit sich die Stellen
+# spaeter nicht auseinanderlaufen koennen.
+static func ueberlappend(pos_a: Vector3i, pos_b: Vector3i) -> bool:
+	# Abstand in x und y berechnen (Betrag, damit die Reihenfolge
+	# der beiden Steine keine Rolle spielt).
+	var abstand_x: int = absi(pos_a.x - pos_b.x)
+	var abstand_y: int = absi(pos_a.y - pos_b.y)
+	# Ueberlappung heisst: BEIDE Abstaende kleiner als 2.
+	# Genau 2 Halbfelder Abstand ist Kanten-Kontakt, KEINE
+	# Ueberlappung (wichtig fuer die Auflage-Regel, T13).
+	return abstand_x < 2 and abstand_y < 2

@@ -222,7 +222,8 @@ Regel hat einen automatischen Test in `tests/`.
 - `tests/test_layout_loader.gd`: 14 automatische Tests dafür, mit
   Inline-JSON-Strings für jeden Fall (gültig, kaputt, falsche Version,
   ungerade Anzahl, Überlappung, schwebender Stein, außerhalb/negativ,
-  falsche id, leere Liste).
+  falsche id, leere Liste). Seit T13 sind es 16 (Halbversatz und
+  Kantenkontakt kamen dazu).
 
 ### So funktioniert es (Schritt für Schritt)
 1. **Lesen (`parse`):** Der JSON-Text wird in zwei Schritten zerlegt:
@@ -243,9 +244,13 @@ Regel hat einen automatischen Test in `tests/`.
    - ungerade Anzahl (ein Brett lässt sich nie ganz abäumen),
    - Positionen außerhalb des Rasters (x bis cols×2−2, y bis rows×2−2),
    - negative Koordinaten,
-   - Überlappung (Steine auf derselben Ebene müssen x-Abstand 2 oder
-     mehr haben),
-   - schwebende Steine (Ebene 1+ braucht direkt darunter einen Stein),
+   - Überlappung (Steine auf derselben Ebene müssen in x UND y
+     mindestens 2 Felder auseinander liegen),
+   - schwebende Steine (Ebene 1+ braucht eine Auflage: einen Stein auf
+     der Ebene darunter, der mit dem Stein überlappend steht – seit
+     T13 genügt "irgendeine Überlappung" statt exakt derselben
+     Position, weil die oberen Turtle-Ebenen halbe Felder versetzt
+     stehen),
    - id mit Großbuchstaben oder Sonderzeichen.
    Wichtig: `validate` sammelt ALLE Fehler und hört nicht beim ersten
    auf – so sieht man beim Fixen einer Layout-Datei sofort alles.
@@ -279,8 +284,90 @@ Regel hat einen automatischen Test in `tests/`.
 - **Raster (Grid):** unsichtbares Gitter aus `cols` Spalten und `rows`
   Zeilen. Stein-Positionen laufen in Schritten von 2 (Steine haben
   die doppelte Breite/Höhe eines Gitter-Felds).
-- **Überlappung:** Zwei Steine auf derselben Ebene zu nah beieinander.
-- **Schwebender Stein:** Ein Stein ab Ebene 1, ohne Stein direkt
-  darunter.
+- **Überlappung:** Zwei Steine auf derselben Ebene zu nah beieinander
+  (x-Abstand UND y-Abstand beide kleiner als 2).
+- **Auflage:** Ein Stein auf Ebene 1+ steht auf einem Stein der Ebene
+  darunter, mit dem er überlappend steht (seit T13 genügt eine
+  beliebige Überlappung).
+- **Schwebender Stein:** Ein Stein ab Ebene 1 ohne Auflage.
 - **format_version:** Die Version des Layout-Formats; unterstützt ist
   aktuell nur 1.
+
+## T13 – Turtle-Layout als JSON
+
+### Was wurde gebaut
+- `data/layouts/turtle.json`: Das erste echte Spielbrett mit **144
+  Steinen** auf 5 Ebenen (87/36/16/4/1), Raster 30 × 16, interne
+  id `turtle`. Die Positionen kommen 1:1 aus der Tabelle im Abschnitt
+  „Turtle-Layout (144 Steine)" von `docs/spec/04_datenmodelle.md`.
+- `tools/generate_turtle_layout.gd`: Ein Generator-Skript (kein
+  Spiel-Code, läuft nur im Editor/Terminal), das `turtle.json` aus
+  dieser Tabelle erzeugt. Aufruf:
+  `godot --headless --path . -s res://tools/generate_turtle_layout.gd`
+- `LayoutData.ueberlappend(pos_a, pos_b)` in
+  `scripts/logic/layout_data.gd`: die Ueberlappungs-Regel aus
+  `04_datenmodelle.md` jetzt nur noch EIN MAL implementiert.
+  `LayoutLoader` benutzt sie für die Validierung, der Generator für
+  seinen Selbsttest, die Brett-Logik ab T14 ebenfalls.
+- `tests/test_turtle_layout.gd`: 5 automatische Tests für die
+  erzeugte Datei (Kopfdaten, 144 Steine, Ebenen-Verteilung
+  87/36/16/4/1, `validate()` ohne Fehler, Sonderpositionen inkl.
+  Deckstein).
+- 2 neue Tests in `tests/test_layout_loader.gd`: halbversetzter Stein
+  ist gültig; reiner Kantenkontakt (genau 2 Halbfelder Abstand) wird
+  als schwebend abgelehnt.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Erzeugen:** Der Generator sammelt die Positionen streng nach der
+   Spec-Tabelle: Ebene 0 als 8 Zeilen-Reihen plus 3 Seiten-Steine
+   `(0,7,0)`, `(26,7,0)`, `(28,7,0)`, Ebene 1 als gefülltes Rechteck
+   6 × 6, Ebene 2 als 4 × 4, Ebene 3 als 4 feste Steine und Ebene 4
+   als den Deckstein `(13,7,4)`. Zusammen 87 + 36 + 16 + 4 + 1 = 144.
+2. **Selbsttest vor dem Schreiben:** Der Generator legt ein
+   `LayoutData`-Objekt an und lässt `LayoutLoader.validate()` darüber
+   laufen. Sind Fehler da (z. B. eine Zahl in der Tabelle falsch),
+   wird die Datei NICHT geschrieben und das Skript endet mit Exit-Code
+   1. Nur bei null Fehlern wird `turtle.json` gespeichert.
+3. **Prüfen:** `test_turtle_layout.gd` lädt die gespeicherte Datei und
+   prüft sie gegen die Spec-Zahlen. Weil der Test-Runner keinen
+   `before()`-Hook hat, lädt jeder Test das Layout über den Helfer
+   `_hole_layout()` – das Layout wird aber nur einmal wirklich gelesen.
+4. **Regel-Klärung bei der Auflage:** Die Turtle hat halbversetzte
+   Ebenen (z. B. der Deckstein `(13,7,4)` sitzt nicht auf einem
+   einzigen Stein, sondern überlappt vier). `validate()` zählte bei
+   T12 noch nur „exakt derselbe Platz darunter" als Auflage – dann
+   wären alle 21 Ober-Steine schwebend. Seit T13 gilt die Regel aus
+   `04_datenmodelle.md` wörtlich: Auflage = irgendeine Überlappung
+   mit einem Stein der Ebene darunter. Die Datei `04_datenmodelle.md`
+   selbst blieb unverändert; angepasst wurde nur der Code.
+
+### Wo ändere ich was?
+- **Turtle-Positionen:** Zuerst die Tabelle in
+  `docs/spec/04_datenmodelle.md` ändern, dann die Konstanten in
+  `tools/generate_turtle_layout.gd` (`EBENE_0_ZEILEN`, `EBENE_0_SEITEN`,
+  `EBENE_1` … `EBENE_4`), Skript neu ausführen und die Erwartungen in
+  `tests/test_turtle_layout.gd` anpassen.
+- **Die Überlappungs-Rechnung:** `scripts/logic/layout_data.gd`,
+  Funktion `ueberlappend()` – dort ist sie nur einmal. Zuerst Tests in
+  `test_layout_loader.gd` anpassen!
+- **Ein komplett neues Layout** (nicht Turtle): eigenes
+  Generator-Skript in `tools/` anlegen; `generate_turtle_layout.gd`
+  bleibt die dokumentierte Quelle von `turtle.json`.
+
+### Typische Änderungen
+- **Ich möchte das Turtle-Brett anders gespiegelt haben:** Nur den
+  Generator ändern und neu ausführen – `turtle.json` ist erzeugt, nicht
+  von Hand gepflegt. Nie die JSON-Datei direkt bearbeiten, sonst ist
+  sie beim nächsten Lauf wieder anders.
+- **Ein Test meldet „turtle.json lädt nicht":** Vermutlich wurde die
+  Datei gelöscht oder nie erzeugt. Generator-Skript ausführen (Kommando
+  oben), dann Tests erneut laufen lassen.
+
+### Begriffe
+- **Deckstein:** Der einzelne Stein auf Ebene 4, der das Brett krönt.
+- **Seiten-Steine:** Die drei Steine auf der Mittellinie außerhalb des
+  Hauptkörpers: `(0,7,0)` links, `(26,7,0)` und `(28,7,0)` rechts.
+- **Halbversetzt:** Stein steht auf halber Höhe zwischen mehreren
+  Steinen der Ebene darunter (Auflage über mehrere Überlappungen).
+- **Generator:** Ein Skript, das eine Datei aus Spec-Tabellen erzeugt
+  (`tools/`-Ordner, läuft mit `--headless`, nie Teil des Spiels).

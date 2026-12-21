@@ -49,7 +49,7 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Generatorskript schreiben und ausführen (`godot --headless --path . -s res://tools/generate_turtle_layout.gd`). 2. Test schreiben.
 - **Akzeptanzkriterien:** Datei lädt, `validate()` ist leer, 144 Steine, Ebenen 87/36/16/4/1. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Der Generator `tools/generate_turtle_layout.gd` (`godot --headless --path . -s res://tools/generate_turtle_layout.gd`) erzeugt `data/layouts/turtle.json` aus der Turtle-Tabelle in `04_datenmodelle.md`, validiert sein Ergebnis mit `LayoutLoader.validate()` und verweigert das Schreiben bei Fehlern (144 Steine, Ebenen 87/36/16/4/1). Dabei wurden die Regeln 4/5 aus `04_datenmodelle.md` wie dort beschrieben angewendet: Ueberlappung = `abs(dx)<2 UND abs(dy)<2` (die Seiten-Steine (26,7)/(28,7) bleiben gueltig) und Auflage = "irgendeine Ueberlappung mit einem Stein der Ebene darunter" (die halbversetzt liegenden oberen Ebenen 1-4; mit der strengen Regel "exakt direkt darunter" waeren alle 21 Ober-Steine schwebend). Das T12-`validate()` pruefte die Auflage noch als exakt gleiche Position; es nutzt jetzt die neue Methode `LayoutData.ueberlappend()` (einzige Implementierung von Regel 4, auch fuer T14 vorgesehen). Zwei neue Tests in `test_layout_loader.gd`: Halbversatz ist gueltig, reiner Kantenkontakt (genau 2 Halbfelder Abstand) wird als Schweben abgelehnt. Der Test-Runner hat keinen `before()`-Hook, deshalb laedt `test_turtle_layout.gd` das Layout ueber einen Lazy-Helfer.
 
 ### T14 – Board: Positionssuche und is_tile_free
 - **Ziel:** Brett mit Steinen und der Regel "frei".
