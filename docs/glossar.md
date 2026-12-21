@@ -12,7 +12,15 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   paarweise abräumen.
 - **Match-Gruppe:** Alle Steine einer Art zusammen (z. B. alle "3 Bambus").
   Bei einer Gruppe gibt es immer gerade so viele Steine, dass sie alle
-  Paare bilden können.
+  Paare bilden können. Ausnahme: Blumen (alle untereinander) und
+  Jahreszeiten (alle untereinander) bilden zusammen je eine gemeinsame
+  Match-Gruppe, auch wenn die Zahlen verschieden sind.
+- **Steinart (Kind):** Die interne ID der Steinfläche, z. B. `bamboo_3`.
+  Es gibt genau 42 Steinarten (seit T09 in `scripts/logic/tile_kinds.gd`
+  geklärt: 27 Zahlen-Arten, 4 Winde, 3 Drachen, 4 Blumen, 4 Jahreszeiten).
+- **Exemplar:** Ein einzelner physischer Stein einer Art im Spiel.
+  Normale Arten: 4 Exemplare. Blumen und Jahreszeiten: je 1 Exemplar.
+  Zusammen 144 Steine.
 - **frei:** Ein Stein darf angeklickt werden, wenn (1) kein Stein auf ihm
   liegt und (2) links ODER rechts neben ihm kein Stein liegt. Diese Regel
   steht später in der Funktion `is_tile_free()`.
@@ -43,6 +51,12 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Dictionary:** Eine Tabelle aus Schlüssel und Wert, z. B.
   `{"won": true}`. Wird unter anderem für die Ergebnis-Daten von
   `GameEvents.game_finished` benutzt.
+- **StringName:** Ein besonderer Godot-Text (`&"bamboo_3"`), der nur
+  einmal im Speicher angelegt wird und dadurch schnell zu vergleichen
+  ist. Alle Steinarten-IDs sind StringNames.
+- **static func:** Eine Funktion ohne Objekt ("statisch"), die direkt
+  über den Namen der Klasse aufgerufen wird, z. B.
+  `TileKinds.all_kinds()`. Sie hat keinen Zugriff auf Instanz-Daten.
 - **Szene (Scene):** Eine "Bühne" in Godot: eine Datei (`.tscn`) mit allen
   Knoten (Nodes), die sichtbar oder abrufbar sind, z. B. das Hauptmenü.
 - **Szenenwechsel:** Die aktuelle Szene wird durch eine andere ersetzt

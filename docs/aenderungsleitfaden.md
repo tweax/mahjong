@@ -16,6 +16,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Den Stapel-Look (Versatz der Ebenen) ändern | `scripts/config/game_config.gd` | `LAYER_OFFSET` | Negative Werte = nach oben/links |
 | Mehr Sicherheitsversuche bei der Brett-Verteilung | `scripts/config/game_config.gd` | `GENERATOR_MAX_ATTEMPTS` | Ganze Zahl |
 | Die Mindest-Fenstergröße ändern | `scripts/config/game_config.gd` | `MIN_WINDOW_SIZE` | noch nicht im Einsatz (reserviert) |
+| Die Exemplar-Zahl einer normalen Steinart ändern | `scripts/config/game_config.gd` | `COPIES_OF_NORMAL_KIND` | Achtung: Brett-Generator rechnet mit 144 Steinen |
+| Die Exemplar-Zahl von Blumen/Jahreszeiten ändern | `scripts/config/game_config.gd` | `COPIES_OF_SINGLE_KIND` | Meist 1 lassen |
 
 ## Startfenster und Darstellung
 
@@ -26,7 +28,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Regel ändern, wie der 16:9-Spielbereich berechnet wird | `scripts/view/frame_calculator.gd` | `compute_frame_rect()` | Zuerst Tests in `tests/test_frame_calculator.gd` anpassen |
 | Die Hintergrundfarben ändern | `scripts/ui/background_view.gd` | `_verlauf_erzeugen()` | Eigenes Bild: `assets/backgrounds/background.png` ablegen |
 | Die Fenstergrößen der Auflösungs-Testhilfe ändern | `scripts/debug/resolution_tester.gd` | `TEST_GROESSEN` | Testszene: `scenes/debug/scale_test.tscn`, Tasten F1–F7 |
-| Stein-Art-IDs oder Anordnung ändern | `data/layouts/` | Layout-JSON-Dateien | Kommt mit T13 |
+| Die Stein-Art-IDs oder Anordnung ändern | `scripts/logic/tile_kinds.gd` | Listen oben in der Datei | Seit T09: IDs der 42 Steinarten; Layout-Dateien kommen mit T13 |
 
 ## Szenen und Navigation
 

@@ -44,7 +44,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 ### Phase 2 – Spiellogik (ohne Grafik, mit automatischen Tests)
 | Status | ID | Titel | Datei |
 |---|---|---|---|
-| `[ ]` | T09 | Steinarten (TileKinds) und Tile | `docs/spec/phase_2_logik.md` |
+| `[x]` | T09 | Steinarten (TileKinds) und Tile | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T10 | Paarungsregel tiles_match | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T11 | Steinsatz-Fabrik | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T12 | Layout laden und validieren | `docs/spec/phase_2_logik.md` |

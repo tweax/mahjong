@@ -9,7 +9,7 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Test. 2. Konstanten und Funktionen. 3. Tile.
 - **Akzeptanzkriterien:** 42 eindeutige IDs. `match_group(&"flower_3") == &"flower"`, `season_*` analog, `bamboo_3` bleibt `bamboo_3`. AK-STD.
 - **Teststrategie:** Automatisch (`test_tile_kinds.gd`).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Die Exemplar-Zahlen (4 bzw. 1) liegen als `COPIES_OF_NORMAL_KIND` / `COPIES_OF_SINGLE_KIND` in `GameConfig` (regelkonform: einstellbare Werte in GameConfig). Handbuch-Abschnitt in `docs/handbuch/02_phase_2_logik.md` neu angelegt.
 
 ### T10 – Paarungsregel tiles_match
 - **Ziel:** Regel, wann zwei Steine ein Paar bilden.

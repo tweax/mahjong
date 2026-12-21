@@ -81,3 +81,17 @@ const GENERATOR_MAX_ATTEMPTS: int = 50
 # abgehoben oder entfernt) in Sekunden.
 # Wirkung bei Änderung: Längerer Wert = Animationen wirken langsamer.
 const ANIMATION_DURATION: float = 0.2
+
+# --- Steinarten (Mahjong-Regeln, siehe docs/spec/04_datenmodelle.md) ---
+
+# Wie viele Exemplare es von einer NORMALEN Steinart gibt (Zeichen,
+# Bambus, Kreise, Winde, Drachen). 4 Exemplare = genau 2 Paare.
+# Wirkung bei Änderung: Die Gesamtzahl der Steine im Spiel ändert sich
+# (der Brett-Generator rechnet mit 144 Steinen; bitte erst abstimmen).
+const COPIES_OF_NORMAL_KIND: int = 4
+
+# Wie viele Exemplare es von einer EINZELNART gibt (Blumen und
+# Jahreszeiten: je Art nur 1 Exemplar, sie passen gegen jede andere
+# Art ihrer Gruppe).
+# Wirkung bei Änderung: Selten sinnvoll; ändert die Gesamtzahl der Steine.
+const COPIES_OF_SINGLE_KIND: int = 1
