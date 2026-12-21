@@ -39,7 +39,7 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Tests mit Inline-JSON-Strings (gültig, ungerade Anzahl, Überlappung, schwebender Stein, falsche Version, kaputtes JSON). 2. Umsetzung.
 - **Akzeptanzkriterien:** Jeder Fehlerfall liefert eine verständliche Fehlermeldung, kein Absturz. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Godot 4.8 musste nach dem Anlegen der neuen `class_name`-Klassen (`LayoutData`, `LayoutLoader`) einmal headless im Editor-Modus gescannt werden (`--headless --editor --quit`), damit der Test-Runner die Klassen kennt. Zwei Bugs beim ersten Testlauf gefunden und behoben: (1) `validate` prüfte bei schwebenden Steinen die falsche Position (der Stein selbst statt des Platzes direkt darunter), (2) das Test-Layout `JSON_SCHWEBEND` enthielt versehentlich Auflage unter dem "schwebenden" Stein.
 
 ### T13 – Turtle-Layout als JSON
 - **Ziel:** `turtle.json` mit 144 Steinen.

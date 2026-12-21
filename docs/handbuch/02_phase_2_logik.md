@@ -200,3 +200,87 @@ Regel hat einen automatischen Test in `tests/`.
 - **Seed:** Der Startwert eines Zufallszahlen-Generators. Gleicher
   Seed = gleiche Zahlenfolge = gleiches Mischen.
 - **Fisher-Yates:** Einfaches Misch-Verfahren (siehe oben bei Schritt 3).
+
+## T12 – Layout laden und validieren
+
+### Was wurde gebaut
+- `scripts/logic/layout_data.gd`: die Klasse `LayoutData`, die reinen
+  Daten eines Layouts: `id` (interne Kurzform), `display_name`
+  (Anzeigename), `cols` und `rows` (Rastergröße) und `positions`
+  (die Liste aller Stein-Positionen als `Vector3i`).
+- `scripts/logic/layout_loader.gd`: die Klasse `LayoutLoader` mit drei
+  Funktionen:
+  - `LayoutLoader.parse(json_text)`: liest einen JSON-Text und liefert
+    ein `LayoutData`-Objekt – oder `null`, wenn der Text kaputt oder
+    die Struktur falsch ist.
+  - `LayoutLoader.load_from_file(path)`: liest dieselben Daten aus einer
+    Datei (z. B. `data/layouts/turtle.json`).
+  - `LayoutLoader.validate(data)`: prüft die Spielregeln und liefert
+    eine Liste aller gefundenen Fehler (leere Liste = Layout ist gültig).
+  Nach einem Fehler darf `LayoutLoader.last_error` die Erklärung als
+  Text abfragen.
+- `tests/test_layout_loader.gd`: 14 automatische Tests dafür, mit
+  Inline-JSON-Strings für jeden Fall (gültig, kaputt, falsche Version,
+  ungerade Anzahl, Überlappung, schwebender Stein, außerhalb/negativ,
+  falsche id, leere Liste).
+
+### So funktioniert es (Schritt für Schritt)
+1. **Lesen (`parse`):** Der JSON-Text wird in zwei Schritten zerlegt:
+   erst wird geprüft, ob es überhaupt gültiges JSON ist
+   (`JSON.new()` + `json.parse()`), dann wird Feld für Feld kontrolliert
+   (Helfer `_hole_text()` und `_hole_rasterwert()`): `format_version` muss 1 sein,
+   `id` und `name` müssen Text sein, `grid.cols`/`grid.rows` positive
+   ganze Zahlen und `tiles` muss eine Liste sein.
+2. **Steine einlesen:** Jeder Stein in `tiles` ist eine Liste
+   `[x, y, z]`. Nur ganze Zahlen sind erlaubt (keine 0.5, keine
+   negativen Positionen). Aus jeder Liste wird ein `Vector3i` und an
+   `positions` angehängt. Doppelt verwaiste Einträge in `tiles` (kein
+   Feld mit drei Ganzzahlen) lehnt `parse()` mit Fehlermeldung ab.
+3. **Validieren (`validate`):** Erst wenn die Struktur passt, werden
+   die Spielregeln aus `docs/spec/04_datenmodelle.md` geprüft. Jede
+   Regel hat eine eigene `_check_`-Funktion und meldet auf Deutsch:
+   - keine Steine,
+   - ungerade Anzahl (ein Brett lässt sich nie ganz abäumen),
+   - Positionen außerhalb des Rasters (x bis cols×2−2, y bis rows×2−2),
+   - negative Koordinaten,
+   - Überlappung (Steine auf derselben Ebene müssen x-Abstand 2 oder
+     mehr haben),
+   - schwebende Steine (Ebene 1+ braucht direkt darunter einen Stein),
+   - id mit Großbuchstaben oder Sonderzeichen.
+   Wichtig: `validate` sammelt ALLE Fehler und hört nicht beim ersten
+   auf – so sieht man beim Fixen einer Layout-Datei sofort alles.
+4. **Fehler ohne Absturz:** Jeder Fehlerweg liefert `null` plus eine
+   verständliche Meldung in `last_error`. Das Projekt stürzt nie ab,
+   egal wie kaputt die Datei ist.
+
+### Wo ändere ich was?
+- **Eine neue Validierungsregel:** zuerst einen Test mit passendem
+  Inline-JSON in `tests/test_layout_loader.gd` ergänzen, dann die Regel
+  in `scripts/logic/layout_loader.gd` (Funktion `validate` oder eine
+  der `_check_`-Hilfsfunktionen).
+- **Das Layout-Format selbst:** `docs/spec/04_datenmodelle.md`
+  (Abschnitt "Layout-Datei") und hier im Handbuch – zuerst abstimmen,
+  dann Code.
+- **Welche Felder ein Layout hat:** `scripts/logic/layout_data.gd`.
+
+### Typische Änderungen
+- **Ich möchte eine neue Layout-Regel** (z. B. "maximal 4 Ebenen"):
+  Muster an `_check_schwebende_steine()` in `layout_loader.gd`
+  orientieren: eine `_check_`-Funktion, die die Fehlermeldung auf
+  Deutsch baut, plus Test in `test_layout_loader.gd`.
+- **Eine Layout-Datei wird beim Laden abgelehnt:** Die Meldung steht in
+  `LayoutLoader.last_error` bzw. in der Fehlerliste von `validate()`.
+  Meist ist eine Zahl kein Ganzzahl-Wert, die id zu groß geschrieben
+  oder ein Stein auf Ebene 1 ohne Auflage darunter.
+
+### Begriffe
+- **Layout-Datei:** JSON-Datei mit allen Stein-Positionen eines Spiels
+  (Format in `docs/spec/04_datenmodelle.md`).
+- **Raster (Grid):** unsichtbares Gitter aus `cols` Spalten und `rows`
+  Zeilen. Stein-Positionen laufen in Schritten von 2 (Steine haben
+  die doppelte Breite/Höhe eines Gitter-Felds).
+- **Überlappung:** Zwei Steine auf derselben Ebene zu nah beieinander.
+- **Schwebender Stein:** Ein Stein ab Ebene 1, ohne Stein direkt
+  darunter.
+- **format_version:** Die Version des Layout-Formats; unterstützt ist
+  aktuell nur 1.

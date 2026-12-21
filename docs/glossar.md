@@ -36,7 +36,8 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Tisch, darüber können Ebenen 1, 2, ... gestapelt werden.
 - **Layout:** Die feste Anordnung aller Stein-Positionen eines Spiels
   (zum Beispiel das klassische "Turtle"-Layout). Layouts werden als
-  JSON-Dateien in `data/layouts/` gespeichert.
+  JSON-Dateien in `data/layouts/` gespeichert. Geladen und geprüft
+  werden sie seit T12 mit `LayoutLoader` (`scripts/logic/layout_loader.gd`).
 - **Theme:** Ein Satz Startgrafiken (Ordner `Themes/<Name>/`), der aussieht,
   wie die Steine, Symbole und der Hintergrund dargestellt werden.
 

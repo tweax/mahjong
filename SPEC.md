@@ -47,7 +47,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T09 | Steinarten (TileKinds) und Tile | `docs/spec/phase_2_logik.md` |
 | `[x]` | T10 | Paarungsregel tiles_match | `docs/spec/phase_2_logik.md` |
 | `[x]` | T11 | Steinsatz-Fabrik | `docs/spec/phase_2_logik.md` |
-| `[ ]` | T12 | Layout laden und validieren | `docs/spec/phase_2_logik.md` |
+| `[x]` | T12 | Layout laden und validieren | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T13 | Turtle-Layout als JSON | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T14 | Board: Positionssuche und is_tile_free | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T15 | Lösbare Verteilung (BoardGenerator) | `docs/spec/phase_2_logik.md` |

@@ -56,6 +56,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Eine Spielregel ändern (z. B. "frei") | `scripts/logic/` | z. B. `is_tile_free()` | Regeln sind dort kommentiert |
 | Die Paarungs-Regel ändern (welche Steine ein Paar sind) | `scripts/logic/match_rules.gd` | `tiles_match()` | Seit T10; zuerst Tests in `tests/test_match_rules.gd` anpassen. Gruppen selbst: `tile_kinds.gd`, `match_group()` |
 | Ändern, wie die 72 Paare des Steinsatzes gemischt werden | `scripts/logic/tile_set_factory.gd` | `create_pairs()`, `_mische_mit_rng()` | Seit T11; zuerst Tests in `tests/test_tile_set_factory.gd` anpassen. Welche Arten es gibt: `tile_kinds.gd`, Exemplar-Zahlen: `game_config.gd` |
+| Eine Layout-Validierungsregel ändern oder ergänzen | `scripts/logic/layout_loader.gd` | `validate()`, `_pruefe_*()` | Seit T12; zuerst Tests in `tests/test_layout_loader.gd` anpassen. Layout-Format: `docs/spec/04_datenmodelle.md` |
 | Einen Test ergänzen | `tests/test_thema.gd` | neue `test_`-Methode | Anleitung in `tests/README.md` |
 | Den Test-Runner erweitern | `tests/run_tests.gd` | z. B. `find_test_files()` | Nur dort, wenn nötig, nachfragen |
 | Das Secret-Scan-Muster ändern | `tools/secret_scanner.gd` | Muster-Liste | Doku: `docs/spec/06_git_und_sicherheit.md` |
