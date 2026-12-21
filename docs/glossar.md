@@ -29,9 +29,13 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Steinsatz (Tile Set):** Alle 144 Steine eines Spiels. Die Liste
   wird mit `TileSetFactory.create_kind_list()` erstellt (seit T11 in
   `scripts/logic/tile_set_factory.gd`).
+- **Brett (Board):** Alle Steine eines laufenden Spiels an einem Ort,
+  verwaltet von der Klasse `Board` in `scripts/logic/board.gd`
+  (seit T14). Es kennt u. a. `get_tile_at()` (Stein suchen) und
+  `is_tile_free()` (anklickbar?).
 - **frei:** Ein Stein darf angeklickt werden, wenn (1) kein Stein auf ihm
   liegt und (2) links ODER rechts neben ihm kein Stein liegt. Diese Regel
-  steht später in der Funktion `is_tile_free()`.
+  steht seit T14 in `Board.is_tile_free()` (`scripts/logic/board.gd`).
 - **Ebene (Layer):** Die Höhe eines Steins im Stapel. Ebene 0 liegt auf dem
   Tisch, darüber können Ebenen 1, 2, ... gestapelt werden.
 - **Layout:** Die feste Anordnung aller Stein-Positionen eines Spiels

@@ -59,7 +59,7 @@ Gilt für alle Aufgaben: AK-STD. Logik-Code nutzt keine Nodes und keine Autoload
 - **Schritte:** 1. Tests mit Mini-Layouts. 2. `get_tile_at`, `is_tile_free` mit Regeln aus `04`, `get_free_tiles`, `remaining_count`.
 - **Akzeptanzkriterien:** Einzelner Stein frei. Von oben bedeckter Stein nicht frei (auch bei halbem Versatz, z. B. dy=1). Stein mit Nachbarn links und rechts blockiert. Eine freie Seite genügt. Entfernte Steine blockieren nicht mehr. Im Turtle-Start sind genau die erwarteten Steine frei (mindestens die beiden Seitensteine links und rechts). AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `Board` in `scripts/logic/board.gd` mit `setup()`, `get_tile_at()` (Dictionary-Nachschlag in O(1) ueber `Tile.position_key()`), `is_tile_free()` (Regeln aus `04_datenmodelle.md`: bedeckt = Versatz -1..1 auf Ebene z+1; links/rechts = x-Versatz +-2 mit y-Versatz -1..1; eine freie Seite genuegt), `get_free_tiles()` und `remaining_count()`. Abweichung zur Schnittstelle in `05`: `remove_pair()`/`restore_pair()` fehlen absichtlich – laut Phasendatei sind sie T16. 8 Tests in `tests/test_board.gd`, darunter ein Turtle-Startzustand-Test mit den 26 erwarteten freien Steinen. `setup()` legt Tiles mit leerem `kind` an – die Artverteilung kommt mit T15.
 
 ### T15 – Lösbare Verteilung (BoardGenerator)
 - **Ziel:** Steinarten so verteilen, dass das Brett garantiert lösbar ist.

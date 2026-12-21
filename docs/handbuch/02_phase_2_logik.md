@@ -371,3 +371,79 @@ Regel hat einen automatischen Test in `tests/`.
   Steinen der Ebene darunter (Auflage über mehrere Überlappungen).
 - **Generator:** Ein Skript, das eine Datei aus Spec-Tabellen erzeugt
   (`tools/`-Ordner, läuft mit `--headless`, nie Teil des Spiels).
+
+## T14 – Board: Positionssuche und is_tile_free
+
+### Was wurde gebaut
+- `scripts/logic/board.gd` (Klasse `Board`): Das Spielbrett. Es
+  verwaltet alle 144 Steine eines Spiels an einem Ort und kennt die
+  "frei"-Regel aus `docs/spec/04_datenmodelle.md`. Die Steine haben
+  hier noch keine Art (`kind` ist leer) – das Verteilen der Paare
+  kommt erst mit T15 (`BoardGenerator`).
+- `tests/test_board.gd`: 8 automatische Tests mit kleinen
+  Mini-Brettern (Einzel-Stein, Bedecken, Halbversatz, Seiten-
+  Blockade) und einem großen Test: Im Turtle-Startzustand sind genau
+  die 26 erwarteten Steine frei, unter anderem die beiden Seiten-
+  Steine links und rechts.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Aufstellen:** `board.setup(positionen)` legt für jede Position
+   einen neuen `Tile` an und trägt ihn in ein Dictionary ein
+   (`position_key()` → Stein). So findet `get_tile_at(x, y, z)` jeden
+   Stein sofort, ohne das gesamte Brett durchsuchen zu müssen.
+2. **Bedeckt-Prüfung:** Ein Stein ist bedeckt, wenn ein nicht
+   entfernter Stein auf Ebene `z + 1` an `(x + dx, y + dy)` steht,
+   mit `dx` und `dy` aus `-1, 0, 1`. Der Versatz ist so groß, weil
+   Steine doppelt so breit/hoch wie ein Rasterfeld sind: Schon ein
+   halbversetzter Stein darüber zählt als Bedeckung.
+3. **Seiten-Prüfung:** Links bzw. rechts blockiert heißt: ein nicht
+   entfernter Stein auf gleicher Ebene an `(x - 2, y + dy)` bzw.
+   `(x + 2, y + dy)`, mit `dy` aus `-1, 0, 1`. Auch halbversetzte
+   Nachbarn blockieren also.
+4. **Die Regel zusammen:** Ein Stein ist frei, wenn er nicht bedeckt
+   ist und NICHT beide Seiten blockiert sind – eine freie Seite
+   genügt. Entfernte Steine (`removed == true`) blockieren nie und
+   sind selbst nie frei.
+5. **Turtle-Abnahme:** Der Test `test_turtle_startzustand` prüft den
+   kompletten Turtle-Startzustand: Auf Ebene 0 sind frei die
+   Endsteine der Zeilen plus die Seiten-Steine `(0,7,0)` und
+   `(28,7,0)` – der mittlere rechte `(26,7,0)` ist eingeklemmt und
+   blockiert. Die Zeilen `y=6` und `y=8` haben bewusst keine freien
+   Endsteine, weil ihre Endsteine an die Seiten-Steine grenzen.
+   Ebene 3 ist voll gedeckt, Ebene 4 (Deckstein) ist frei.
+
+### Wo ändere ich was?
+- **Die "frei"-Regel ändern:** `scripts/logic/board.gd`, Funktionen
+  `is_tile_free()`, `_ist_bedeckt()` und `_ist_seitlich_blockiert()`.
+  ZUERST die Tests in `tests/test_board.gd` anpassen, dann den Code.
+- **Der Seiten-Abstand:** Konstante `SEITEN_ABSTAND` in
+  `board.gd` (2 Rasterfelder = genau eine Steinbreite). Nie eine Zahl
+  direkt im Code ändern, immer die Konstante.
+- **Neues Layout testen:** Positionen in `tests/test_board.gd`
+  einfach als `Vector3i`-Liste an `_brett_mit()` übergeben – dafür
+  muss man kein Turtle-Layout laden.
+
+### Typische Änderungen
+- **Ich möchte, dass halbversetzte Nachbarn NICHT mehr blockieren:**
+  In `_ist_seitlich_blockiert()` den `y`-Versatz von `-1..1` auf `0`
+  verringern und den Test
+  `test_seitliche_blockade_mit_halbversatz` anpassen. Aber Achtung:
+  Das ändert das Spielgefühl und muss mit dem Auftraggeber abgestimmt
+  sein (Regel steht in `04_datenmodelle.md`).
+- **Ein Test meldet "falsche Anzahl freier Steine":** Vermutlich hat
+  sich die Turtle-Positionstabelle geändert. Dann in
+  `test_turtle_startzustand` die Liste `erwartet` neu herleiten:
+  pro Stein die drei Fragen stellen – bedeckt? links blockiert?
+  rechts blockiert?
+
+### Begriffe
+- **Brett (Board):** Alle Steine eines laufenden Spiels, verwaltet
+  von der Klasse `Board` in `scripts/logic/board.gd`.
+- **Bedeckt:** Auf dem Stein liegt ein nicht entfernter Stein der
+  nächsten Ebene darüber (Versatz -1..1, Ebene z+1).
+- **Blockiert (links/rechts):** Direkt links bzw. rechts (Abstand 2
+  Rasterfelder, y-Versatz -1..1) steht ein nicht entfernter Stein.
+- **frei:** Nicht entfernt, nicht bedeckt und links ODER rechts frei.
+  Nur freie Steine darf man anklicken.
+- **position_key():** Der `Vector3i`-Schlüssel `(x, y, z)` eines
+  Steins; so werden Steine im Dictionary wiedergefunden.
