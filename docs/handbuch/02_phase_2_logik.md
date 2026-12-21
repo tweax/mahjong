@@ -579,3 +579,76 @@ Regel hat einen automatischen Test in `tests/`.
   abgeräumte Zug ist der erste, der wieder zurückgeholt wird.
 - **remove_pair / restore_pair:** Die beiden `Board`-Funktionen zum
   Abäumen (seit T16) und Zurückholen eines Paars.
+
+## T17 – Hinweis-Finder (HintFinder)
+
+### Was wurde gebaut
+- `scripts/logic/hint_finder.gd` (Klasse `HintFinder`): Drei Funktionen
+  für den späteren Hinweis-Button und die "festgefahren"-Erkennung:
+  - `HintFinder.find_all_pairs(board)`: die Liste ALLER aktuell möglichen
+    Paare, jedes Paar als `[Stein a, Stein b]`.
+  - `HintFinder.find_hint(board, rng)`: EIN zufällig ausgewähltes Paar
+    (oder ein leeres Array, wenn kein Paar möglich ist). `rng` ist ein
+    seeded `RandomNumberGenerator` – gleicher Seed = gleiche Wahl.
+  - `HintFinder.has_move(board)`: true, wenn noch irgendein Paar
+    möglich ist (later Grundlage für "festgefahren" vs. "gewonnen").
+- `tests/test_hint_finder.gd`: 11 automatische Tests, darunter die
+  Rechenprobe "4 gleiche freie Steine = 6 Paare" und die Blumen-/
+  Jahreszeiten-Sonderfälle aus T09/T10.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Nur freie Steine zählen:** `find_all_pairs()` startet mit
+   `Board.get_free_tiles()` (T14). Blockierte, bedeckte und entfernte
+   Steine sind gar keine Kandidaten – dieselbe Regel wie beim Anklicken.
+2. **In Match-Gruppen sortieren:** Jeder freie Stein wird per
+   `TileKinds.match_group()` seiner Gruppe zugeordnet (Helfer
+   `_gruppe_nach_matchgruppe()`). Ergebnis ist ein Dictionary:
+   Gruppen-Name → Liste der Steine dieser Gruppe. So muss man später
+   nur noch innerhalb einer Gruppe vergleichen und weiß schon, dass
+   zwei Steine derselben Gruppe ein Paar bilden (T10).
+   Steine OHNE Art werden übersprungen – zwei leere "Positionen"
+   dürfen sich nicht matchen.
+3. **Alle Zweier-Kombinationen bilden:** Helfer `_alle_kombinationen()`
+   vergleicht in jeder Gruppe jeden Stein nur mit den Steinen hinter
+   ihm. 4 gleiche Steine ergeben so (4 × 3) / 2 = 6 Paare, jedes Paar
+   nur einmal.
+4. **Zufalls-Hinweis:** `find_hint()` nimmt die Liste aus
+   `find_all_pairs()` und zieht damit einen Index. Die Zufallszahl
+   kommt NUR aus dem übergebenen Generator (`rng.randi_range()`), nie
+   aus dem globalen Zufall – gleiches Ergebnis bei gleichem Seed,
+   wie in den Tests verlangt.
+5. **has_move():** Fragt einfach: ist `find_all_pairs()` nicht leer?
+   Die Session (T19/T20) benutzt das, um einen Stillstand vom Sieg zu
+   unterscheiden.
+
+### Wo ändere ich was?
+- **Wie Paare gefunden werden:** `scripts/logic/hint_finder.gd`,
+  Funktion `find_all_pairs()`. ZUERST die Tests in
+  `tests/test_hint_finder.gd` anpassen, dann den Code.
+- **Wie der Zufalls-Hinweis gewählt wird:** `find_hint()` in derselben
+  Datei. Wer z. B. "immer das erste gefundene Paar" will, tauscht nur
+  diese Auswahl – die Liste darunter bleibt gleich.
+- **Was als Paar gilt:** NICHT hier! Die Paarungs-Regel steckt in
+  `match_rules.gd` / `tile_kinds.gd` (T09/T10) und wird hier nur über
+  `match_group()` abgefragt.
+
+### Typische Änderungen
+- **Ein Test meldet "falsche Paar-Anzahl":** Prüfe zuerst, ob alle
+  Steine im Test-Tisch wirklich FREI sind (Regel T14): In einer Reihe
+  mit Abstand 2 blockieren sich die inneren Steine gegenseitig auf
+  beiden Seiten. Für "viele Paare" muss man die Steine weit
+  auseinander setzen (siehe Test `test_vier_gleiche_steine_ergeben_sechs_paare`).
+- **Der Hinweis-Button (T34) soll anders wählen:** `find_hint()`
+  akzeptiert jeden `RandomNumberGenerator`. Ein anderer Generator
+  (anderer Seed, andere Auswahl-Methode) ändert nur die Wahl, nicht
+  die Paar-Logik.
+
+### Begriffe
+- **Hinweis (Hint):** Ein konkretes mögliches Paar auf dem Brett, das
+  dem Spieler gezeigt wird (later der Hinweis-Button, T34).
+- **Paar-Liste (find_all_pairs):** Alle aktuell möglichen Paare;
+  leer = kein Zug mehr möglich.
+- **has_move:** Schnell-Frage "geht überhaupt noch etwas?" –
+  Grundlage für die Zustände STUCK (festgefahren) und WON (gewonnen).
+- **Seedbarer Zufall:** Zufallszahlen nur aus einem übergebenen
+  `RandomNumberGenerator` – dadurch reproduzierbar und testbar.

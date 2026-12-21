@@ -100,7 +100,7 @@ Global-Class-Cache registriert, sonst "Parse error" im Test-Runner.
 - **Schritte:** 1. Tests mit präparierten Brettern. 2. Freie Steine nach Match-Gruppe gruppieren, Kombinationen bilden.
 - **Akzeptanzkriterien:** 4 freie gleiche Steine ergeben 6 Paare. Blumen untereinander werden gefunden. Kein Paar: leere Liste, `has_move` false. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `HintFinder` in `scripts/logic/hint_finder.gd` mit genau der Schnittstelle aus der Spezifikation: `find_all_pairs(board)` (freie Steine via `Board.get_free_tiles()`, Gruppierung per `TileKinds.match_group()`, dann alle Zweier-Kombinationen pro Gruppe – 4 gleiche Steine ergeben 6 Paare, Blumen/Jahreszeiten matchen untereinander), `find_hint(board, rng)` (Zufalls-Paar, nur aus dem übergebenen seeded `RandomNumberGenerator`, leer wenn keins möglich) und `has_move(board)`. Steine ohne Art werden übersprungen. 11 Tests in `tests/test_hint_finder.gd`, darunter alle Abnahmekriterien: 4 gleiche freie Steine = 6 Paare, Blumen untereinander gefunden, ohne Paar leere Liste + `has_move` false, und Hinweis-Reproduzierbarkeit bei gleichem Seed. Neuer Fund beim Testen: Eine Testreihe mit Steinen im Abstand 2 blockiert einander auf beiden Seiten (Regel T14) – für "viele Paare" müssen die Steine weit auseinander.
 
 ### T18 – Mischen (Shuffler)
 - **Ziel:** Verbleibende Steine neu verteilen, Lösbarkeit erhalten.
