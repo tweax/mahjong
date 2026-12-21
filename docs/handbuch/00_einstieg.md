@@ -30,14 +30,16 @@ Spezifikation `SPEC.md` (Index) und in `docs/spec/`.
 
 ## 2. Spiel starten
 
-**Achtung, Stand jetzt:** Das Spiel ist noch im Aufbau (Phase 1). Es gibt
-noch keine spielbare Szene. Ab Aufgabe T08 gibt es eine Startszene, ab
-T25 ist das Spiel bedienbar. Bis dahin heißt "Starten":
+**Stand jetzt (nach T08):** Das Spiel hat eine Startszene (das Hauptmenü,
+angelegt in T07) und seit T08 einen festen 16:9-Spielbereich mit
+Hintergrund. Im Editor oben rechts auf das Play-Symbol (F5) drücken – das
+Hauptmenü erscheint. Es gibt noch keinen spielbaren Inhalt (ab T25).
 
-- Im Editor oben rechts auf das Play-Symbol (F5) drücken. Ohne Startszene
-  meldet Godot das; das ist in dieser Phase normal.
-- Prüfen, ob alles ok ist, macht man über die Tests (siehe nächster
-  Abschnitt) und den Secret-Scan.
+Prüfen, ob alles ok ist, macht man über:
+- die Tests (siehe nächster Abschnitt) und den Secret-Scan,
+- die Auflösungs-Testhilfe: Szene `scenes/debug/scale_test.tscn` starten
+  und mit F1 bis F7 die Fenstergrößen umschalten (Details:
+  `docs/handbuch/01_phase_1_setup.md`, Abschnitt T08).
 
 ## 3. Tests starten
 

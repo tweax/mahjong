@@ -381,3 +381,99 @@ persönlich, die Statistik hört nur auf `GameEvents.game_finished`.
   Bildes aus. Wichtig bei Szenenwechseln, die aus `_ready()` kommen können.
 - **`_ready()`:** Godot-Funktion, die einmal aufgerufen wird, wenn ein Knoten
   und seine Kinder bereit sind (Szene vollständig geladen).
+
+## T08 – GameFrame, Hintergrund und Auflösungs-Testhilfe
+
+### Was wurde gebaut
+- `scripts/view/frame_calculator.gd`: die Rechenklasse `FrameCalculator`.
+  Eine einzige statische Funktion `compute_frame_rect(fenster_groesse,
+  referenz_groesse)` rechnet das größte 16:9-Rechteck aus, das ins Fenster
+  passt, und zentriert es. Sie tut nur Mathematik, keine Grafik.
+- `scripts/ui/game_frame.gd`: das Control `GameFrame`. Es lauscht auf
+  `resized` der Szenen-Wurzel und setzt bei jeder Fensteränderung Position
+  und Größe auf das Ergebnis von `FrameCalculator`. Alle Spielinhalte
+  liegen als Kinder dieses Control und sind damit unabhängig vom
+  Seitenverhältnis des Fensters.
+- `scripts/ui/background_view.gd`: das Control `BackgroundView`. Es füllt
+  immer das ganze Fenster (Vollbild-Anker) und zeigt einen dezenten
+  Farbverlauf, der im Code per `GradientTexture2D` erzeugt wird. Liegt
+  später eine Datei `assets/backgrounds/background.png`, wird sie
+  automatisch stattdessen genommen (Modus "Cover").
+- `autoload/scene_router.gd` (geändert): Der SceneRouter erzeugt beim Start
+  eine `BackgroundView` auf einer eigenen `CanvasLayer` mit der
+  Ebenen-Nummer -1. Der Hintergrund liegt damit hinter allen Szenen und
+  überlebt jeden Szenenwechsel.
+- `scenes/main_menu.tscn`, `scenes/game.tscn`, `scenes/settings_menu.tscn`
+  (geändert): Jede Platzhalterszene hat jetzt als Wurzel ein Vollbild-
+  Control mit einem `GameFrame`-Kind; die Inhalte (Labels, Buttons) liegen
+  im GameFrame.
+- `scripts/debug/resolution_tester.gd` und `scenes/debug/scale_test.tscn`:
+  die Auflösungs-Testhilfe (nur im Debug-Build). F1 bis F7 setzen sieben
+  Fenstergrößen; eine Beschriftung zeigt die aktuelle Größe.
+- `tests/test_frame_calculator.gd`: die Tests für die Rechenklasse.
+
+### Warum ein Spielbereich (GameFrame)?
+Das Spielfeld ist immer 16:9 (`GameConfig.REFERENCE_SIZE` = 1920x1080).
+Ein Monitor kann aber 16:10 (1920x1200) oder 21:9 (3440x1440) sein. Ohne
+Sonderbehandlung entstünden zwei Übel: Verzerrung (Ränder gestreckt) oder
+schwarze Balken (Ränder leer). Die Lösung dieses Projekts:
+1. Der Stretch Mode `expand` in `project.godot` vergrößert die sichtbare
+   Fläche immer auf die echte Fenstergröße. Godot rechnet also nie selbst
+   um, das Spiel sieht die ganze Fensterbreite.
+2. `GameFrame` rechnet selbst das größte 16:9-Rechteck im Fenster und
+   setzt sich zentriert hinein. Der Inhalt bleibt überall gleich groß und
+   unverzerrt.
+3. `BackgroundView` füllt den restlichen Rand (bei 21:9 links und rechts,
+   bei 16:10 oben und unten) mit dem Hintergrund. Nie schwarze Balken.
+
+### So funktioniert es (Schritt für Schritt)
+1. Fenstergroesse aendert sich: Die Szenen-Wurzel (ein Control) wird neu
+   dimensioniert und loest ihr `resized`-Signal aus.
+2. `GameFrame._on_eltern_resized()` wird aufgerufen und rechnet mit
+   `FrameCalculator.compute_frame_rect(fenster_groesse,
+   GameConfig.REFERENCE_SIZE)`.
+3. Das Ergebnis ist ein `Rect2`: Position + Groesse des zentrierten
+   16:9-Rechtecks. GameFrame setzt genau diese Werte.
+4. Der Hintergrund steht auf einer eigenen `CanvasLayer` (Ebene -1) des
+   SceneRouters und wird nie vom Szenenwechsel beruehrt.
+
+### Die Testhilfe so benutzen
+1. Die Testszene starten: im Editor `scenes/debug/scale_test.tscn` oeffnen
+   und mit F6 (Szene laufen lassen) starten – oder per Befehl:
+   `godot.exe --path . res://scenes/debug/scale_test.tscn`.
+2. F1 bis F7 setzen die Fenstergrößen: F1 = 1280x720, F2 = 1920x1080,
+   F3 = 1920x1200, F4 = 2560x1080, F5 = 3440x1440, F6 = 3840x2160,
+   F7 = 3840x1080.
+3. Prüfpunkte: Der Farbverlauf füllt in jeder Größe das ganze Fenster
+   (keine schwarzen Balken). Der grüne Rahmen (der GameFrame) hat in
+   21:9 (F4, F5) und 32:9 (F7) dieselbe Größe wie in 16:9 (F2); nur der
+   sichtbare Hintergrund links/rechts wächst.
+4. Die Testhilfe läuft nur im Debug-Build (`OS.is_debug_build()`); in
+   exportierten Spielen sind die Tasten inaktiv.
+
+### Wo ändere ich was?
+- **Die Rechenregel (welches Rechteck, zentriert):** zuerst der Test
+  `tests/test_frame_calculator.gd`, dann
+  `scripts/view/frame_calculator.gd`.
+- **Die Farben des Hintergrunds:** `scripts/ui/background_view.gd`,
+  Methode `_verlauf_erzeugen()`.
+- **Ein eigenes Hintergrund-Bild:** Datei als
+  `assets/backgrounds/background.png` ablegen; nichts zu ändern.
+- **Die Fenstergrößen der Testhilfe:** `scripts/debug/resolution_tester.gd`,
+  Liste `TEST_GROESSEN`.
+- **Die Referenzgröße des Spielfelds:** `GameConfig.REFERENCE_SIZE` in
+  `scripts/config/game_config.gd` (gemeinsam mit den Fenstereinstellungen
+  in `project.godot` abstimmen).
+
+### Begriffe
+- **Seitenverhältnis (Aspect Ratio):** Das Verhältnis von Breite zu Höhe,
+  z. B. 16:9 = 1920/1080. 21:9 ist ein breiteres Format.
+- **GameFrame (Spielbereich):** Das Control, in dem alle Spielinhalte
+  liegen. Es ist immer im 16:9-Seitenverhältnis und im Fenster zentriert.
+- **Cover:** Bild-Skalierungsmodus: Das Bild wird so groß skaliert, dass
+  es die Fläche komplett füllt; überstehende Ränder werden abgeschnitten
+  (ohne Verzerrung). Godot: `STRETCH_KEEP_ASPECT_COVERED`.
+- **CanvasLayer:** Eine zusätzliche Zeichenebene in Godot. Kleine
+  Ebenen-Nummern liegen weiter hinten. Der Hintergrund liegt auf Ebene -1.
+- **GradientTexture2D:** Eine Textur, die Godot aus einem Farbverlauf
+  (Gradient) in Pixeln erzeugt – hier für den Hintergrund.

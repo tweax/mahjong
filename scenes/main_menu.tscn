@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/game_frame.gd" id="2"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,7 +12,11 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="GameFrame" type="Control" parent="."]
+layout_mode = 1
+script = ExtResource("2")
+
+[node name="CenterContainer" type="CenterContainer" parent="GameFrame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,21 +24,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="GameFrame/CenterContainer"]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="GameFrame/CenterContainer/VBoxContainer"]
 layout_mode = 2
 text = "Mahjong – Hauptmenü (Platzhalter)"
 horizontal_alignment = 1
 
-[node name="StartGameButton" type="Button" parent="CenterContainer/VBoxContainer"]
+[node name="StartGameButton" type="Button" parent="GameFrame/CenterContainer/VBoxContainer"]
 layout_mode = 2
 text = "Spiel starten"
 
-[node name="SettingsButton" type="Button" parent="CenterContainer/VBoxContainer"]
+[node name="SettingsButton" type="Button" parent="GameFrame/CenterContainer/VBoxContainer"]
 layout_mode = 2
 text = "Einstellungen"
 
-[connection signal="pressed" from="CenterContainer/VBoxContainer/StartGameButton" to="." method="_on_start_game_button_pressed"]
-[connection signal="pressed" from="CenterContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="GameFrame/CenterContainer/VBoxContainer/StartGameButton" to="." method="_on_start_game_button_pressed"]
+[connection signal="pressed" from="GameFrame/CenterContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]

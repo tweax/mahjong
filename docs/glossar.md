@@ -86,3 +86,27 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   alles andere = Problem.
 - **Secret-Scan:** Das Skript `tools/check_secrets.gd`, das vor jedem Commit
   prüft, dass keine sensiblen Daten im Repository landen.
+- **Seitenverhältnis (Aspect Ratio):** Das Verhältnis von Breite zu Höhe,
+  z. B. 16:9 (= 1920/1080). 21:9 und 32:9 sind breitere Formate, 16:10 ist
+  etwas höher als 16:9.
+- **GameFrame (Spielbereich):** Das Control (`scripts/ui/game_frame.gd`),
+  in dem alle Spielinhalte liegen. Es ist immer im Seitenverhältnis der
+  Referenz-Viewport (16:9) und im Fenster zentriert – so bleibt der Inhalt
+  bei jedem Seitenverhältnis unverzerrt.
+- **FrameCalculator:** Die Rechenklasse
+  (`scripts/view/frame_calculator.gd`) mit der statischen Funktion
+  `compute_frame_rect(...)`. Sie rechnet das größte Rechteck mit dem
+  Seitenverhältnis der Referenz-Viewport, das ins Fenster passt.
+- **BackgroundView:** Das Control (`scripts/ui/background_view.gd`), das
+  immer das ganze Fenster füllt (Farbverlauf oder optionales PNG-Bild im
+  Modus "Cover"). Der SceneRouter hält es auf einer eigenen `CanvasLayer`
+  (Ebene -1), damit der Hintergrund jeden Szenenwechsel überlebt.
+- **CanvasLayer:** Eine zusätzliche Zeichenebene. Nodes auf niedrigeren
+  Ebenen-Nummern liegen weiter hinten.
+- **Cover (Streckmodus für Bilder):** Das Bild wird so groß skaliert, dass
+  es die Fläche komplett ausfüllt; überstehende Ränder werden abgeschnitten
+  (ohne Verzerrung). Godot: `STRETCH_KEEP_ASPECT_COVERED`.
+- **Auflösungs-Testhilfe:** `scripts/debug/resolution_tester.gd` mit der
+  Testszene `scenes/debug/scale_test.tscn`. Nur im Debug-Build; die Tasten
+  F1 bis F7 setzen sieben Fenstergroessen, um das Verhalten bei
+  verschiedenen Seitenverhältnissen zu prüfen.

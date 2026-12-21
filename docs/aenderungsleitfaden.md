@@ -15,7 +15,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Animationen schneller/langsamer machen | `scripts/config/game_config.gd` | `ANIMATION_DURATION` | Wert in Sekunden |
 | Den Stapel-Look (Versatz der Ebenen) ändern | `scripts/config/game_config.gd` | `LAYER_OFFSET` | Negative Werte = nach oben/links |
 | Mehr Sicherheitsversuche bei der Brett-Verteilung | `scripts/config/game_config.gd` | `GENERATOR_MAX_ATTEMPTS` | Ganze Zahl |
-| Die Mindest-Fenstergröße ändern | `scripts/config/game_config.gd` | `MIN_WINDOW_SIZE` | Kommt mit T08 zum Einsatz |
+| Die Mindest-Fenstergröße ändern | `scripts/config/game_config.gd` | `MIN_WINDOW_SIZE` | noch nicht im Einsatz (reserviert) |
 
 ## Startfenster und Darstellung
 
@@ -23,6 +23,9 @@ an einem Ort: `scripts/config/game_config.gd`.
 |---|---|---|---|
 | Die Startfenstergröße ändern | `project.godot` | `window/size/viewport_width` / `viewport_height` | Standard 1920x1080 |
 | Das Verhalten bei breiten Fenstern ändern | `project.godot` | `window/stretch/aspect` | `expand` zeigt mehr Hintergrund |
+| Die Regel ändern, wie der 16:9-Spielbereich berechnet wird | `scripts/view/frame_calculator.gd` | `compute_frame_rect()` | Zuerst Tests in `tests/test_frame_calculator.gd` anpassen |
+| Die Hintergrundfarben ändern | `scripts/ui/background_view.gd` | `_verlauf_erzeugen()` | Eigenes Bild: `assets/backgrounds/background.png` ablegen |
+| Die Fenstergrößen der Auflösungs-Testhilfe ändern | `scripts/debug/resolution_tester.gd` | `TEST_GROESSEN` | Testszene: `scenes/debug/scale_test.tscn`, Tasten F1–F7 |
 | Stein-Art-IDs oder Anordnung ändern | `data/layouts/` | Layout-JSON-Dateien | Kommt mit T13 |
 
 ## Szenen und Navigation

@@ -11,11 +11,16 @@
 ##     hier oben (und die Datei in scenes/ entsprechend umbenennen).
 ##   - Eine neue Szene ergänzen: hier eine neue Konstante und eine neue
 ##     go_to_...-Funktion nach dem Muster der vorhandenen anlegen.
+##   - Den Hintergrund: scripts/ui/background_view.gd.
 ## Lernhinweise:
 ##   - change_scene_to_file() ersetzt die aktuell laufende Szene durch die
 ##     Szene aus der angegebenen Datei. Der alte Szeneninhalt ist danach weg.
 ##   - Ein Autoload ist aus allen Szenen heraus unter seinem Namen erreichbar,
 ##     hier also immer als "SceneRouter" verfügbar.
+##   - CanvasLayer ist eine Zeichenebene. Kleineren Ebenen-Nummern liegen
+##     weiter hinten. Der Hintergrund liegt hier auf Ebene -1, damit er
+##     hinter allen Szenen (Ebene 0 und höher) bleibt und jeden
+##     Szenenwechsel überlebt.
 extends Node
 
 ## Die Pfade zu den drei Szenen des Spiels. Aktuell sind es alles
@@ -24,6 +29,33 @@ extends Node
 const SCENE_PATH_MAIN_MENU: String = "res://scenes/main_menu.tscn"
 const SCENE_PATH_GAME: String = "res://scenes/game.tscn"
 const SCENE_PATH_SETTINGS: String = "res://scenes/settings_menu.tscn"
+
+## Die Ebenen-Nummer für den Hintergrund. Muss kleiner sein als die
+## Ebenen der Szenen, damit der Hintergrund immer hinten liegt.
+const HINTERGRUND_EBENE: int = -1
+
+## Der Hintergrund-Knoten. Als Variable gespeichert, damit andere Skripte
+## ihn später finden oder austauschen können (z. B. für Aufgaben ab T10).
+var hintergrund: BackgroundView
+
+
+## Wird einmal beim Spielstart aufgerufen, weil SceneRouter ein Autoload
+## ist. Hier entsteht der Hintergrund, der dann für alle Szenen stehen
+## bleibt.
+func _ready() -> void:
+	# Schritt 1: Eine eigene CanvasLayer für den Hintergrund anlegen.
+	# Eigenen Layer, damit der Hintergrund unabhängig von den Szenen
+	# gezeichnet wird und ein Szenenwechsel ihn nicht entfernt.
+	var hintergrund_ebene: CanvasLayer = CanvasLayer.new()
+	hintergrund_ebene.name = "HintergrundEbene"
+	hintergrund_ebene.layer = HINTERGRUND_EBENE
+	add_child(hintergrund_ebene)
+
+	# Schritt 2: Den Hintergrund auf diese Ebene setzen. BackgroundView
+	# füllt sich über Vollbild-Anker selbst über das ganze Fenster.
+	hintergrund = BackgroundView.new()
+	hintergrund.name = "Hintergrund"
+	hintergrund_ebene.add_child(hintergrund)
 
 
 ## Wechselt zum Hauptmenü. Zum Beispiel vom Spiel oder aus den Einstellungen.
