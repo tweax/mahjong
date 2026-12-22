@@ -53,7 +53,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T15 | Lösbare Verteilung (BoardGenerator) | `docs/spec/phase_2_logik.md` |
 | `[x]` | T16 | Paar entfernen, Verlauf, Undo | `docs/spec/phase_2_logik.md` |
 | `[x]` | T17 | Hinweis-Logik (HintFinder) | `docs/spec/phase_2_logik.md` |
-| `[ ]` | T18 | Mischen (Shuffler) | `docs/spec/phase_2_logik.md` |
+| `[x]` | T18 | Mischen (Shuffler) | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T19 | GameSession: Auswahl und Zugablauf | `docs/spec/phase_2_logik.md` |
 | `[ ]` | T20 | GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen | `docs/spec/phase_2_logik.md` |
 

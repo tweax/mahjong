@@ -111,7 +111,7 @@ Global-Class-Cache registriert, sonst "Parse error" im Test-Runner.
 - **Schritte:** 1. Tests. 2. Umsetzung.
 - **Akzeptanzkriterien:** Vielfachmenge der Arten vor und nach dem Mischen gleich. Entfernte Steine unverändert. Danach existiert mindestens ein Zug, und `last_solution` löst das Restbrett vollständig. AK-STD.
 - **Teststrategie:** Automatisch (mehrere Seeds, mehrere Spielstände).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `Shuffler` in `scripts/logic/shuffler.gd`: `shuffle(board, rng)` sammelt die liegenden Steine, bildet nach Match-Gruppe (`TileKinds.match_group()`, Regel T10) eine Paar-Liste und wendet `BoardGenerator.assign_kinds()` (T15) auf einem "Mini-Brett" (neues Board nur mit den verbleibenden Positionen) an – dadurch GARANTIERT lösbare Restverteilung, ohne dass entfernte Steine angefasst werden (assign_kinds setzt sonst alle removed-Marken zurück). Erst bei Erfolg werden Arten und Lösung auf die echten Steine zurückkopiert; danach löst `BoardGenerator.last_solution` das echte Restbrett vollständig. Fisher-Yates-Mischen nur mit dem übergebenen seeded `rng` (reproduzierbar), höchstens `GameConfig.GENERATOR_MAX_ATTEMPTS` Versuche; bei "<2 Steine" oder ungerader Gruppengröße false, Brett bleibt in allen Fehlerfällen unverändert. 6 Tests in `tests/test_shuffler.gd` decken alle Akzeptanzkriterien ab (Steiliste gleich, Restbrett abräumbar, entfernte Steine unverändert, Blumen-/Jahreszeiten-Paare, Fehlerfälle); Teststrategie wie specified (mehrere Seeds, mehrere Spielstände). Alle 13 Testdateien grün. Hinweis: Neue Klasse erst nach Editor-Scan im globalen Klasse-Cache sichtbar (Parse-Fehler sonst im Test-Runner).
 
 ### T19 – GameSession: Auswahl und Zugablauf
 - **Ziel:** Klick-Logik und Signale.

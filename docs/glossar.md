@@ -164,9 +164,15 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   `BoardGenerator.last_solution`.
 - **Mischen (Shuffle):** Die Reihenfolge einer Liste wird zufällig
   durchgemischt. In diesem Projekt per Fisher-Yates-Verfahren in
-  `_mische_mit_rng()` (seit T11 in `tile_set_factory.gd`): seeded,
-  also reproduzierbar – anders als `Array.shuffle()`, das den
-  globalen Zufalls-Seed des Spiels benutzt.
+  `_mische_mit_rng()` (seit T11 in `tile_set_factory.gd`, seit T18
+  auch in `shuffler.gd`): seeded, also reproduzierbar – anders als
+  `Array.shuffle()`, das den globalen Zufalls-Seed des Spiels benutzt.
+- **Mischen des Spielstands (Shuffler):** Seit T18 verteilt
+  `Shuffler.shuffle()` (`scripts/logic/shuffler.gd`) nur die
+  VERBLEIBENDEN Steine eines Spielstands neu, sodass das Restbrett
+  danach garantiert lösbare Verteilung hat (Rückwärts-Verfahren aus
+  T15 auf einem „Mini-Brett“). Entfernte Steine bleiben unberührt;
+  bei Fehlschlag bleibt das ganze Brett unverändert.
 - **Fisher-Yates:** Einfaches Misch-Verfahren: Eine Liste wird von
   hinten nach vorne durchlaufen, und jedes Element wird mit einem
   zufällig gewählten Element aus den noch nicht gemischten vertauscht.

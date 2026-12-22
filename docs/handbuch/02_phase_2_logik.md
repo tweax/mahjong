@@ -652,3 +652,82 @@ Regel hat einen automatischen Test in `tests/`.
   Grundlage für die Zustände STUCK (festgefahren) und WON (gewonnen).
 - **Seedbarer Zufall:** Zufallszahlen nur aus einem übergebenen
   `RandomNumberGenerator` – dadurch reproduzierbar und testbar.
+- **Seedbarer Zufall:** Zufallszahlen nur aus einem übergebenen
+  `RandomNumberGenerator` – dadurch reproduzierbar und testbar.
+
+## T18 – Mischen (Shuffler)
+
+### Was wurde gebaut
+- `scripts/logic/shuffler.gd` (Klasse `Shuffler`): Verteilt die
+  verbleibenden Steine eines bis dahin festgefahrenen Spielstands neu,
+  damit das Restbrett wieder GARANTIERT lösbar ist.
+  - `Shuffler.shuffle(board, rng)`: true bei Erfolg. false, wenn
+    weniger als zwei Steine übrig sind, die liegenden Steine sich
+    nicht vollständig zu Paaren bilden lassen (z. B. eine Match-Gruppe
+    mit ungerader Anzahl) oder alle Verteilungsversuche scheitern.
+    Bei JEDEM Fehlschlag bleibt das Brett unverändert.
+- `tests/test_shuffler.gd`: 6 automatische Tests, darunter „Steiliste
+  bleibt unverändert“, „Restbrett nach dem Mischen komplett
+  abräumbar“, „entfernte Steine werden nie angefasst“, der
+  Blumen-/Jahreszeiten-Sonderfall und der Fehlerfall „zwei gestapelte
+  Steine = Mischen unmöglich, Brett bleibt unverändert“.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Liegende Steine sammeln:** Entfernte Steine werden übersprungen
+   und später auch nie angefasst – beim Mischen sollen weder Steine
+   auftauchen noch verschwinden.
+2. **Paare bilden:** Helfer `_paare_bilden()` legt die Steine pro
+   Match-Gruppe (T09) ab; je zwei Steine derselben Gruppe = ein Paar
+   (Regel T10: gleiche Art ODER zwei Blumen ODER zwei
+   Jahreszeiten). Hat eine Gruppe am Ende einen Rest, war ihre Anzahl
+   ungerade – dann ist Mischen unmöglich und die Funktion liefert
+   false, ohne das Brett anzufassen.
+3. **Mini-Brett bauen:** Ein neues `Board` (T14) bekommt NUR die
+   Positionen der liegenden Steine. Warum? `BoardGenerator.
+   assign_kinds()` (T15) prüft am Anfang die Steinanzahl und setzt am
+   Ende ALLE removed-Marken zurück – das darf das echte Restbrett
+   nicht abbekommen. Die frei-Regel rechnet live aus den Positionen,
+   deshalb verhält sich das Mini-Brett beim Rückwärts-Bau exakt wie
+   das echte Restbrett.
+4. **Garantiert lösbare Verteilung:** Der Rückwärts-Bau aus T15
+   verteilt die (zuerst gemischte) Paar-Liste auf dem Mini-Brett.
+   Selten kann er festfahren, deshalb wird wiederholt: Die Paare werden
+   neu gemischt (`_mische_mit_rng()`, Fisher-Yates NUR mit dem
+   übergebenen seeded `rng`) und neu verteilt – höchstens
+   `GameConfig.GENERATOR_MAX_ATTEMPTS` Mal.
+5. **Erst bei Erfolg übernehmen:** Helfer `_uebernehmen()` kopiert die
+   Arten von den Mini-Brett-Steinen zurück auf die echten Steine
+   (Mini-Brett und echtes Brett haben dieselben Positionen) und biegt
+   die gefundene Lösung auf die ECHTEN Steine um. Danach löst
+   `BoardGenerator.last_solution` das echte Restbrett vollständig ab.
+
+### Wo ändere ich was?
+- **Wie Paare aus den Reststeinen gebildet werden:**
+  `scripts/logic/shuffler.gd`, Funktion `_paare_bilden()`. ZUERST die
+  Tests in `tests/test_shuffler.gd` anpassen, dann den Code.
+- **Wie oft verteilt wird:** `GameConfig.GENERATOR_MAX_ATTEMPTS` in
+  `scripts/config/game_config.gd` – die Zahl steht nicht selbst im
+  Shuffler.
+- **Was als Paar gilt:** NICHT hier! Die Regel steckt in
+  `match_rules.gd` / `tile_kinds.gd` (T09/T10) und wird hier nur über
+  `match_group()` abgefragt.
+
+### Typische Änderungen
+- **Ein Test meldet „Mischen sollte gelingen“:** Prüfe zuerst, ob die
+  verbleibenden Steine wirklich komplett zu Paaren bilden lassen –
+  jede Match-Gruppe braucht eine gerade Anzahl. Sonst liefert der
+  Mischer korrekt false (Brett bleibt unverändert).
+- **Mischen dauert oder scheitert oft:** Prüfe die frei-Regel (T14):
+  Der Rückwärts-Bau sucht immer zwei FREIE Steine. Bei sehr spitzen
+  Restbrettern (z. B. viele Gestapeltes) hilft evtl. ein höheres
+  `GENERATOR_MAX_ATTEMPTS`.
+
+### Begriffe
+- **Midgame-Zustand:** Ein Spielstand mitten in der Partie – einige
+  Paare sind schon weg, der Rest liegt noch. Genau dafür ist der
+  Mischer da.
+- **Steiliste:** Die Menge der Arten aller liegenden Steine. Beim
+  Mischen bleibt sie unverändert – es wird nur NEU verteilt.
+- **Mini-Brett:** Ein temporäres Brett nur mit den verbleibenden
+  Positionen, auf dem die neue, garantiert lösbare Verteilung
+  berechnet wird, damit entfernte Steine nie angefasst werden.
