@@ -148,8 +148,9 @@ func test_mischen_funktioniert_auch_mit_blumen_und_jahreszeiten() -> void:
 	assert_eq(sonder_arten.size(), 8, "Es gibt genau 4 Blumen und 4 Jahreszeiten")
 	for index: int in range(positionen.size()):
 		board.tiles[index].kind = sonder_arten[index]
-	# Zwei Blumen-Paare entfernen, damit nur noch 2 Blumen und 4
-	# Jahreszeiten uebrig sind - der Sonderfall muss gerade bleiben.
+	# Ein Blumen-Paar (zwei Blumensteine) entfernen, damit nur noch
+	# 2 Blumen und 4 Jahreszeiten uebrig sind - der Sonderfall muss
+	# gerade bleiben.
 	var blumen_index_a: int = -1
 	var blumen_index_b: int = -1
 	for index: int in range(sonder_arten.size()):
@@ -213,4 +214,53 @@ func test_wenn_mischen_scheitert_bleibt_das_brett_unveraendert() -> void:
 	misch_rng.seed = 77
 	var ok: bool = Shuffler.shuffle(board, misch_rng)
 	assert_true(not ok, "Bei zwei gestapelten Steinen muss false zurueckkommen")
+	assert_eq(_gesammelte_arten(board), arten_vorher, "Bei Fehlschlag darf sich die Art nicht aendern")
+
+
+## Gleicher Seed = gleiches gemischtes Brett: Der Mischer darf nur den
+## uebergebenen rng benutzen (kein Array.shuffle() mit globalem Zufall),
+## sonst waere das Spiel bei gleichem Seed nicht wiederholbar. Wir
+## erzeugen ZWEI baugleich identische Midgame-Bretter und mischen jedes
+## mit einem eigenen, aber GLEICH eingestellten Generator.
+func test_mischen_mit_gleichem_seed_ist_reproduzierbar() -> void:
+	# Gleicher Seed und gleiche Anzahl entfernter Paare = gleiche
+	# Ausgangsbretter (BoardGenerator ist selbst seed-abhaengig).
+	var board_a: Board = _erzeuge_midgame_brett(21, 50)
+	var board_b: Board = _erzeuge_midgame_brett(21, 50)
+	var misch_rng_a := RandomNumberGenerator.new()
+	misch_rng_a.seed = 4711
+	var misch_rng_b := RandomNumberGenerator.new()
+	misch_rng_b.seed = 4711
+	assert_true(Shuffler.shuffle(board_a, misch_rng_a), "Mischen auf Brett A sollte gelingen")
+	assert_true(Shuffler.shuffle(board_b, misch_rng_b), "Mischen auf Brett B sollte gelingen")
+	# Beide Bretter haben dieselbe Positions-Reihenfolge. An jeder
+	# Stelle muss danach DIESELBE Art stehen - sonst war der Zufall
+	# nicht allein auf den uebergebenen Generator zurueckzufuehren.
+	for index: int in range(board_a.tiles.size()):
+		var art_a: String = String(board_a.tiles[index].kind)
+		var art_b: String = String(board_b.tiles[index].kind)
+		assert_eq(art_a, art_b, "Gleicher Seed muss an Position " + str(index) + " die gleiche Art ergeben")
+
+
+## Fehlerfall ungerade Match-Gruppe: Zwei bamboo_1 und ein bamboo_2
+## lassen sich nicht komplett zu Paaren bilden (bamboo_2 hat nur ein
+## Exemplar uebrig). Der Mischer muss das mit false melden und das
+## Brett UNVERAENDERT lassen - wie bei jedem anderen Fehlschlag auch.
+func test_ungerade_matchgruppe_liefert_false_und_aendert_nichts() -> void:
+	# Drei Positionen weit auseinander: kein Stapel, keine Blockade.
+	# Wichtig: Es geht hier NUR um die Paar-Bildung, nicht um die
+	# Geometrie (die wird separat im Fehlerfall-Test oben geprueft).
+	var positionen: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(6, 0, 0), Vector3i(12, 0, 0)]
+	var board := Board.new()
+	board.setup(positionen)
+	# Zwei Steine der einen Art, einer der anderen: die Gruppe
+	# bamboo_2 hat eine UNGERADE Anzahl und kann nicht paaren.
+	board.tiles[0].kind = &"bamboo_1"
+	board.tiles[1].kind = &"bamboo_1"
+	board.tiles[2].kind = &"bamboo_2"
+	var arten_vorher: Array = _gesammelte_arten(board)
+	var misch_rng := RandomNumberGenerator.new()
+	misch_rng.seed = 31
+	var ok: bool = Shuffler.shuffle(board, misch_rng)
+	assert_true(not ok, "Bei einer ungeraden Match-Gruppe muss false zurueckkommen")
 	assert_eq(_gesammelte_arten(board), arten_vorher, "Bei Fehlschlag darf sich die Art nicht aendern")

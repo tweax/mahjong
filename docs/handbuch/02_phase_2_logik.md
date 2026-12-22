@@ -652,8 +652,6 @@ Regel hat einen automatischen Test in `tests/`.
   Grundlage für die Zustände STUCK (festgefahren) und WON (gewonnen).
 - **Seedbarer Zufall:** Zufallszahlen nur aus einem übergebenen
   `RandomNumberGenerator` – dadurch reproduzierbar und testbar.
-- **Seedbarer Zufall:** Zufallszahlen nur aus einem übergebenen
-  `RandomNumberGenerator` – dadurch reproduzierbar und testbar.
 
 ## T18 – Mischen (Shuffler)
 
@@ -666,7 +664,7 @@ Regel hat einen automatischen Test in `tests/`.
     nicht vollständig zu Paaren bilden lassen (z. B. eine Match-Gruppe
     mit ungerader Anzahl) oder alle Verteilungsversuche scheitern.
     Bei JEDEM Fehlschlag bleibt das Brett unverändert.
-- `tests/test_shuffler.gd`: 6 automatische Tests, darunter „Steiliste
+- `tests/test_shuffler.gd`: 8 automatische Tests, darunter „Steiliste
   bleibt unverändert“, „Restbrett nach dem Mischen komplett
   abräumbar“, „entfernte Steine werden nie angefasst“, der
   Blumen-/Jahreszeiten-Sonderfall und der Fehlerfall „zwei gestapelte
