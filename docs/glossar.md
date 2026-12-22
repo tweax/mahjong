@@ -176,3 +176,17 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Fisher-Yates:** Einfaches Misch-Verfahren: Eine Liste wird von
   hinten nach vorne durchlaufen, und jedes Element wird mit einem
   zufällig gewählten Element aus den noch nicht gemischten vertauscht.
+- **GameSession (Sitzung):** Seit T19 verwaltet `GameSession`
+  (`scripts/logic/game_session.gd`) EIN einzelnes Spiel:
+  `start(layout, seed_value)` erzeugt das Brett,
+  `on_tile_clicked(tile)` verarbeitet Klicks. Die Sitzung merkt
+  sich, welcher Stein gerade gewählt ist, und meldet jedes
+  Ereignis als Signal (gewählt, abgewählt, blockiert,
+  ungültige Auswahl, Paar entfernt). Die vollständigen
+  Spiel-Zustände (Pause, Zeit, Sieg, Festgefahren) und Hilfs-
+  funktionen (Hinweis, Undo, Mischen) kommen mit T20.
+- **Auswahl:** Seit T19 merkt sich die `GameSession` genau EINEN
+  gewählten freien Stein. Klickt man einen zweiten freien Stein:
+  passt er zum gewählten, wird das Paar entfernt; passt er nicht,
+  wird der neue Stein gewählt (`invalid_selection` meldet das
+  vorher). Ein blockierter Stein kann nie gewählt werden.

@@ -122,9 +122,7 @@ Global-Class-Cache registriert, sonst "Parse error" im Test-Runner.
 - **Schritte:** 1. Tests mit Signal-Zählern. 2. Umsetzung. `extends RefCounted`.
 - **Akzeptanzkriterien:** Alle fünf Fälle lösen die richtigen Signale aus, Brett-Zustand stimmt. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
-
-### T20 – GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen
+- **Status:** `[x]` – erledigt. Notiz: `GameSession` in `scripts/logic/game_session.gd` (`extends RefCounted`) mit der Schnittstelle aus Dokument 05: `start(layout, seed_value)` erzeugt das Brett per `BoardGenerator.generate()` (gleicher Seed = gleiches Brett) und leert Auswahl und Zug-Verlauf; `on_tile_clicked(tile)` verarbeitet die fünf Klick-Fälle: blockiert -> `blocked_tile_clicked`, nichts gewaehlt -> `tile_selected`, gleicher Stein -> `tile_deselected`, passender freier Partner -> `Board.remove_pair()` + `MoveHistory.push()` + `pair_removed(a, b)`, unpassender freier Stein -> `invalid_selection(alt, neu)` und der neue Stein ist gewaehlt. Alle Signale typisiert. 6 Tests in `tests/test_game_session.gd` mit Signal-Zählern decken alle Akzeptanzkriterien ab (inkl. Brett-Zustand und Reproduzierbarkeit bei gleichem Seed). Hinweis: `Tile` hat keine `selected`-Eigenschaft — die Auswahl ist Session-interner Zustand, im Test ueber das Abwaehl-Signal belegt. Der eigentliche Undo (`verlauf.pop()` + `restore_pair`) und die Spiel-Zustaende (Pause, Zeit, Sieg, Festgefahren) kommen mit T20. Fund beim Testen: Der Test-Runner zaehlt Laufzeit-Skriptfehler (z. B. Zugriff auf eine nicht existierende Property) nicht als Fehler, weil er nur die `failures`-Liste von `TestBase` auswertet — Tests koennten so falsch "PASS" melden; Tests daher immer ohne Skriptfehler laufen lassen.
 - **Ziel:** Spielende-Erkennung, Zähler und Hilfsfunktionen in der Session.
 - **Abhängigkeiten:** T17, T18, T19
 - **Dateien:** `scripts/logic/session_counters.gd`, `scripts/logic/game_session.gd` (ändern, bei über 150 Codezeilen aufteilen), `tests/test_game_session_end.gd`

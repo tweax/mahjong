@@ -729,3 +729,55 @@ Regel hat einen automatischen Test in `tests/`.
 - **Mini-Brett:** Ein temporäres Brett nur mit den verbleibenden
   Positionen, auf dem die neue, garantiert lösbare Verteilung
   berechnet wird, damit entfernte Steine nie angefasst werden.
+
+## T19 – GameSession: Auswahl und Zugablauf
+
+### Was wurde gebaut
+`scripts/logic/game_session.gd` – die Klasse `GameSession` (`extends
+RefCounted`, kein Node) verwaltet EIN einzelnes Spiel: `start()`
+erzeugt das Brett und `on_tile_clicked()` verarbeitet Klicks auf
+Steine. Jedes Ereignis wird als Signal gemeldet, an das später die
+Spielansicht (BoardView, T22) andocken kann.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Start:** `start(layout, seed_value)` erzeugt das Brett mit
+   `BoardGenerator.generate()` (T15). Gleicher Seed ⇒ gleiches
+   Brett. Auswahl und Zug-Verlauf werden geleert.
+2. **Klick-Regeln** in `on_tile_clicked(tile)`, der Reihe nach:
+   - Stein ist nicht frei (bedeckt oder eingeklemmmt, Regel T14)
+     ⇒ Signal `blocked_tile_clicked`, sonst nichts.
+   - Klick auf den schon gewählten Stein ⇒ Abwählen,
+     Signal `tile_deselected`.
+   - Nichts gewählt ⇒ Stein wählen, Signal `tile_selected`.
+   - Freier Partner (MatchRules, T10 ⇒ Ja) ⇒ beide Steine werden
+     vom Brett entfernt (`Board.remove_pair()`, T16), der Zug in
+     den Undo-Verlauf geschrieben (`MoveHistory.push()`, T16)
+     und `pair_removed(a, b)` gemeldet.
+   - Anderer freier Stein (passt nicht) ⇒ `invalid_selection(alt,
+     neu)` – danach ist der NEUE Stein gewählt.
+3. **Auswahl-Zustand:** Die Session merkt sich höchstens EINEN
+   gewählten Stein in `_ausgewaehlter`. Das ist kein Stein-Feld –
+   der Stein selbst weiß nichts über die Auswahl.
+
+### Wo ändere ich was?
+- Klick-Regeln ändern: `on_tile_clicked()` und die Helfer
+  `_waehle()`, `_abwaehlen()`, `_entferne_paar()` – zuerst die
+  Tests in `tests/test_game_session.gd` anpassen.
+- Neue Signale: nur in `game_session.gd` deklarieren.
+
+### Typische Änderungen
+- **Ein Test meldet „falsches Signal“:** Prüfe die Reihenfolge der
+  Regeln in `on_tile_clicked()`. Wichtig: Abwählen (gleicher
+  Stein) hat Vorrang vor „Paar prüfen“ – sonst würde ein zweiter
+  Klick auf den gewählten Stein als unpassendes Paar gewertet.
+- **„Tile hat keine selected-Eigenschaft“-Fehler:** Die Auswahl
+  liegt in der Session (`_ausgewaehlter`), nicht am Stein. Im
+  Test wird die Auswahl über das Abwähl-Signal belegt.
+
+### Begriffe
+- **Session:** Die Spiel-Sitzung (`GameSession`) – ein laufendes
+  Spiel mit Brett, Auswahl und Zug-Verlauf.
+- **Zug-Verlauf (MoveHistory):** Liste aller entfernten Paare –
+  die Grundlage für Undo (T20). T19 schreibt nur hinein.
+- **Signale:** Benachrichtigungen der Session an die Außenwelt
+  (z. B. die spätere Bildansicht). Die Session zeichnet selbst nichts.
