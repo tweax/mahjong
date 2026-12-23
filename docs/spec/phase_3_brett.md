@@ -9,7 +9,7 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Geometrie. 2. Szene mit `TextureRect` und Rahmen. 3. Platzhalterfarbe pro Steinart, solange kein Theme geladen ist.
 - **Akzeptanzkriterien:** Alle vier Zustände sind klar unterscheidbar. AK-STD.
 - **Teststrategie:** Manuell mit Testszene, Zustände per Tasten umschalten.
-- **Status:** `[ ]`
+- **Status:** `[x]`
 
 ### T22 – BoardView: Steine aufbauen und positionieren
 - **Ziel:** Alle Steine des Bretts als Views anzeigen.

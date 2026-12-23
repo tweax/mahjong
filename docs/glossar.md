@@ -218,3 +218,22 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   `04_datenmodelle.md`): `{ won, seconds, hints, undos, shuffles,
   layout_id, theme_id }`. Gesendet wird genau einmal: bei Sieg
   (automatisch) oder nach `give_up()`.
+- **View (Darstellung):** Die sichtbare Darstellung eines Datensatzes.
+  Seit T21 gibt es die `TileView` (`scripts/view/tile_view.gd`, Szene
+  `scenes/tile_view.tscn`): einen Stein als `Control` mit den vier
+  Zuständen FREE (frei), BLOCKED (blockiert), SELECTED (gewählt) und
+  HINT (Hinweis, pulsierend). Die Logik (`scripts/logic/`) weiß nichts
+  von Views; sie wird erst in Phase 3 darüber gelegt.
+- **Rasterzelle:** Die halbe Steingröße (64x88 px, `GameConfig.CELL_SIZE`).
+  Ein Stein belegt 2x2 Rasterzellen. Steine dürfen auf halben Zellabständen
+  liegen (siehe `docs/spec/04_datenmodelle.md`). Die Umrechnung
+  Rasterposition -> Pixel macht `BoardGeometry.tile_position()` (seit T21
+  in `scripts/view/board_geometry.gd`), getestet in
+  `tests/test_board_geometry.gd`.
+- **pivot_offset:** Der Punkt, von dem aus ein `Control` skaliert oder
+  gedreht wird. In der `TileView` liegt er in der Mitte, damit der Stein
+  bei SELECTED und HINT gleichmäßig von der Mitte aus wächst.
+- **Tween:** Eine Animation über die Zeit in Godot: Sie ändert eine
+  Eigenschaft (z. B. `scale`) weichen Schritten. Mit `set_loops()`
+  (ohne Zahl) wiederholt sie sich endlos, bis `kill()` sie stoppt.
+  Seit T21 nutzt sie die `TileView` für den pulsierenden Hinweis-Zustand.

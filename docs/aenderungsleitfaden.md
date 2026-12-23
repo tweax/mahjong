@@ -29,6 +29,9 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Hintergrundfarben ändern | `scripts/ui/background_view.gd` | `_verlauf_erzeugen()` | Eigenes Bild: `assets/backgrounds/background.png` ablegen |
 | Die Fenstergrößen der Auflösungs-Testhilfe ändern | `scripts/debug/resolution_tester.gd` | `TEST_GROESSEN` | Testszene: `scenes/debug/scale_test.tscn`, Tasten F1–F7 |
 | Die Stein-Art-IDs oder Anordnung ändern | `scripts/logic/tile_kinds.gd` | Listen oben in der Datei | Seit T09: IDs der 42 Steinarten; Layout-Dateien kommen mit T13 |
+| Die Zustands-Darstellung eines Steins ändern (frei/blockiert/gewählt/Hinweis) | `scripts/view/tile_view.gd` | `set_visual_state()`, Konstanten `FARB_*`, `SKALA_*` | Seit T21; Testszene: `scenes/debug/tile_view_test.tscn` (Tasten 1-4) |
+| Die Positionsrechnung der Steine auf dem Brett ändern | `scripts/view/board_geometry.gd` | `tile_position()` | Seit T21; ZUERST Tests in `tests/test_board_geometry.gd` anpassen |
+| Die Puls-Geschwindigkeit des Hinweises ändern | `scripts/view/tile_view.gd` | `DAUER_HINWEIS_PULS` | Seit T21; Wert in Sekunden pro Halbschritt |
 
 ## Szenen und Navigation
 

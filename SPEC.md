@@ -61,7 +61,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 ### Phase 3 – Darstellung und Steuerung des Bretts
 | Status | ID | Titel | Datei |
 |---|---|---|---|
-| `[ ]` | T21 | TileView (Szene und Zustände) | `docs/spec/phase_3_brett.md` |
+| `[x]` | T21 | TileView (Szene und Zustände) | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T22 | BoardView: Steine aufbauen und positionieren | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T23 | BoardFit: Einpassen und Zentrieren | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T24 | Mauseingabe: Stein unter dem Mauszeiger | `docs/spec/phase_3_brett.md` |
