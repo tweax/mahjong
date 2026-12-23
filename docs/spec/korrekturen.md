@@ -79,7 +79,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. "leves Objekt" in Zeile 22 zu "leve Objekt" (oder "leichtgewichtiges Objekt") korrigieren. 2. "Queue.free()" in Zeile 25 zu "queue_free()" korrigieren.
 - **Akzeptanzkriterien:** Beide Stellen verwenden die richtigen Godot-Begriffe; der Rest ist unverändert. AK-STD.
 - **Teststrategie:** Testlauf muss BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: "leves Objekt" in "leve Objekt" und "Queue.free()" in "queue_free()" korrigiert (Godot-Doku per Context7 geprüft: "leve object" ist der offizielle Begriff für lightweight objects; `queue_free()` ist die Node-Methode). `git diff` bestaetigt: genau zwei Zeilen geaendert, nur Kommentare. Kompletter Testlauf (120 Tests) und Secret-Scan BESTANDEN. Kein Handbuch betroffen (nur Kommentar, keine Funktionsaenderung).
 
 ### K07 – Schreibweise in session_counters.gd vereinheitlichen
 - **Quelle:** T20-Prüfung, Fund 7

@@ -19,10 +19,10 @@
 ##   - Zeitrechnung anders (z. B. ganze Sekunden): hier in tick()
 ##     und/oder in SessionCounters.elapsed_seconds anpassen.
 ## Lernhinweise:
-##   - "extends RefCounted": Diese Klasse ist ein leves Objekt
+##   - "extends RefCounted": Diese Klasse ist ein leve Objekt
 ##     ohne Szene. RefCounted-Objekte werden automatisch freige-
 ##     geben, sobald keine Variable mehr darauf zeigt (Referenz-
-##     zaehlung) - daher kein Queue.free() wie bei Nodes.
+##     zaehlung) - daher kein queue_free() wie bei Nodes.
 ##   - reset(): Setzt alle Zaehler auf den Startwert zurueck.
 ##     GameSession ruft es in start() auf, damit die naechste
 ##     Partie bei 0 steht.
