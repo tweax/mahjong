@@ -55,7 +55,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Im Logik-Abschnitt 2–3 Zeilen im Format der bestehenden Einträge ergänzen, z. B.: Zähler ändern/zurücksetzen -> `scripts/logic/session_counters.gd` (`reset()`); Spielende, Pause, Hinweis, Undo, Mischen, Aufgeben -> `scripts/logic/game_session.gd` (`request_hint()`, `request_all_pairs()`, `undo()`, `shuffle()`, `pause()`, `resume()`, `tick()`, `give_up()`, `_spiele_beendet()`). 2. Prüfen, dass alle genannten Funktionsnamen im Code existieren.
 - **Akzeptanzkriterien:** Die Einträge existieren, die genannten Namen stimmen exakt mit dem Code überein, das Format passt zu den bestehenden Zeilen. AK-STD.
 - **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Drei Einträge im Logik-Abschnitt von `docs/aenderungsleitfaden.md` ergänzt (nach dem T18-Misch-Eintrag): Zähler (`session_counters.gd`, `reset()`), Spielende/Zustände (`game_session.gd`: `_ende_pruefen()`, `_spiele_beendet()`, `pause()`, `resume()`, `give_up()`), Hinweis/Undo/Mischen (`request_hint()`, `request_all_pairs()`, `undo()`, `shuffle()`, `tick()`). Alle genannten Funktionsnamen wurden im Code geprüft und stimmen überein; `tests/test_game_session_end.gd` existiert. Format wie bei den bestehenden Zeilen; kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
 
 ### K05 – Tippfehler in session_counters.gd korrigieren
 - **Quelle:** T20-Prüfung, Fund 5
