@@ -182,11 +182,39 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   `on_tile_clicked(tile)` verarbeitet Klicks. Die Sitzung merkt
   sich, welcher Stein gerade gewählt ist, und meldet jedes
   Ereignis als Signal (gewählt, abgewählt, blockiert,
-  ungültige Auswahl, Paar entfernt). Die vollständigen
-  Spiel-Zustände (Pause, Zeit, Sieg, Festgefahren) und Hilfs-
-  funktionen (Hinweis, Undo, Mischen) kommen mit T20.
+  ungültige Auswahl, Paar entfernt). Seit T20 gehören dazu die
+  Spielzustände (Zustand/State), Pause und Weiter, die Spielzeit
+  (tick) sowie die Hilfsfunktionen Hinweis, Alle-Paare-zeigen,
+  Undo, Mischen und Aufgeben. Alle Zähler dieser Partie stecken
+  in SessionCounters.
 - **Auswahl:** Seit T19 merkt sich die `GameSession` genau EINEN
   gewählten freien Stein. Klickt man einen zweiten freien Stein:
   passt er zum gewählten, wird das Paar entfernt; passt er nicht,
   wird der neue Stein gewählt (`invalid_selection` meldet das
   vorher). Ein blockierter Stein kann nie gewählt werden.
+- **SessionCounters:** Seit T20 stecken alle Zähler einer Partie in
+  `SessionCounters` (`scripts/logic/session_counters.gd`):
+  `hints`, `undos`, `shuffles`, `elapsed_seconds` und
+  `pairs_removed`. Die `GameSession` besitzt genau eine Instanz
+  ("zaehler"); `reset()` setzt alle Zähler bei Spielstart auf 0
+  zurück. Die Werte fließen ins Ergebnis-Dictionary und später in
+  die Statistik.
+- **Zustand (State):** Der aktuelle Zustand einer Partie. Seit T20
+  als `State`-Enum in `scripts/logic/game_session.gd`:
+  `PLAYING` (es läuft), `PAUSED` (pausiert), `WON` (alle Steine
+  entfernt), `STUCK` (Steine übrig, aber kein freies passendes
+  Paar). Jede Änderung meldet die `GameSession` mit dem Signal
+  `state_changed`. Nur in PLAYING reagieren Klicks, Zeit und
+  Hinweise; Undo und Mischen gehen auch aus STUCK.
+- **Festgefahren (STUCK):** Ein Spielzustand (seit T20 in der
+  `GameSession`): Es liegen noch Steine auf dem Brett, aber es
+  gibt kein freies, zusammenpassendes Paar mehr. Die Session
+  wechselt nach STUCK und sendet `no_move_available`. Undo oder
+  Mischen führen zurück nach PLAYING; Aufgeben (`give_up()`, nur
+  aus STUCK wirksam) beendet die Partie mit `won = false`.
+- **Ergebnis-Dictionary (game_finished):** Die Ergebnisdaten einer
+  Partie, die seit T20 über das Signal `game_finished` der
+  `GameSession` gesendet werden. Aufbau (Dokument
+  `04_datenmodelle.md`): `{ won, seconds, hints, undos, shuffles,
+  layout_id, theme_id }`. Gesendet wird genau einmal: bei Sieg
+  (automatisch) oder nach `give_up()`.

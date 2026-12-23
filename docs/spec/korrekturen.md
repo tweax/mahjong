@@ -43,7 +43,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. GameSession-Eintrag in der Gegenwart umformulieren ("Seit T20 gehören dazu ..."). 2. Je einen Eintrag in einfacher Sprache ergänzen für: `SessionCounters`, Festgefahren/STUCK, Ergebnis-Dictionary (`game_finished`), Zustand (`State`). 3. Begriffe mit `04_datenmodelle.md` und `05_architektur.md` abgleichen.
 - **Akzeptanzkriterien:** Keine Zukunfts-Aussage zu T20 mehr im GameSession-Eintrag; jeder der vier Begriffe hat einen eigenen Eintrag; Format und Ordnung wie bei den bestehenden Einträgen. AK-STD.
 - **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: GameSession-Eintrag in der Gegenwart umformuliert ("Seit T20 gehören dazu ..."); vier neue Einträge ergänzt: `SessionCounters`, `Zustand (State)`, `Festgefahren (STUCK)` und `Ergebnis-Dictionary (game_finished)`. Begriffe mit `04_datenmodelle.md` (Ergebnis-Felder, State-Enum) und `05_architektur.md` (Signale, `give_up()` nur aus STUCK) abgeglichen. Format wie bei den bestehenden Einträgen; kein Code geändert, kompletter Testlauf und Secret-Scan BESTANDEN.
 
 ### K04 – Änderungsleitfaden um T20-Einträge ergänzen
 - **Quelle:** T20-Prüfung, Fund 4

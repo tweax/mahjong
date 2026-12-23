@@ -131,7 +131,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 |---|---|---|---|
 | `[x]` | K01 | Überschrift für den T20-Abschnitt in der Phasendatei ergänzen | T20-Prüfung, Fund 1 |
 | `[x]` | K02 | give_up() in der Schnittstellenliste von 05_architektur.md ergänzen | T20-Prüfung, Fund 2 |
-| `[ ]` | K03 | Glossar-Einträge für T20 aktualisieren und ergänzen | T20-Prüfung, Fund 3 |
+| `[x]` | K03 | Glossar-Einträge für T20 aktualisieren und ergänzen | T20-Prüfung, Fund 3 |
 | `[ ]` | K04 | Änderungsleitfaden um T20-Einträge ergänzen | T20-Prüfung, Fund 4 |
 | `[ ]` | K05 | Tippfehler in session_counters.gd korrigieren | T20-Prüfung, Fund 5 |
 | `[ ]` | K06 | Fachbegriffe in session_counters.gd korrigieren | T20-Prüfung, Fund 6 |
