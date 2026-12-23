@@ -40,7 +40,7 @@ var undos: int = 0
 var shuffles: int = 0
 
 ## Gespielte Zeit in Sekunden; nur im Zustand PLAYING hochgezaehlt
-## (seele: von GameSession.tick(delta) hochgezaehlt).
+## (siehe: von GameSession.tick(delta) hochgezaehlt).
 var elapsed_seconds: float = 0.0
 
 ## Anzahl der vom Brett verschwundenen Paare.

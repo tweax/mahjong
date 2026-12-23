@@ -67,7 +67,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Im Kommentar von Zeile 43 "seele" durch "siehe" ersetzen. 2. Mit `git diff` prüfen, dass sonst nichts geändert wurde.
 - **Akzeptanzkriterien:** Der Tippfehler ist behoben; der Kommentar ist sonst unverändert. AK-STD.
 - **Teststrategie:** Testlauf muss BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Im Kommentar von Zeile 43 in `scripts/logic/session_counters.gd` "seele" durch "siehe" ersetzt. `git diff` bestaetigt: genau eine Zeile geaendert, Kommentar sonst unverändert. Kompletter Testlauf (120 Tests) und Secret-Scan BESTANDEN. Kein Handbuch betroffen (nur Kommentar, keine Funktionsaenderung).
 
 ### K06 – Fachbegriffe in session_counters.gd korrigieren
 - **Quelle:** T20-Prüfung, Fund 6

@@ -133,7 +133,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K02 | give_up() in der Schnittstellenliste von 05_architektur.md ergänzen | T20-Prüfung, Fund 2 |
 | `[x]` | K03 | Glossar-Einträge für T20 aktualisieren und ergänzen | T20-Prüfung, Fund 3 |
 | `[x]` | K04 | Änderungsleitfaden um T20-Einträge ergänzen | T20-Prüfung, Fund 4 |
-| `[ ]` | K05 | Tippfehler in session_counters.gd korrigieren | T20-Prüfung, Fund 5 |
+| `[x]` | K05 | Tippfehler in session_counters.gd korrigieren | T20-Prüfung, Fund 5 |
 | `[ ]` | K06 | Fachbegriffe in session_counters.gd korrigieren | T20-Prüfung, Fund 6 |
 | `[ ]` | K07 | Schreibweise in session_counters.gd vereinheitlichen | T20-Prüfung, Fund 7 |
 | `[ ]` | K08 | test_game_session_end.gd aufteilen oder Abweichung dokumentieren | T20-Prüfung, Fund 8 |
