@@ -24,6 +24,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `docs/spec/05_architektur.md` | Autoloads, Schichten, Signal-Fluss, Schnittstellen von Session und Board |
 | `docs/spec/06_git_und_sicherheit.md` | Git-Ablauf, Verbote, sensible Daten, `.gitignore`-Muster, Secret-Scan |
 | `docs/spec/phase_1_setup.md` ... `phase_8_steam.md` | Aufgaben je Phase im festen Format |
+| `docs/spec/korrekturen.md` | Korrekturaufgaben aus Prüfungen (K01, K02, ...): je Aufgabe die normalen Felder plus Quelle und Schwere |
 | `docs/spec/99_definition_of_done.md` | Definition of Done je Stufe |
 | `.clinerules` | Regeln für den Agenten (Godot 4.8, Context7) |
 
@@ -125,18 +126,32 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[ ]` | T63 | Store-Assets und Veröffentlichungs-Checkliste | `docs/spec/phase_8_steam.md` |
 | `[ ]` | T64 | Meilenstein M2: Veröffentlichung vorbereiten | `docs/spec/phase_8_steam.md` |
 
+## Korrekturaufgaben (Status hier UND in `docs/spec/korrekturen.md` pflegen)
+| Status | ID | Titel | Quelle |
+|---|---|---|---|
+| `[ ]` | K01 | Überschrift für den T20-Abschnitt in der Phasendatei ergänzen | T20-Prüfung, Fund 1 |
+| `[ ]` | K02 | give_up() in der Schnittstellenliste von 05_architektur.md ergänzen | T20-Prüfung, Fund 2 |
+| `[ ]` | K03 | Glossar-Einträge für T20 aktualisieren und ergänzen | T20-Prüfung, Fund 3 |
+| `[ ]` | K04 | Änderungsleitfaden um T20-Einträge ergänzen | T20-Prüfung, Fund 4 |
+| `[ ]` | K05 | Tippfehler in session_counters.gd korrigieren | T20-Prüfung, Fund 5 |
+| `[ ]` | K06 | Fachbegriffe in session_counters.gd korrigieren | T20-Prüfung, Fund 6 |
+| `[ ]` | K07 | Schreibweise in session_counters.gd vereinheitlichen | T20-Prüfung, Fund 7 |
+| `[ ]` | K08 | test_game_session_end.gd aufteilen oder Abweichung dokumentieren | T20-Prüfung, Fund 8 |
+| `[ ]` | K09 | Größe von game_session.gd entscheiden und dokumentieren | T20-Prüfung, Fund 9 |
+
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.
 2. **Eine Aufgabe pro Durchlauf**, nichts vorziehen. Stufe 2 (ab T55) erst, wenn T54 `[x]` ist.
-3. **Godot-Doku prüfen:** Vor jedem Godot-Code Context7 abfragen (siehe `.clinerules`). Bei Unsicherheit nachfragen, nicht raten.
-4. **Code für Menschen:** einfach und ausführlich kommentiert nach `03_konventionen.md` (keine Lambdas, kein Ternary, keine Abkürzungen, kurze Funktionen, Schrittkommentare, Kopfkommentar mit "Wo ändere ich was?"). Der Entwickler will alles später ohne KI selbst ändern können.
-5. **Logik-Aufgaben:** zuerst den Test schreiben oder ergänzen, nach der Umsetzung den Test-Runner ausführen (`godot --headless --path . -s res://tests/run_tests.gd`). Erst abschließen, wenn alle Tests bestehen.
-6. **Plattform- und UI-Regeln:** Pfade mit `/`, Groß-/Kleinschreibung, `user://`, Anker/Container, keine festen Pixelpositionen. Alle Inhalte im `GameFrame`, Spielfeld unabhängig vom Seitenverhältnis. Logik-Code nutzt keine Nodes und keine Autoloads. Einstellbare Werte in `GameConfig`.
-7. **Handbuch aktualisieren:** Abschnitt der Aufgabe in `docs/handbuch/`, Glossar und Änderungsleitfaden (siehe `03_konventionen.md`).
-8. **Status setzen:** `[x]` in der Phasendatei UND in der Tabelle oben, kurze Notiz zu Abweichungen in der Phasendatei. Wird ein Script zu groß, in der Notiz Aufteilung vorschlagen.
-9. **Git selbstständig:** `git pull --ff-only`, Secret-Scan (ab T04), gezieltes `git add`, Commit `Txx: Kurzbeschreibung`, `git push`. Details und Verbote in `06_git_und_sicherheit.md`.
-10. **Sensible Daten nie veröffentlichen:** keine Passwörter, Tokens, Schlüssel, Steam-Zugangsdaten, MCP-/Cline-Einstellungen, persönlichen Daten oder absoluten Benutzerpfade in Dateien, Logs oder Commits. Nie nach Zugangsdaten fragen. Bei einem Fund: stoppen und mich informieren.
-11. **Keine chinesischen Zeichen** in Code, Kommentaren, Dateinamen oder UI-Texten.
-12. **Abschlussmeldung:** in höchstens 5 Zeilen: was gebaut wurde, Teststand, Commit-Hash, Besonderheiten oder Fragen. Bei Unklarheiten vorher nachfragen statt raten.
+3. **Korrekturaufgaben:** Offene Korrekturaufgaben (K..) haben Vorrang vor allen regulären Aufgaben. Sie werden wie normale Aufgaben bearbeitet (eine pro Durchlauf, Tests, Handbuch, Status in `korrekturen.md` UND in `SPEC.md`, Commit `Kxx: ...`, Push).
+4. **Godot-Doku prüfen:** Vor jedem Godot-Code Context7 abfragen (siehe `.clinerules`). Bei Unsicherheit nachfragen, nicht raten.
+5. **Code für Menschen:** einfach und ausführlich kommentiert nach `03_konventionen.md` (keine Lambdas, kein Ternary, keine Abkürzungen, kurze Funktionen, Schrittkommentare, Kopfkommentar mit "Wo ändere ich was?"). Der Entwickler will alles später ohne KI selbst ändern können.
+6. **Logik-Aufgaben:** zuerst den Test schreiben oder ergänzen, nach der Umsetzung den Test-Runner ausführen (`godot --headless --path . -s res://tests/run_tests.gd`). Erst abschließen, wenn alle Tests bestehen.
+7. **Plattform- und UI-Regeln:** Pfade mit `/`, Groß-/Kleinschreibung, `user://`, Anker/Container, keine festen Pixelpositionen. Alle Inhalte im `GameFrame`, Spielfeld unabhängig vom Seitenverhältnis. Logik-Code nutzt keine Nodes und keine Autoloads. Einstellbare Werte in `GameConfig`.
+8. **Handbuch aktualisieren:** Abschnitt der Aufgabe in `docs/handbuch/`, Glossar und Änderungsleitfaden (siehe `03_konventionen.md`).
+9. **Status setzen:** `[x]` in der Phasendatei UND in der Tabelle oben, kurze Notiz zu Abweichungen in der Phasendatei. Wird ein Script zu groß, in der Notiz Aufteilung vorschlagen.
+10. **Git selbstständig:** `git pull --ff-only`, Secret-Scan (ab T04), gezieltes `git add`, Commit `Txx: Kurzbeschreibung`, `git push`. Details und Verbote in `06_git_und_sicherheit.md`.
+11. **Sensible Daten nie veröffentlichen:** keine Passwörter, Tokens, Schlüssel, Steam-Zugangsdaten, MCP-/Cline-Einstellungen, persönlichen Daten oder absoluten Benutzerpfade in Dateien, Logs oder Commits. Nie nach Zugangsdaten fragen. Bei einem Fund: stoppen und mich informieren.
+12. **Keine chinesischen Zeichen** in Code, Kommentaren, Dateinamen oder UI-Texten.
+13. **Abschlussmeldung:** in höchstens 5 Zeilen: was gebaut wurde, Teststand, Commit-Hash, Besonderheiten oder Fragen. Bei Unklarheiten vorher nachfragen statt raten.
 
 Startsatz je Aufgabe (frischer Chat): *Lies SPEC.md, docs/spec/03_konventionen.md und docs/spec/06_git_und_sicherheit.md. Bearbeite ausschließlich Aufgabe T05. Lies dafür nur die zugehörige Phasendatei und die Dateien der Abhängigkeiten. Halte dich an die Arbeitsanweisung in SPEC.md.*
