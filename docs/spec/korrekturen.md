@@ -31,7 +31,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Im GameSession-Interface-Block von `05_architektur.md` die Zeile `func give_up() -> void` mit dem Kommentar "nur aus STUCK wirksam" ergänzen. 2. Mit `scripts/logic/game_session.gd` und dem T20-Block in `phase_2_logik.md` abgleichen.
 - **Akzeptanzkriterien:** `give_up()` steht in der 05-Schnittstellenliste; Name und Signatur stimmen exakt mit Code und Phasendatei überein. AK-STD.
 - **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `func give_up() -> void` mit dem Kommentar "nur aus STUCK wirksam" in die GameSession-Schnittstellenliste von `docs/spec/05_architektur.md` eingefuegt (nach `tick()`, in der Reihenfolge des Codes). Signatur stimmt exakt mit `scripts/logic/game_session.gd` (Zeile mit `func give_up()`) und dem T20-Block in `phase_2_logik.md` ueberein. Kein Code geaendert; kompletter Testlauf und Secret-Scan BESTANDEN.
 
 ### K03 – Glossar-Einträge für T20 aktualisieren und ergänzen
 - **Quelle:** T20-Prüfung, Fund 3

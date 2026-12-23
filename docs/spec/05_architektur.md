@@ -68,6 +68,7 @@ func shuffle() -> void
 func pause() -> void
 func resume() -> void
 func tick(delta: float) -> void   # vom GameController jedes Frame aufgerufen
+func give_up() -> void            # nur aus STUCK wirksam
 ```
 
 ## Board (Schnittstelle)
