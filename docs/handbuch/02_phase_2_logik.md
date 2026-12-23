@@ -826,8 +826,14 @@ Spielende-Erkennung, Pause, Zeit, Hinweis, Undo, Mischen und Aufgeben.
    `{won, seconds, hints, undos, shuffles, layout_id, theme_id}`.
 
 ### Wo ändere ich was?
-- Neue Regel für Pause/Ende/Hinweise: zuerst einen Test in
-  `tests/test_game_session_end.gd` ergänzen, dann `game_session.gd`.
+- Neue Regel für Pause/Ende/Hinweise: zuerst einen Test ergänzen –
+  für Spielende/Zustände in `tests/test_game_session_end.gd`, für
+  Zähler und Hilfsfunktionen (Hinweise, Undo, Mischen, Festgefahren,
+  Aufgeben) in `tests/test_game_session_hilfen.gd` – dann
+  `game_session.gd`. Beide Testdateien erben von
+  `tests/session_end_helfer.gd` (Session-Aufbau und Signal-Zähler;
+  der Runner überspringt die Datei, ihr Name beginnt nicht mit
+  `test_`).
 - Neue Zähler: in `session_counters.gd` hinzufügen und in
   `_spiele_beendet()` ins Ergebnis-Dictionary aufnehmen (und in
   Dokument 04 nachlesen, ob die Felder passen).

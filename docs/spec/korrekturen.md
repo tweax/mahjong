@@ -103,7 +103,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Die Testdatei in zwei thematisch sinnvolle Dateien aufteilen (z. B. Endsziel-/Zustands-Tests und Zähler-/Hilfsfunktionen-Tests). 2. Die neue Datei in `tests/run_tests.gd` registrieren. 3. Testlauf ausführen. Alternative: Abweichung dokumentieren (siehe Akzeptanzkriterien).
 - **Akzeptanzkriterien:** Jede Testdatei hat höchstens ca. 150 Codezeilen; ODER die Abweichung ist in der T20-Notiz in `phase_2_logik.md` begründet dokumentiert. Alle 9 Tests laufen weiter und bestehen. AK-STD.
 - **Teststrategie:** Testlauf (`godot --headless --path . -s res://tests/run_tests.gd`) muss BESTANDEN melden, inklusive Secret-Scan.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Die 9 Tests wurden aufgeteilt (nicht nur dokumentiert): `tests/test_game_session_end.gd` bleibt mit den Spielende-/Zustands-Tests (Sieg, Pause, 37 Codezeilen), die Zaehler-/Hilfsfunktionen-Tests (Hinweise, Undo, Festgefahren, Aufgeben, start-Reset) stehen in der neuen Datei `tests/test_game_session_hilfen.gd` (93 Codezeilen). Der gemeinsame Aufbau (frische Session mit Signal-Zaehlern, Layout-Lader, festgefahrenes Brett) liegt in `tests/session_end_helfer.gd` (class_name `SessionEndHelfer`, 102 Codezeilen); der Name beginnt nicht mit "test_", deshalb ueberspringt ihn der Runner automatisch – `run_tests.gd` brauchte keine Anpassung. Alle 9 Testfunktionen laufen mit unveraenderten Namen weiter und bestehen. Kompletter Testlauf (16 Testdateien) und Secret-Scan BESTANDEN, keine Fehler/Warnungen in der Konsole.
 
 ### K09 – Größe von game_session.gd entscheiden und dokumentieren
 - **Quelle:** T20-Prüfung, Fund 9
