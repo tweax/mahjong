@@ -138,7 +138,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K07 | Schreibweise in session_counters.gd vereinheitlichen | T20-Prüfung, Fund 7 |
 | `[x]` | K08 | test_game_session_end.gd aufteilen oder Abweichung dokumentieren | T20-Prüfung, Fund 8 |
 | `[x]` | K09 | Größe von game_session.gd entscheiden und dokumentieren | T20-Prüfung, Fund 9 |
-| `[ ]` | K10 | Doppelte Funktion _baue_steine_unten in tile_view_test.gd entfernen | T21-Prüfung, Fund 1 |
+| `[x]` | K10 | Doppelte Funktion _baue_steine_unten in tile_view_test.gd entfernen | T21-Prüfung, Fund 1 |
 | `[ ]` | K11 | BoardGeometry in der Schichten-Liste von 05_architektur.md ergänzen | T21-Prüfung, Fund 2 |
 | `[ ]` | K12 | T21-Angaben in phase_3_brett.md vervollständigen | T21-Prüfung, Fund 3 |
 | `[ ]` | K13 | Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären | T21-Prüfung, Fund 4 und 5 |

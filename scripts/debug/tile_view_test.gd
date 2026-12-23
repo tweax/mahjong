@@ -43,11 +43,13 @@ func _ready() -> void:
 ## [param event] Das Tasten-Ereignis von Godot.
 func _unhandled_input(event: InputEvent) -> void:
 	# Schritt 1: Pfeiltasten links/rechts wechseln den markierten Stein.
+	# wrapi(value, min, max) springt am Rand zur anderen Seite zurück:
+	# Bei 4 Steinen wird aus -1 die 3 und aus 4 die 0 (min = 0, max = Anzahl).
 	if event.is_action_pressed("ui_left"):
-		_waehle_stein(wrapi(_ausgewaehlt - 1, _steine.size()))
+		_waehle_stein(wrapi(_ausgewaehlt - 1, 0, _steine.size()))
 		return
 	if event.is_action_pressed("ui_right"):
-		_waehle_stein(wrapi(_ausgewaehlt + 1, _steine.size()))
+		_waehle_stein(wrapi(_ausgewaehlt + 1, 0, _steine.size()))
 		return
 
 	# Schritt 2: Tasten 1 bis 4 stellen den Zustand des markierten Steins ein.
@@ -64,20 +66,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			return
 	_steine[_ausgewaehlt].set_visual_state(zustand)
-
-
-## Legt vier Teststeine nebeneinander in den Container.
-func _baue_steine_unten() -> void:
-	# Verschiedene Arten, damit man die Platzhalterfarben unterscheiden kann.
-	var arten: Array[StringName] = [&"bamboo_3", &"circle_5", &"character_9", &"dragon_red"]
-
-	for index: int in arten.size():
-		var view: TileView = preload("res://scenes/tile_view.tscn").instantiate()
-		# Schritt 1: Den Stein dahinter anlegen und der View geben.
-		var stein: Tile = Tile.new(arten[index], index, 0, 0)
-		view.setup(stein)
-		_container.add_child(view)
-		_steine.append(view)
 
 
 ## Markiert einen Stein (dünner weißer Rahmen) und merkt sich die Auswahl.
@@ -106,10 +94,14 @@ func _baue_steine_unten() -> void:
 
 	for index: int in arten.size():
 		var view: TileView = preload("res://scenes/tile_view.tscn").instantiate()
-		# Schritt 1: Den Stein dahinter anlegen und der View geben.
+		# Schritt 1: Die View ZUERST in den Container hängen. Wichtig:
+		# setup() braucht die Kinder der Szene (Hintergrund, Bild, Rahmen),
+		# die erst beim Hereinkommen in den Baum (@onready) gesetzt werden.
+		_container.add_child(view)
+		# Schritt 2: Den Stein dahinter anlegen und der View geben.
 		var stein: Tile = Tile.new(arten[index], index, 0, 0)
 		view.setup(stein)
-		# Schritt 2: Den Markierungs-Rahmen als eigenes Kind anhängen.
+		# Schritt 3: Den Markierungs-Rahmen als eigenes Kind anhängen.
 		# mouse_filter = IGNORE: Der Rahmen fängt keine Mausklicks ab.
 		var markierung := Panel.new()
 		markierung.name = "Markierung"
@@ -118,5 +110,4 @@ func _baue_steine_unten() -> void:
 		markierung.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		markierung.add_theme_stylebox_override("panel", stil)
 		view.add_child(markierung)
-		_container.add_child(view)
 		_steine.append(view)

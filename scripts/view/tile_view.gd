@@ -151,10 +151,13 @@ func _start_hint_pulse() -> void:
 
 	# Schritt 3: Zwei weiche Schritte: klein -> groß und groß -> klein.
 	# EASE_IN_OUT und TRANS_SINE sorgen für eine ruhige Atmung.
-	var grow_step: Tween = _hint_tween.tween_property(self, "scale", Vector2(SKALA_HINWEIS_GROSS, SKALA_HINWEIS_GROSS), DAUER_HINWEIS_PULS)
+	# Wichtig: tween_property liefert ein PropertyTweener-Objekt, kein Tween.
+	# Deshalb ist der Typ hier PropertyTweener (in Godot 4.8 erbt
+	# PropertyTweener nicht mehr von Tween, sondern von Tweener).
+	var grow_step: PropertyTweener = _hint_tween.tween_property(self, "scale", Vector2(SKALA_HINWEIS_GROSS, SKALA_HINWEIS_GROSS), DAUER_HINWEIS_PULS)
 	grow_step.set_ease(Tween.EASE_IN_OUT)
 	grow_step.set_trans(Tween.TRANS_SINE)
-	var shrink_step: Tween = _hint_tween.tween_property(self, "scale", Vector2(SKALA_HINWEIS_KLEIN, SKALA_HINWEIS_KLEIN), DAUER_HINWEIS_PULS)
+	var shrink_step: PropertyTweener = _hint_tween.tween_property(self, "scale", Vector2(SKALA_HINWEIS_KLEIN, SKALA_HINWEIS_KLEIN), DAUER_HINWEIS_PULS)
 	shrink_step.set_ease(Tween.EASE_IN_OUT)
 	shrink_step.set_trans(Tween.TRANS_SINE)
 
