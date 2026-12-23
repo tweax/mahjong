@@ -19,7 +19,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Vor die Zeile `- **Ziel:**` des T20-Blocks (derzeit um Zeile 126) die Überschrift `### T20 – Spielende, Zustände, Zähler und Hilfsfunktionen` einfügen. 2. Mit `git diff` prüfen, dass sonst nichts geändert wurde.
 - **Akzeptanzkriterien:** Die Überschrift existiert und passt im Format zu T09–T19. Der übrige T20-Inhalt ist unverändert. AK-STD.
 - **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Überschrift `### T20 – Spielende, Zustände, Zähler und Hilfsfunktionen` vor dem T20-Block eingefügt; Format passt zu T09–T19, übriger Inhalt unverändert (per `git diff` geprüft: eine Zeile hinzugefügt).
 
 ### K02 – give_up() in der Schnittstellenliste von 05_architektur.md ergänzen
 - **Quelle:** T20-Prüfung, Fund 2

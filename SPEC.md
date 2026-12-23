@@ -129,7 +129,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 ## Korrekturaufgaben (Status hier UND in `docs/spec/korrekturen.md` pflegen)
 | Status | ID | Titel | Quelle |
 |---|---|---|---|
-| `[ ]` | K01 | Überschrift für den T20-Abschnitt in der Phasendatei ergänzen | T20-Prüfung, Fund 1 |
+| `[x]` | K01 | Überschrift für den T20-Abschnitt in der Phasendatei ergänzen | T20-Prüfung, Fund 1 |
 | `[ ]` | K02 | give_up() in der Schnittstellenliste von 05_architektur.md ergänzen | T20-Prüfung, Fund 2 |
 | `[ ]` | K03 | Glossar-Einträge für T20 aktualisieren und ergänzen | T20-Prüfung, Fund 3 |
 | `[ ]` | K04 | Änderungsleitfaden um T20-Einträge ergänzen | T20-Prüfung, Fund 4 |
