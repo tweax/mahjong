@@ -67,7 +67,7 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
 | Steingröße oder Stapel-Versatz | `scripts/config/game_config.gd` (`TILE_SIZE`, `CELL_SIZE`, `LAYER_OFFSET`) |
 | Die Positions-Rechnung | `scripts/view/board_geometry.gd` (`tile_position()`); ZUERST den Test `tests/test_board_geometry.gd` anpassen! |
 | Der Aufbau der Szene (Kinder) | `scenes/tile_view.tscn` |
-| Die Platzhalterfarben-Regel | `scripts/view/tile_view.gd` (`_placeholder_color()`) |
+| Die Platzhalterfarben-Regel | `scripts/view/tile_view.gd` (`_placeholder_color()`, Konstanten `PLATZHALTER_SAETTIGUNG`, `PLATZHALTER_HELLHEIT`) |
 
 ### Typische Änderungen
 

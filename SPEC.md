@@ -141,7 +141,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K10 | Doppelte Funktion _baue_steine_unten in tile_view_test.gd entfernen | T21-Prüfung, Fund 1 |
 | `[x]` | K11 | BoardGeometry in der Schichten-Liste von 05_architektur.md ergänzen | T21-Prüfung, Fund 2 |
 | `[x]` | K12 | T21-Angaben in phase_3_brett.md vervollständigen | T21-Prüfung, Fund 3 |
-| `[ ]` | K13 | Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären | T21-Prüfung, Fund 4 und 5 |
+| `[x]` | K13 | Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären | T21-Prüfung, Fund 4 und 5 |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.

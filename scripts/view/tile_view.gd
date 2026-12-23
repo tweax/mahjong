@@ -13,6 +13,8 @@
 ##   - Farben und Größen der Zustände: die Konstanten FARB_* und SKALA_*
 ##     oben in dieser Datei.
 ##   - Wie schnell der Hinweis pulsiert: DAUER_HINWEIS_PULS.
+##   - Kräftigung der Platzhalterfarben: PLATZHALTER_SAETTIGUNG und
+##     PLATZHALTER_HELLHEIT.
 ##   - Der Aufbau (Kinder, Rahmen-Optik): scenes/tile_view.tscn.
 ## Lernhinweise:
 ##   - Ein enum ist eine Liste benannter Zahlenwerte (hier: die vier
@@ -39,6 +41,14 @@ const FARB_BLOCKIERT: Color = Color(0.45, 0.45, 0.50)
 
 # Neutrale Platzhalterfarbe, solange der Stein keine Art hat.
 const FARB_NEUTRAL: Color = Color(0.93, 0.91, 0.86)
+
+# Platzhalter-Farben der Steinarten (HSV-Modell): Sättigung und
+# Helligkeit sind für alle Arten gleich; nur der Farbton richtet
+# sich nach der Art (siehe _placeholder_color()).
+# Wirkung bei Änderung: Höhere Sättigung = kräftigere Farben,
+# niedrigere Helligkeit = dunklere Farben.
+const PLATZHALTER_SAETTIGUNG: float = 0.45
+const PLATZHALTER_HELLHEIT: float = 0.92
 
 # SELECTED: Der Stein wird leicht größer (Skala) und bekommt den hellen
 # Rahmen aus der Szene (Node "Rahmen").
@@ -85,6 +95,8 @@ func _ready() -> void:
 
 	# Schritt 3: Den Grundzustand FREE anwenden (setzt alles zurück).
 	set_visual_state(_state)
+
+
 ## Richtet die View auf einen Stein ein: merkt sich den Stein und setzt
 ## die Platzhalterfarbe als Hintergrund, solange kein Theme-Bild da ist.
 ## [param new_tile] Der Stein, diesen die View anzeigen soll.
@@ -185,7 +197,9 @@ func _apply_placeholder_background() -> void:
 ## Liefert eine feste Farbe, die zur Steinart passt (Platzhalter ohne Theme).
 ## Regel: Aus den Buchstaben der Art wird eine Zahl gebildet (Summe der
 ## Buchstabenwerte) und daraus ein Farbton. Immer dieselbe Art ergibt
-## immer dieselbe Farbe; verschiedene Arten bekommen verschiedene Töne.
+## immer dieselbe Farbe. ABER: Verschiedene Arten bekommen nicht
+## automatisch verschiedene Töne - zwei Arten mit derselben
+## Buchstabensumme würden denselben Ton bekommen.
 ## [param kind] Die Art des Steins, z. B. &"bamboo_3" (leer = neutral).
 ## Rückgabe: Die Platzhalterfarbe.
 func _placeholder_color(kind: StringName) -> Color:
@@ -203,7 +217,7 @@ func _placeholder_color(kind: StringName) -> Color:
 	# Schritt 3: Die Summe auf einen Farbton zwischen 0.0 und 1.0 abbilden.
 	# fmod nimmt den Rest der Division durch 360 (wie ein Farbkreis).
 	var hue_value: float = fmod(float(char_sum), 360.0) / 360.0
-	return Color.from_hsv(hue_value, 0.45, 0.92)
+	return Color.from_hsv(hue_value, PLATZHALTER_SAETTIGUNG, PLATZHALTER_HELLHEIT)
 
 
 ## Wird aufgerufen, wenn die View aus dem Raum entfernt wird. Der Puls-

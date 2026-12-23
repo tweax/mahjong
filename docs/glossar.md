@@ -111,8 +111,11 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **`class_name`:** Ein Schlüsselwort in GDScript. Damit wird eine Klasse
   im ganzen Projekt unter einem Namen verfügbar (z. B. `GameConfig`).
 - **const (Konstante):** Ein fester Wert, der zur Laufzeit nicht geändert
-  werden kann. Alle einstellbaren Werte des Spiels stehen in
-  `scripts/config/game_config.gd`.
+  werden kann. Die globalen einstellbaren Werte des Spiels stehen in
+  `scripts/config/game_config.gd`; nur lokal relevante Konstanten, die
+  ein einzelnes Skript ausschließlich selbst benutzt, dürfen oben in
+  diesem Skript stehen (Beispiel: die Darstellungs-Konstanten in
+  `scripts/view/tile_view.gd`, siehe T21-Notiz in `phase_3_brett.md`).
 - **Vector2 / Vector2i:** Ein Wert mit zwei Zahlen (x und y), oft eine
   Größe in Pixeln. `Vector2i` nimmt nur ganze Zahlen.
 - **JSON:** Ein Textformat, um Daten auszutauschen und zu speichern. Im
