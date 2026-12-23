@@ -3,13 +3,13 @@
 ## Zweck: T20 - Die Zaehler einer laufenden Partie, sauber
 ##        ausgelagert aus GameSession: Hinweise, Undos, Misch-
 ##        durchgaenge, gespielte Zeit (in Sekunden) und die Zahl
-##        der entfernten Paare. Sie fließen spaeter ins Ergebnis-
+##        der entfernten Paare. Sie fliessen spaeter ins Ergebnis-
 ##        Dictionary (Dokument 04) und in die Statistik.
 ## Zusammenspiel: GameSession (scripts/logic/game_session.gd)
 ##        besitzt genau eine SessionCounters-Instanz ("zaehler")
 ##        und erhoeht sie an den richtigen Stellen (Pair entfernt,
 ##        Hinweis, Undo, Mischen, tick() in Zustand PLAYING).
-##        Die Zaehler sind reiner Zählkram: keine Nodes, keine
+##        Die Zaehler sind reiner Zaehlkram: keine Nodes, keine
 ##        Autoloads, kein Godot-Engine-Zustand -> extends RefCounted
 ##        (Projekt-Konvention fuer die Schicht "Logik", Dokument 05).
 ## Wo aendere ich was?:

@@ -91,7 +91,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. "fließen" durch "fliessen" und "Zählkram" durch "Zaehlkram" ersetzen. 2. Per Suche prüfen, dass keine echten Umlaute mehr in der Datei stehen (die Bezeichner sind bereits ASCII).
 - **Akzeptanzkriterien:** Die Datei verwendet in Kommentaren durchgehend ASCII-Deutsch wie der Rest des Codes; die Bezeichner sind unverändert. AK-STD.
 - **Teststrategie:** Testlauf muss BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: "fließen" in "fliessen" (Zeile 6) und "Zählkram" in "Zaehlkram" (Zeile 12) ersetzt. Umlaut-Suche bestaetigt: keine echten Umlaute mehr in der Datei; Bezeichner unverändert. `git diff` bestaetigt: genau zwei Zeilen geaendert, nur Kommentare. Kompletter Testlauf (120 Tests) und Secret-Scan BESTANDEN. Kein Handbuch betroffen (nur Kommentar, keine Funktionsaenderung).
 
 ### K08 – test_game_session_end.gd aufteilen oder Abweichung dokumentieren
 - **Quelle:** T20-Prüfung, Fund 8
