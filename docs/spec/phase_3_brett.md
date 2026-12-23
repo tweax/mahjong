@@ -4,12 +4,12 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 ### T21 – TileView (Szene und Zustände)
 - **Ziel:** Ein einzelner Stein als Szene mit den Zuständen frei, blockiert, gewählt, Hinweis.
 - **Abhängigkeiten:** T09
-- **Dateien:** `scripts/view/board_geometry.gd`, `scripts/view/tile_view.gd`, `scenes/tile_view.tscn`
-- **Schnittstelle:** `BoardGeometry` (rechnet nur; die Werte `TILE_SIZE = Vector2(128, 176)`, `CELL_SIZE = Vector2(64, 88)`, `LAYER_OFFSET = Vector2(-8, -8)` liegen in `GameConfig`; `static func tile_position(tile: Tile) -> Vector2`). `TileView extends Control` mit `enum VisualState { FREE, BLOCKED, SELECTED, HINT }`, `func setup(tile: Tile) -> void`, `func set_texture(tex: Texture2D) -> void`, `func set_visual_state(s: VisualState) -> void`. BLOCKED: abgedunkelt. SELECTED: heller Rahmen und leicht größer. HINT: pulsierend (Tween). `mouse_filter = IGNORE`.
+- **Dateien:** `scripts/view/board_geometry.gd`, `scripts/view/tile_view.gd`, `scenes/tile_view.tscn`, `scripts/debug/tile_view_test.gd`, `scenes/debug/tile_view_test.tscn`, `tests/test_board_geometry.gd`
+- **Schnittstelle:** `BoardGeometry` (rechnet nur; die Werte `TILE_SIZE = Vector2(128, 176)`, `CELL_SIZE = Vector2(64, 88)`, `LAYER_OFFSET = Vector2(-8, -8)` liegen in `GameConfig`; `static func tile_position(tile: Tile) -> Vector2`). `TileView extends Control` mit `enum VisualState { FREE, BLOCKED, SELECTED, HINT }`, `func setup(new_tile: Tile) -> void`, `func set_texture(texture: Texture2D) -> void`, `func set_visual_state(new_state: VisualState) -> void`. BLOCKED: abgedunkelt. SELECTED: heller Rahmen und leicht größer. HINT: pulsierend (Tween). `mouse_filter = IGNORE`.
 - **Schritte:** 1. Geometrie. 2. Szene mit `TextureRect` und Rahmen. 3. Platzhalterfarbe pro Steinart, solange kein Theme geladen ist.
 - **Akzeptanzkriterien:** Alle vier Zustände sind klar unterscheidbar. AK-STD.
 - **Teststrategie:** Manuell mit Testszene, Zustände per Tasten umschalten.
-- **Status:** `[x]`
+- **Status:** `[x]` – erledigt. Notiz: Die Parameternamen der Schnittstelle weichen von der ursprünglichen Angabe ab (`new_tile` statt `tile`, `texture` statt `tex`, `new_state` statt `s`). Grund: `03_konventionen.md` verbietet Abkürzungen; `tile` als Parametername hätte zudem den Membershadowing-Konflikt mit der Instanzvariablen `tile`. Der Code und die Doku stimmen damit überein.
 
 ### T22 – BoardView: Steine aufbauen und positionieren
 - **Ziel:** Alle Steine des Bretts als Views anzeigen.
