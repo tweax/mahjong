@@ -139,7 +139,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. In Zeile 16 von `05_architektur.md` in der Darstellung-Liste `BoardGeometry` ergänzen (an passender Stelle, z. B. vor BoardView). 2. Prüfen, ob eine kurze Erwähnung der statischen Funktion sinnvoll ist, analog zu den anderen Einträgen.
 - **Akzeptanzkriterien:** `BoardGeometry` steht in der Schichten-Liste von `05_architektur.md`; der Eintrag passt zum T21-Block in `phase_3_brett.md` und zum Code in `scripts/view/board_geometry.gd`. AK-STD.
 - **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `BoardGeometry` in der Schichten-Liste (Darstellung, scripts/view) in `docs/spec/05_architektur.md` vor `BoardView` ergänzt – analog zur Reihenfolge in der T21-Schnittstelle (Geometrie zuerst, sie wird von TileView und BoardView benutzt). Keine kurze Erwähnung der statischen Funktion: alle anderen Einträge in dieser Liste nennen nur Klassennamen ohne Signatur, die Signatur `static func tile_position(tile: Tile) -> Vector2` steht bereits im T21-Block von `phase_3_brett.md` und im Kopfkommentar von `scripts/view/board_geometry.gd`. Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
 
 ### K12 – T21-Angaben in phase_3_brett.md vervollständigen
 - **Quelle:** T21-Prüfung, Fund 3

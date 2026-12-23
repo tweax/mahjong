@@ -13,7 +13,7 @@ Stufe 1 kennt keine Steam-Klassen. Stufe 2 ändert keinen Spielcode, sie hört n
    GameSession (+ SessionCounters), Stores (Settings, Stats, Achievement), SavegameCodec
         ^ Signale                          | Aufrufe
         |                                  v
- Darstellung (scripts/view): FrameCalculator, BoardView, TileView, BoardFit, TilePicker, BoardCursor
+ Darstellung (scripts/view): FrameCalculator, BoardGeometry, BoardView, TileView, BoardFit, TilePicker, BoardCursor
  UI (scripts/ui): GameFrame, BackgroundView, HUD, Menüs, Dialoge
  Steuerung: GameController verbindet Session, View, HUD, Autoloads
  Konfiguration: GameConfig (nur Konstanten)
