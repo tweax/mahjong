@@ -55,7 +55,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T17 | Hinweis-Logik (HintFinder) | `docs/spec/phase_2_logik.md` |
 | `[x]` | T18 | Mischen (Shuffler) | `docs/spec/phase_2_logik.md` |
 | `[x]` | T19 | GameSession: Auswahl und Zugablauf | `docs/spec/phase_2_logik.md` |
-| `[ ]` | T20 | GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen | `docs/spec/phase_2_logik.md` |
+| `[x]` | T20 | GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen | `docs/spec/phase_2_logik.md` |
 
 ### Phase 3 – Darstellung und Steuerung des Bretts
 | Status | ID | Titel | Datei |

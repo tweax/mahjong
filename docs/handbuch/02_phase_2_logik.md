@@ -781,3 +781,71 @@ Spielansicht (BoardView, T22) andocken kann.
   die Grundlage für Undo (T20). T19 schreibt nur hinein.
 - **Signale:** Benachrichtigungen der Session an die Außenwelt
   (z. B. die spätere Bildansicht). Die Session zeichnet selbst nichts.
+
+## T20 – GameSession: Zustände, Zähler, Zeit, Hinweis, Undo, Mischen
+
+### Was wurde gebaut
+`scripts/logic/session_counters.gd` – die Klasse `SessionCounters`
+bündelt alle Zähler einer Partie (`hints`, `undos`, `shuffles`,
+`elapsed_seconds`, `pairs_removed`, `reset()`). Die bestehende
+`GameSession` (`scripts/logic/game_session.gd`) wurde um die T20-Teile
+erweitert: Spielzustand (PLAYING / PAUSED / WON / STUCK),
+Spielende-Erkennung, Pause, Zeit, Hinweis, Undo, Mischen und Aufgeben.
+
+### So funktioniert es (Schritt für Schritt)
+1. **Zustand:** `zustand` startet mit `PLAYING`. Jeder Wechsel geht
+   über `_setze_zustand()` und meldet `state_changed(new_state)`.
+   Klicks, Hinweise, Pause-Steuerung und `tick()` prüfen den Zustand
+   und ignorieren Aufrufe, die im aktuellen Zustand nicht sinnvoll
+   sind (z. B. Klick in der Pause).
+2. **Spielende:** Nach jedem entfernten Paar prüft `_ende_pruefen()`:
+   - Alle Steine weg (`remaining_count() == 0`) ⇒ WON und
+     `game_finished(ergebnis)` mit `won = true`.
+   - Steine übrig, aber kein freies passendes Paar
+     (`HintFinder.has_move()`, T18) ⇒ STUCK und
+     `no_move_available`. Undo oder Mischen führen zurück nach
+     PLAYING; erst `give_up()` beendet das Spiel dann mit
+     `won = false`.
+3. **Zeit:** `tick(delta)` wird pro Frame von der UI aufgerufen und
+   zählt die Sekunden hoch – aber nur im Zustand PLAYING. Pause und
+   Spielende stoppen die Zeit damit automatisch mit.
+4. **Hinweise:** `request_hint()` sucht ein zufälliges freies
+   passendes Paar (`HintFinder.find_hint()` mit dem eigenen `_rng`,
+   gesät aus dem Start-Seed) und meldet `hint_shown(a, b)`.
+   `request_all_pairs()` meldet alle Paare mit `hints_shown(pairs)` –
+   zählt aber nur als EINER Hinweis (`zaehler.hints += 1`).
+5. **Undo:** `undo()` holt das letzte Paar aus dem Zug-Verlauf
+   (`MoveHistory.pop()`, T16) und legt es mit
+   `Board.restore_pair()` zurück. Der Zähler `undos` steigt, die
+   Auswahl wird geleert, ein STUCK-Zustand wird verlassen.
+6. **Mischen:** `shuffle()` verteilt die liegenden Steine neu
+   (`Shuffler.shuffle()`, T17 – garantiert lösbar). Nur bei Erfolg
+   steigt `shuffles`; STUCK wird verlassen.
+7. **Ergebnis:** `game_finished(result)` liefert immer dasselbe
+   Dictionary (Dokument 04):
+   `{won, seconds, hints, undos, shuffles, layout_id, theme_id}`.
+
+### Wo ändere ich was?
+- Neue Regel für Pause/Ende/Hinweise: zuerst einen Test in
+  `tests/test_game_session_end.gd` ergänzen, dann `game_session.gd`.
+- Neue Zähler: in `session_counters.gd` hinzufügen und in
+  `_spiele_beendet()` ins Ergebnis-Dictionary aufnehmen (und in
+  Dokument 04 nachlesen, ob die Felder passen).
+
+### Typische Änderungen
+- **„Could not find class SessionCounters“:** Godot registriert neue
+  `class_name`-Klassen erst nach einem Import-Lauf
+  (`godot --headless --path . --import`) – gilt für jede neue Klasse.
+- **Test meldet „falsche Signal-Anzahl“:** Die Signal-Zähler im Test
+  laufen über die ganze Session. Vor einer Teil-Prüfung den Zähler
+  zurücksetzen (siehe STUCK-Test) statt die alten Werte mitzuzählen.
+
+### Begriffe
+- **Festgefahren (STUCK):** Es sind noch Steine übrig, aber kein
+  freies, zueinander passendes Paar – ohne Mischen oder Undo ist das
+  Spiel nicht mehr zu Ende zu bringen.
+- **SessionCounters:** Alle Zahlen dieser einen Partie an einem Ort –
+  Grundlage für das Ergebnis-Dictionary und später die Statistik.
+- **Ergebnis-Dictionary:** Das feste Datenpaket (siehe Dokument 04),
+ mit dem die Partie abgeschlossen wird: gewonnen/verloren,
+  Zeit, Hinweise, Undos, Mischungen, Layout und Theme.
