@@ -116,3 +116,51 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Akzeptanzkriterien:** Die Entscheidung ist umgesetzt ODER in der T20-Notiz begründet dokumentiert. Bei Code-Änderung: alle Tests bestehen. AK-STD.
 - **Teststrategie:** Testlauf muss BESTANDEN melden (inkl. Secret-Scan; zwingend, falls Code geändert wird).
 - **Status:** `[x]` – erledigt. Notiz: Entscheidung (a) gewaehlt: die Groesse bewusst akzeptiert und in der T20-Notiz in `docs/spec/phase_2_logik.md` begruendet dokumentiert (wie von der Prüfung empfohlen). Verifiziert: `scripts/logic/game_session.gd` hat 371 Zeilen gesamt, aber nur 145 Codezeilen ohne Kommentare und Leerzeilen - die Grenze von ca. 150 Codezeilen aus `03_konventionen.md` ist eingehalten, der Ueberschuss stammt aus den geforderten Kommentaren (Kopfkommentar, `##`-Kommentare, Schrittkommentare). Kein Code geaendert (weder aufteilen noch Kommentare straffen), daher keine Test-Änderungen; kompletter Testlauf und Secret-Scan BESTANDEN.
+
+### K10 – Doppelte Funktion _baue_steine_unten in tile_view_test.gd entfernen
+- **Quelle:** T21-Prüfung, Fund 1
+- **Schwere:** kritisch
+- **Ziel:** `scripts/debug/tile_view_test.gd` definiert `_baue_steine_unten()` zweimal (Zeile 70 und Zeile 96). Godot meldet daraus einen Parse-Fehler ("Function has the same name as a previously declared function", verifiziert mit `--check-only`). Die manuelle Testszene `scenes/debug/tile_view_test.tscn` kann dadurch nicht geladen werden; die Teststrategie von T21 ("Manuell mit Testszene, Zustände per Tasten umschalten") ist damit derzeit nicht durchführbar (AK-STD 1 und 6 verletzt).
+- **Abhängigkeiten:** T21
+- **Dateien:** `scripts/debug/tile_view_test.gd`
+- **Schnittstelle:** keine Änderung am öffentlichen Interface; die Szene `scenes/debug/tile_view_test.tscn` muss danach wieder fehlerfrei laden.
+- **Schritte:** 1. Die erste, veraltete Definition von `_baue_steine_unten()` (Zeilen 69-80 inklusive `##`-Kommentar) löschen und die zweite, vollständige Definition (ab Zeile 94, inkl. Markierungs-Rahmen) behalten. 2. Parse-Check ausführen: `& $env:GODOT_BIN --headless --path . --check-only --script res://scripts/debug/tile_view_test.gd` muss ohne Fehler durchlaufen. 3. Manuell prüfen, dass die Testszene startet und die Tasten 1-4 sowie die Pfeiltasten funktionieren.
+- **Akzeptanzkriterien:** `scripts/debug/tile_view_test.gd` übersetzungsfehlerfrei (Parse-Check ohne Meldung); `scenes/debug/tile_view_test.tscn` lädt ohne Fehler in der Konsole; alle vier Zustände per Tasten umschaltbar; kompletter Testlauf und Secret-Scan BESTANDEN. AK-STD.
+- **Teststrategie:** Parse-Check (`--check-only`) auf das Skript, kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan; zusätzlich manueller Start der Testszene (Tasten 1-4, Pfeiltasten links/rechts).
+- **Status:** `[ ]`
+
+### K11 – BoardGeometry in der Schichten-Liste von 05_architektur.md ergänzen
+- **Quelle:** T21-Prüfung, Fund 2
+- **Schwere:** sollte behoben werden
+- **Ziel:** `docs/spec/05_architektur.md` listet in der Schichten-Übersicht (Zeile 16) unter "Darstellung (scripts/view)" FrameCalculator, BoardView, TileView, BoardFit, TilePicker und BoardCursor auf, aber nicht die seit T21 vorhandene Klasse `BoardGeometry` (`scripts/view/board_geometry.gd`, Positionsrechnung über `tile_position()`). Die Architektur-Doku stimmt damit nicht mit dem tatsächlichen Aufbau.
+- **Abhängigkeiten:** T21
+- **Dateien:** `docs/spec/05_architektur.md`
+- **Schnittstelle:** keine Änderung am Code (nur Doku); `BoardGeometry` hat die Signatur `static func tile_position(tile: Tile) -> Vector2` (reine Berechnung, ohne Nodes).
+- **Schritte:** 1. In Zeile 16 von `05_architektur.md` in der Darstellung-Liste `BoardGeometry` ergänzen (an passender Stelle, z. B. vor BoardView). 2. Prüfen, ob eine kurze Erwähnung der statischen Funktion sinnvoll ist, analog zu den anderen Einträgen.
+- **Akzeptanzkriterien:** `BoardGeometry` steht in der Schichten-Liste von `05_architektur.md`; der Eintrag passt zum T21-Block in `phase_3_brett.md` und zum Code in `scripts/view/board_geometry.gd`. AK-STD.
+- **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
+- **Status:** `[ ]`
+
+### K12 – T21-Angaben in phase_3_brett.md vervollständigen
+- **Quelle:** T21-Prüfung, Fund 3
+- **Schwere:** Schönheitsfehler
+- **Ziel:** Der T21-Block in `docs/spec/phase_3_brett.md` ist unvollständig: (a) Die Dateien-Liste (Zeile 7) nennt nur drei Dateien, der T21-Commit hat aber zusätzlich `scripts/debug/tile_view_test.gd`, `scenes/debug/tile_view_test.tscn` und `tests/test_board_geometry.gd` angelegt. (b) Die Schnittstelle (Zeile 8) nennt die Parameternamen `tile`, `tex` und `s`; der Code verwendet `new_tile`, `texture` und `new_state` (bewusst, weil `03_konventionen.md` Abkürzungen verbietet und `tile` den Membershadowing-Konflikt mit der Variable `tile` vermeidet). (c) Es fehlt eine kurze Notiz zu Abweichungen (Arbeitsanweisung Punkt 9 in `SPEC.md`).
+- **Abhängigkeiten:** T21
+- **Dateien:** `docs/spec/phase_3_brett.md`
+- **Schnittstelle:** keine Code-Änderung; die Doku soll den tatsächlich gebauten Schnittstellen entsprechen.
+- **Schritte:** 1. In der Dateien-Liste des T21-Blocks die drei genannten Dateien ergänzen. 2. In der Schnittstellen-Zeile die echten Parameternamen aus dem Code eintragen (`setup(new_tile: Tile)`, `set_texture(texture: Texture2D)`, `set_visual_state(new_state: VisualState)`). 3. Eine kurze Notiz zu Abweichungen ergänzen, die begründet, warum die Parameternamen von der ursprünglichen Angabe abweichen (Konventionsregeln in `03_konventionen.md`: keine Abkürzungen, kein Shadowing). 4. Mit `git diff` prüfen, dass sonst nichts geändert wurde; den Status `[x]` darf nicht geändert werden.
+- **Akzeptanzkriterien:** Dateien-Liste und Schnittstelle entsprechen dem Code; die Abweichungs-Notiz erklärt die Parameternamen. Der übrige T21-Inhalt und der Status sind unverändert. AK-STD.
+- **Teststrategie:** Kein Code betroffen; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
+- **Status:** `[ ]`
+
+### K13 – Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären
+- **Quelle:** T21-Prüfung, Fund 4 und Fund 5
+- **Schwere:** Schönheitsfehler
+- **Ziel:** Vier kleine Punkte rund um `scripts/view/tile_view.gd`: (a) `_placeholder_color()` (Zeile 203) verwendet `Color.from_hsv(hue_value, 0.45, 0.92)` mit den unbenannten Werten 0.45 und 0.92 (Magic Numbers, AK-STD 5); (b) der Kommentar zu `_placeholder_color()` (Zeilen 183-185) behauptet, "verschiedene Arten bekommen verschiedene Töne" - da der Farbton aus der Summe der Buchstabenwerte berechnet wird, können verschiedene Arten aber denselben Ton bekommen (die Aussage ist nicht garantiert); (c) die einstellbaren Darstellungs-Konstanten `FARB_BLOCKIERT`, `FARB_NEUTRAL`, `SKALA_GEWAHLT`, `SKALA_HINWEIS_KLEIN`, `SKALA_HINWEIS_GROSS`, `DAUER_HINWEIS_PULS` und `ECKEN_RADIUS` (Zeilen 38-55) stehen oben im Skript, während Konventionsregel 6 in `03_konventionen.md` und der Glossar-Eintrag "const" sagen, dass einstellbare Werte in `scripts/config/game_config.gd` gehören (nur lokal relevante Konstanten dürfen im Skript stehen) - hier ist die Einordnung unklar; (d) zwischen dem Ende von `_ready()` (Zeile 87) und dem `##`-Kommentar von `setup()` (Zeile 88) fehlt eine Leerzeile.
+- **Abhängigkeiten:** T21, K10 (die manuelle Prüfung der Testszene funktioniert erst nach K10)
+- **Dateien:** `scripts/view/tile_view.gd`, ggf. `scripts/config/game_config.gd`, ggf. `docs/spec/phase_3_brett.md` (Notiz)
+- **Schnittstelle:** keine Änderung am Interface (nur Konstanten, Kommentare).
+- **Schritte:** 1. Für die Werte 0.45 und 0.92 in `_placeholder_color()` benannte Konstanten anlegen (z. B. `PLATZHALTER_SAETTIGUNG` und `PLATZHALTER_HELLKEYT` mit Kommentar, Groß-Mit-Unterstrich wie die übrigen Konstanten). 2. Den Kommentar zu `_placeholder_color()` so präzisieren, dass er korrekt ist: gleiche Buchstabensumme ergibt denselben Ton; verschiedene Arten können denselben Ton bekommen. 3. Entscheidung treffen (analog K09): (a) die einstellbaren Darstellungs-Konstanten nach `scripts/config/game_config.gd` ziehen ODER (b) ihre lokale Relevanz kurz begründen - dann in der T21-Notiz in `phase_3_brett.md` dokumentieren. 4. Die fehlende Leerzeile vor dem `##`-Kommentar von `setup()` einfügen. 5. Kompletten Testlauf und Secret-Scan ausführen; bei Variante (a) zusätzlich die Testszene manuell prüfen (erst nach K10 möglich).
+- **Akzeptanzkriterien:** Keine unbenannten Zahlen in `_placeholder_color()`; der Kommentar zur Farbregel ist korrekt; die Platzierung der Darstellungs-Konstanten ist entschieden und umgesetzt oder dokumentiert; die Leerzeile steht. Alle Tests bestehen. AK-STD.
+- **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN; bei Code-Änderung zusätzlich manueller Start der Testszene (erst nach K10 möglich).
+- **Status:** `[ ]`
