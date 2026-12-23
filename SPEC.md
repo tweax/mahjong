@@ -137,7 +137,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K06 | Fachbegriffe in session_counters.gd korrigieren | T20-Prüfung, Fund 6 |
 | `[x]` | K07 | Schreibweise in session_counters.gd vereinheitlichen | T20-Prüfung, Fund 7 |
 | `[x]` | K08 | test_game_session_end.gd aufteilen oder Abweichung dokumentieren | T20-Prüfung, Fund 8 |
-| `[ ]` | K09 | Größe von game_session.gd entscheiden und dokumentieren | T20-Prüfung, Fund 9 |
+| `[x]` | K09 | Größe von game_session.gd entscheiden und dokumentieren | T20-Prüfung, Fund 9 |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.
