@@ -164,3 +164,73 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Akzeptanzkriterien:** Keine unbenannten Zahlen in `_placeholder_color()`; der Kommentar zur Farbregel ist korrekt; die Platzierung der Darstellungs-Konstanten ist entschieden und umgesetzt oder dokumentiert; die Leerzeile steht. Alle Tests bestehen. AK-STD.
 - **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN; bei Code-Änderung zusätzlich manueller Start der Testszene (erst nach K10 möglich).
 - **Status:** `[x]` – erledigt. Notiz: (a) Die Magic Numbers in `_placeholder_color()` wurden benannt: neue Konstanten `PLATZHALTER_SAETTIGUNG` (0.45) und `PLATZHALTER_HELLHEIT` (0.92) im Konstanten-Block von `scripts/view/tile_view.gd`, jeweils mit Kommentar (die in K13 vorgeschlagene Schreibweise "HELLKEYT" war ein Tippfehler, verwendet wurde die korrekte ASCII-Schreibweise). (b) Der Kommentar zu `_placeholder_color()` ist korrigiert: gleiche Buchstabensumme ergibt denselben Ton; verschiedene Arten bekommen NICHT automatisch verschiedene Töne. (c) Platzierung entschieden wie in K09: Variante (b) – die Darstellungs-Konstanten bleiben oben in `tile_view.gd`, weil sie dort ausschließlich benutzt werden (per Suche geprüft) und nur das Aussehen eines einzelnen Steins beschreiben ("nur lokal relevante Konstanten" nach Konventionsregel 6). Die Begründung steht als K13-Nachtrag in der T21-Notiz in `docs/spec/phase_3_brett.md`; Glossar-Eintrag "const" wurde passend präzisiert. Variante (a) wurde verworfen, da sie zusätzlich einen manuellen GUI-Start der Testszene erfordert hätte. (d) Die fehlende Leerzeile zwischen `_ready()` und dem `##`-Kommentar von `setup()` wurde eingefügt. Zusätzlich im Kopfkommentar ("Wo ändere ich was?") und im Handbuch (`docs/handbuch/03_phase_3_darstellung.md`) die neuen Konstanten ergänzt. Verifiziert: Parse-Check für `scripts/view/tile_view.gd` ohne Meldung, kompletter Testlauf BESTANDEN, Secret-Scan BESTANDEN.
+### K14 – Tippfehler in board_fit.gd korrigieren
+- **Quelle:** T23-Prüfung, Fund 1
+- **Schwere:** Schönheitsfehler
+- **Ziel:** Der Kommentar zu Schritt 3 in `_einheitliche_skalierung()` (`scripts/view/board_fit.gd`, Zeile 91) enthält den Tippfehler "Die kleinere winskt" – gemeint ist "gewinnt".
+- **Abhängigkeiten:** T23
+- **Dateien:** `scripts/view/board_fit.gd`
+- **Schnittstelle:** keine Änderung am Interface (nur Kommentar).
+- **Schritte:** 1. Tippfehler in Zeile 91 berichtigen. 2. Kompletten Testlauf und Secret-Scan ausführen.
+- **Akzeptanzkriterien:** Der Kommentar ist fehlerfrei und liesbar. Alle Tests bestehen. AK-STD.
+- **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+
+### K15 – Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen
+- **Quelle:** T23-Prüfung, Fund 2 und 3
+- **Schwere:** sollte behoben werden
+- **Ziel:** Zwei kleine Punkte in `tests/test_board_fit.gd`: (a) `test_skalierung_verzerrt_nicht()` (Zeilen 125-133) vergleicht `BRETT_GROESSE.x / BRETT_GROESSE.y` mit `(BRETT_GROESSE.x * skalierung) / (BRETT_GROESSE.y * skalierung)` – das ist für jede Skalierung ungleich 0 mathematisch wahr (tautologisch), der Test kann nie fehlschlagen und beweist damit nichts gegen eine verzerrte Darstellung. Eine aussagekräftige Prüfung müsste die skalierte Brettgröße UNABHÄNGIG vom gelieferten `scale` herleiten, z. B. das Seitenverhältnis aus `(spielfeld.x - 2*offset.x) / (spielfeld.y - 2*offset.y)` gegen das Originalverhältnis der Brettgröße prüfen, oder explizit absichern, dass `scale` ein einzelner float-Wert ist. (b) Der Guard in `BoardFit.compute()` (`scripts/view/board_fit.gd`, Zeile 49) deckt auch ein ungültiges `frame_size` ab (dokumentiert in den Zeilen 43-45), getestet ist aber nur das leere Brett (`test_leeres_brett_ist_sicher`, Zeilen 138-142); ein Grenzfall-Test für leeres oder negatives `frame_size` fehlt.
+- **Abhängigkeiten:** T23
+- **Dateien:** `tests/test_board_fit.gd`
+- **Schnittstelle:** keine Änderung am Interface (nur Test).
+- **Schritte:** 1. Die tautologische Verhältnisrechnung in `test_skalierung_verzerrt_nicht()` durch eine echte, am Ergebnis orientierte Prüfung ersetzen (z. B. über `offset` und Spielbereichsgröße, s. Ziel) und den Kommentar dazu passend präzisieren. 2. Einen Grenzfall-Test für ungültiges `frame_size` (`Vector2.ZERO` und/oder negative Komponente) ergänzen, der `{"scale": 0.0, "offset": (0, 0)}` erwartet – analog zu `test_leeres_brett_ist_sicher()`. 3. Kompletten Testlauf und Secret-Scan ausführen.
+- **Akzeptanzkriterien:** Die überarbeitete Prüfung bezieht sich tatsächlich auf Ergebniswerte (nicht auf eine algebraische Identität) und würde eine verzerrte Implementierung erkennen; der Grenzfall ungültiger GameFrame ist getestet; alle Tests bestehen. AK-STD.
+- **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+### K16 – Abschnitt "Typische Änderungen" für T23 im Handbuch ergänzen
+- **Quelle:** T23-Prüfung, Fund 4
+- **Schwere:** Schönheitsfehler
+- **Ziel:** Der T23-Abschnitt in `docs/handbuch/03_phase_3_darstellung.md` (ab Zeile 155) enthält „Was wurde gebaut" (157), „So funktioniert es" (167), „Manuell testen" (191), „Wo ändere ich was?" (200) und „Begriffe" (209), aber der nach Konventionsregel in `docs/spec/03_konventionen.md` (Zeile 33) vorgeschriebene Abschnitt „Typische Änderungen" fehlt (im T21-Abschnitt ist er vorhanden, ab Zeile 72). Die vorhandene Tabelle „Wo ändere ich was?" (Zeilen 200-207) deckt die Inhalte teilweise ab. (Hinweis: Der T22-Abschnitt ab Zeile 94 hat dieselbe Lücke; ihn zu ergänzen ist nicht Teil dieser Aufgabe.)
+- **Abhängigkeiten:** T23
+- **Dateien:** `docs/handbuch/03_phase_3_darstellung.md`
+- **Schnittstelle:** keine.
+- **Schritte:** 1. Nach „Wo ändere ich was?" (vor „Begriffe") einen Abschnitt „### Typische Änderungen" mit 2-4 konkreten Beispieländerungen ergänzen, z. B. „Brett soll mehr/weniger Platz füllen: `GameConfig.BOARD_FILL_RATIO` ändern, danach Test laufen lassen" und „Einpass-Regel ändern: zuerst Test in `tests/test_board_fit.gd`, dann `scripts/view/board_fit.gd`". 2. mit den übrigen Abschnitten und der Tabelle verträglich halten.
+- **Akzeptanzkriterien:** Der Abschnitt existiert, ist inhaltlich korrekt und widerspricht keinen anderen Abschnitten. AK-STD.
+- **Teststrategie:** Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+
+### K17 – Glossar-Einträge für T23 ergänzen
+- **Quelle:** T23-Prüfung, Fund 5
+- **Schwere:** sollte behoben werden
+- **Ziel:** `docs/glossar.md` (endet bei Zeile 242, letzter Eintrag „Tween" ab Zeile 239) enthält keine Einträge für die neuen Begriffe aus T23: `BoardFit`, `BoardArea` und die Einpass-Regel (einheitliche Skalierung / zentrierter Versatz). „GameFrame" (Zeile 134) und „FrameCalculator" (Zeile 138) aus T22 sind bereits vorhanden. Präzedenz: K03 (Glossar-Einträge für T20).
+- **Abhängigkeiten:** T23
+- **Dateien:** `docs/glossar.md`
+- **Schnittstelle:** keine.
+- **Schritte:** 1. Am Ende des Abschnitts „Godot- und Programmier-Begriffe" (nach „Tween", Zeile 242) im Format der bestehenden Einträge („**Begriff:** Text … Seit T23 …") 2-3 Einträge ergänzen: z. B. **BoardFit** (statische Rechnung, die das Brett ohne Verzerrung in den GameFrame skaliert und zentriert), **BoardArea** (Control im GameFrame, das das BoardFit-Ergebnis bei jeder Größenänderung anwendet) und ggf. **einheitliche Skalierung**. 2. Die Begriffe konsistent zu den Erläuterungen im Handbuch (`docs/handbuch/03_phase_3_darstellung.md`, Zeilen 209-216) und zur Implementierung formulieren.
+- **Akzeptanzkriterien:** Die Einträge existieren, sind korrekt und konsistent zu Implementierung und Handbuch. AK-STD.
+- **Teststrategie:** Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+
+### K18 – Änderungsleitfaden um T23-Einträge ergänzen
+- **Quelle:** T23-Prüfung, Fund 6
+- **Schwere:** sollte behoben werden
+- **Ziel:** `docs/aenderungsleitfaden.md` (endet bei Zeile 189) enthält keinen T23-Eintrag. Präzedenz: K04 (Änderungsleitfaden-Einträge für T20). Typische Änderungen auf diesem Stand: „Brett soll mehr/weniger Platz im Spielbereich füllen" (`GameConfig.BOARD_FILL_RATIO` in `scripts/config/game_config.gd`) und „Einpass-Regel (Skalierung/Versatz) ändern" (`scripts/view/board_fit.gd`, zuerst Test ändern).
+- **Abhängigkeiten:** T23
+- **Dateien:** `docs/aenderungsleitfaden.md`
+- **Schnittstelle:** keine.
+- **Schritte:** 1. 1-2 Einträge im bestehenden Format des Dokuments ergänzen („Was möchtest du ändern?" -> Datei/Stelle -> Schritte -> welcher Test läuft). 2. Für Regeländerungen ausdrücklich zuerst `tests/test_board_fit.gd` nennen.
+- **Akzeptanzkriterien:** Die Einträge existieren und passen Format und Stil des Dokuments. AK-STD.
+- **Teststrategie:** Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+
+### K19 – BoardArea in der Schichten-Liste von 05_architektur.md ergänzen
+- **Quelle:** T23-Prüfung, Fund 7
+- **Schwere:** sollte behoben werden
+- **Ziel:** In der Schichten-Liste der Darstellung (`docs/spec/05_architektur.md`, Zeile 16) sind `TileView`, `BoardView` und `FrameCalculator` aufgeführt, aber nicht `scripts/view/board_area.gd` (seit T23, in `docs/spec/phase_3_brett.md`, Zeile 30 spezifiziert). `BoardFit` ist in Zeile 26 bereits gelistet. Präzedenz: K11 (BoardGeometry nachgetragen).
+- **Abhängigkeiten:** T23
+- **Dateien:** `docs/spec/05_architektur.md`
+- **Schnittstelle:** keine Änderung am Interface (nur Doku).
+- **Schritte:** 1. In der Liste in Zeile 16 (oder als eigener Punkt) einen Eintrag für `scripts/view/board_area.gd` mit kurzer Beschreibung ergänzen: füllt den GameFrame (`PRESET_FULL_RECT`), enthält die `BoardView` und wendet das `BoardFit`-Ergebnis bei jeder Größenänderung an. 2. Wortlaut an die übrigen Einträge anpassen.
+- **Akzeptanzkriterien:** `BoardArea` ist in der Schichten-Liste aufgeführt; die Beschreibung stimmt mit der Implementierung (`scripts/view/board_area.gd`) überein. AK-STD.
+- **Teststrategie:** Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`

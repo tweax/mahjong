@@ -142,6 +142,12 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K11 | BoardGeometry in der Schichten-Liste von 05_architektur.md ergänzen | T21-Prüfung, Fund 2 |
 | `[x]` | K12 | T21-Angaben in phase_3_brett.md vervollständigen | T21-Prüfung, Fund 3 |
 | `[x]` | K13 | Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären | T21-Prüfung, Fund 4 und 5 |
+| `[ ]` | K14 | Tippfehler in board_fit.gd korrigieren | T23-Prüfung, Fund 1 |
+| `[ ]` | K15 | Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen | T23-Prüfung, Fund 2 und 3 |
+| `[ ]` | K16 | Abschnitt "Typische Änderungen" für T23 im Handbuch ergänzen | T23-Prüfung, Fund 4 |
+| `[ ]` | K17 | Glossar-Einträge für T23 ergänzen | T23-Prüfung, Fund 5 |
+| `[ ]` | K18 | Änderungsleitfaden um T23-Einträge ergänzen | T23-Prüfung, Fund 6 |
+| `[ ]` | K19 | BoardArea in der Schichten-Liste von 05_architektur.md ergänzen | T23-Prüfung, Fund 7 |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.
