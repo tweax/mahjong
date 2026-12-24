@@ -88,7 +88,7 @@ static func _einheitliche_skalierung(board_size: Vector2, frame_size: Vector2, f
 	var skala_fuer_breite: float = max_brett_breite / board_size.x
 	var skala_fuer_hoehe: float = max_brett_hoehe / board_size.y
 
-	# Schritt 3: Die kleinere winskt: so passt das Brett in beide Richtungen.
+	# Schritt 3: Die kleinere gewinnt: so passt das Brett in beide Richtungen.
 	return min(skala_fuer_breite, skala_fuer_hoehe)
 
 

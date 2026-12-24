@@ -174,7 +174,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Tippfehler in Zeile 91 berichtigen. 2. Kompletten Testlauf und Secret-Scan ausführen.
 - **Akzeptanzkriterien:** Der Kommentar ist fehlerfrei und liesbar. Alle Tests bestehen. AK-STD.
 - **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Tippfehler in Zeile 91 von `scripts/view/board_fit.gd` korrigiert ("winskt" -> "gewinnt"). `git diff` bestaetigt: genau eine Zeile geaendert, nur Kommentar, keine Funktionsaenderung. Kompletter Testlauf (18 Testdateien, alle PASS) und Secret-Scan BESTANDEN. Kein Handbuch betroffen (nur Kommentar).
 
 ### K15 – Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen
 - **Quelle:** T23-Prüfung, Fund 2 und 3
