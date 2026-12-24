@@ -31,7 +31,8 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Test. 2. Funktion. 3. Control.
 - **Akzeptanzkriterien:** Test: Für Fenster 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) ist der GameFrame gleich groß (1920x1080) und `compute` liefert identische Werte, das Spielfeld ist also in jedem breiten Fenster gleich groß. Für 1280x720 und 1920x1200 (16:10) passt das Brett komplett in den GameFrame, ist zentriert, Skala x gleich Skala y. AK-STD.
 - **Teststrategie:** Automatisch für `compute`, manuell für das Control.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Erledigt (Hinweise):** `BoardFit.compute()` liefert `{"scale": float, "offset": Vector2}`: einheitliche Skalierung (kleinere der beiden Achsen-Skalen gewinnt, multiplikativ `fill_ratio` über `GameConfig.BOARD_FILL_RATIO = 0.95`), zentrierter Versatz, bei ungültigen Größen sicher `{0.0, (0,0)}`. `BoardArea` füllt per `PRESET_FULL_RECT` den GameFrame, lauscht auf das `resized`-Signal der eigenen Fläche (eigene Größe = GameFrame-Größe, nie Fenstergröße) und wendet Position + Skalierung auf die `BoardView` an; `set_board()`/`get_board_view()` bereiten T24/T25 vor. Der Akzeptanzkriterium-Test vergleicht `compute` über `FrameCalculator.compute_frame_rect()` für 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) – identisches Ergebnis – sowie 1280x720 und 1920x1200 (16:10) auf Passen, Zentrierung und unverzerrt. Hinweis: Nach Anlegen neuer `class_name`-Dateien muss einmal `--headless --import` laufen, sonst findet der Test-Runner die globale Klasse nicht. 5 neue Tests in `tests/test_board_fit.gd`, alle 118 Tests grün, Secret-Scan bestanden. Doku: neuer Abschnitt T23 in `docs/handbuch/03_phase_3_darstellung.md`.
 
 ### T24 – Mauseingabe: Stein unter dem Mauszeiger
 - **Ziel:** Klick und Hover auf den obersten Stein unter dem Zeiger.

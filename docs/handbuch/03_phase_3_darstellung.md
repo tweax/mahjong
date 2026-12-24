@@ -151,3 +151,66 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
   übersetzt Brett-Zustände (Logik) in Stein-Zustände (Darstellung).
 - **z_index:** Die Zeichen-Reihenfolge: Höhere `z_index`-Werte werden
   später (also sichtbar darüber) gezeichnet.
+
+## T23 – BoardFit: Einpassen und Zentrieren
+
+### Was wurde gebaut
+
+- `scripts/view/board_fit.gd`: Die Klasse `BoardFit` (ein `RefCounted`,
+  nur rechnen, keine Nodes). `compute()` liefert die einheitliche
+  Skalierung und den zentrierten Versatz, mit dem das Brett in den
+  Spielbereich (GameFrame) passt.
+- `scripts/view/board_area.gd`: Die Klasse `BoardArea` (ein `Control`,
+  die Brett-Fläche im GameFrame). Sie enthält die `BoardView` und passt
+  das Brett bei jeder Größenänderung neu an.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Die Einpass-Rechnung (`BoardFit.compute()`):** Vom Spielbereich
+   darf das Brett höchstens `fill_ratio` (Standard:
+   `GameConfig.BOARD_FILL_RATIO`, also 95 Prozent) ausfüllen. Pro Achse
+   wird die nötige Skalierung gerechnet; die KLEINERE gewinnt. So passt
+   das Brett in beide Richtungen hinein, und da es nur EINE Skalierung
+   für x und y gibt, wird nie verzerrt.
+2. **Zentrieren:** Der Rest (Spielbereich minus skaliertes Brett) wird
+   halbiert: links/rechts und oben/unten bleibt gleich viel Luft.
+3. **Warum breite Fenster dasselbe Ergebnis liefern:** `compute()`
+   rechnet ausschließlich mit der GameFrame-Größe (16:9), nie mit der
+   Fenstergröße. In einem 21:9- oder 32:9-Fenster ist der GameFrame nach
+   `FrameCalculator` gleich groß (1920x1080), das Ergebnis ist also
+   identisch – das breitere Fenster zeigt nur mehr Hintergrund.
+4. **Die Fläche (`BoardArea`):** Füllt per Anker (`PRESET_FULL_RECT`)
+   immer den GameFrame und lauscht auf das `resized`-Signal der eigenen
+   Fläche. Bei jeder Änderung: `BoardFit.compute()` mit der eigenen
+   Größe, dann `position` (Versatz) und `scale` (einheitlich) auf die
+   `BoardView` anwenden. `set_board()` baut eine neue Partie auf;
+   `get_board_view()` liefert die Ansicht für T24.
+5. **Sonderfall leeres Brett:** Bei Größe 0 kommt sicher
+   `{"scale": 0.0, "offset": (0,0)}` zurück, nie eine Division durch 0.
+
+### Manuell testen
+
+1. Das Spiel ist ab T25 verdrahtet; bis dahin kann man die Rechnung
+   nachstellen: `BoardFit.compute(Vector2(1920, 1496),
+   Vector2(1920, 1080))` in der Godot-Konsole ausführen.
+2. Erwartet: Skala ≈ 0.686 (die Höhen-Grenze gewinnt), Versatz ≈
+   (0, 68.4) – das Brett steht mittig, der 32:9-Test im Test-Runner
+   (`tests/test_board_fit.gd`) prüft alle Fenstergrößen automatisch.
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Die Einpass-Regel selbst | `scripts/view/board_fit.gd` (zuerst Test ändern!) |
+| Wie viel Prozent gefüllt werden darf | `GameConfig.BOARD_FILL_RATIO` in `scripts/config/game_config.gd` |
+| Wann neu eingepasst wird | `_on_selbst_resized()` in `scripts/view/board_area.gd` |
+| Der GameFrame-Aufbau (Warum 16:9) | `scripts/view/frame_calculator.gd` |
+
+### Begriffe
+
+- **GameFrame:** Das 16:9-Rechteck im Fenster, in dem das Spiel
+  stattfindet. Alle Einpass-Rechnungen nutzen seine Größe.
+- **fill_ratio:** Der erlaubte Anteil des Spielbereichs, den das Brett
+  ausfüllen darf (0 bis 1); Standard 0.95 aus `GameConfig`.
+- **Einheitliche Skalierung:** Dieselbe Zahl für x und y; dadurch bleibt
+  das Brett unverzerrt.
