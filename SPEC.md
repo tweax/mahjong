@@ -62,7 +62,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | Status | ID | Titel | Datei |
 |---|---|---|---|
 | `[x]` | T21 | TileView (Szene und Zustände) | `docs/spec/phase_3_brett.md` |
-| `[ ]` | T22 | BoardView: Steine aufbauen und positionieren | `docs/spec/phase_3_brett.md` |
+| `[x]` | T22 | BoardView: Steine aufbauen und positionieren | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T23 | BoardFit: Einpassen und Zentrieren | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T24 | Mauseingabe: Stein unter dem Mauszeiger | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |

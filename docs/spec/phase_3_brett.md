@@ -12,7 +12,7 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Status:** `[x]` – erledigt. Notiz: Die Parameternamen der Schnittstelle weichen von der ursprünglichen Angabe ab (`new_tile` statt `tile`, `texture` statt `tex`, `new_state` statt `s`). Grund: `03_konventionen.md` verbietet Abkürzungen; `tile` als Parametername hätte zudem den Membershadowing-Konflikt mit der Instanzvariablen `tile`. Der Code und die Doku stimmen damit überein.
   - **K13-Nachtrag (Platzierung der Darstellungs-Konstanten):** Die einstellbaren Werte der Darstellung (`FARB_BLOCKIERT`, `FARB_NEUTRAL`, `SKALA_GEWAHLT`, `SKALA_HINWEIS_KLEIN`, `SKALA_HINWEIS_GROSS`, `DAUER_HINWEIS_PULS`, `ECKEN_RADIUS`, `PLATZHALTER_SAETTIGUNG`, `PLATZHALTER_HELLHEIT`) bleiben bewusst oben in `scripts/view/tile_view.gd` und ziehen nicht nach `scripts/config/game_config.gd` um. Begründung (Konventionsregel 6, "nur lokal relevante Konstanten stehen oben im Script"): Alle diese Werte werden ausschließlich in `tile_view.gd` selbst benutzt (per Suche im Projekt geprüft) und beschreiben nur das Aussehen eines einzelnen Steins, keine globalen Spielwerte wie `TILE_SIZE` oder `HINT_DURATION`. So bleiben die Einstellschrauben direkt beim Code, der sie nutzt. Ergänzend wurden in K13 die Magic Numbers in `_placeholder_color()` benannt (`PLATZHALTER_SAETTIGUNG`, `PLATZHALTER_HELLHEIT`), der Kommentar zur Farbregel korrigiert und eine fehlende Leerzeile vor `setup()` eingefügt.
 
-### T22 – BoardView: Steine aufbauen und positionieren
+### T22 – BoardView: Steine aufbauen und positionieren – [x]
 - **Ziel:** Alle Steine des Bretts als Views anzeigen.
 - **Abhängigkeiten:** T14, T21
 - **Dateien:** `scripts/view/board_view.gd`
@@ -20,7 +20,8 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Views anlegen, positionieren mit `BoardGeometry`. 2. Größe aus Layout berechnen.
 - **Akzeptanzkriterien:** Turtle-Layout wird korrekt aufgebaut, Ebenen überdecken sich richtig, freie und blockierte Steine sind sichtbar unterscheidbar. AK-STD.
 - **Teststrategie:** Manuell mit Testszene.
-- **Status:** `[ ]`
+- **Status:** `[x]`
+- **Erledigt (Hinweise):** `BoardView` ist ein `Node2D`; die View-Wieder­verwendung läuft über `remove_tile_view()`/`restore_tile_view()` (Aushängen/Einhängen, kein Neuanlegen). Wichtigste Erkenntnis aus der Umsetzung: In `_view_fuer_stein_erzeugen()` muss die View erst per `add_child()` in den Baum, DANN `setup()` aufrufen – `setup()` braucht die `@onready`-Kinder der Szene (gleiches Muster wie in `scripts/debug/tile_view_test.gd`). Verifiziert wurde die Umsetzung headless mit einem temporären `SceneTree`-Skript (144 Steine: Kinder-Anzahl, Position je Stein über `BoardGeometry.tile_position()`, `z_index = Stein.z`, FREE/BLOCKED-Modulation gegen `board.is_tile_free()`, Remove/Restore, `get_board_size()`, zweiter `build()`-Aufruf); das Skript wurde nach dem erfolgreichen Lauf wieder gelöscht. Doku: neuer Abschnitt T22 in `docs/handbuch/03_phase_3_darstellung.md` (das in der Aufgabe genannte `docs/handbuch/02_datenfluss.md` existiert nicht; das Handbuch ist phasenbasiert aufgebaut, entsprechend wurde die Phase-3-Datei aktualisiert).
 
 ### T23 – BoardFit: Einpassen und Zentrieren
 - **Ziel:** Brett in den Spielbereich (GameFrame, 16:9) skalieren. Das Ergebnis hängt nicht vom Seitenverhältnis des Fensters ab, ein breiteres Fenster zeigt nur mehr Hintergrund.

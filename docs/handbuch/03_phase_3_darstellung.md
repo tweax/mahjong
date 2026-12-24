@@ -90,3 +90,64 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
   immer auf halben Zellabständen (siehe `docs/spec/04_datenmodelle.md`).
 - **pivot_offset:** Der Punkt, von dem aus ein `Control` skaliert bzw.
   gedreht wird.
+
+## T22 – BoardView: Alle Steine aufbauen und positionieren
+
+### Was wurde gebaut
+
+- `scripts/view/board_view.gd`: Die Klasse `BoardView` (ein `Node2D`,
+  ein Kind der Spiel-View). Sie legt für jeden Stein des Bretts eine
+  `TileView` an, positioniert sie mit `BoardGeometry` und hält die
+  FREE/BLOCKED-Zustände synchron zur Brett-Logik.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Aufbau (`build(board)`):** Zuerst werden alte Views entfernt
+   (`_alle_views_entfernen()`), dann die Größe gesetzt und finally pro
+   Stein eine View erzeugt. Wichtig: `build()` ist bewusst auch für
+   einen zweiten Aufruf gebaut (neues Spiel mit demselben Brett).
+2. **Reihenfolge beim Erzeugen:** Die View wird erst in den Raum gehängt
+   (`add_child()`), dann wird `setup(Stein)` aufgerufen. Grund: `setup()`
+   braucht die Kinder der Szene (`@onready`-Variablen wie `Hintergrund`),
+   die erst beim Hereinkommen in den Baum gesetzt werden (dasselbe Muster
+   wie in der T21-Testszene `scripts/debug/tile_view_test.gd`).
+3. **Position und Zeichen-Reihenfolge:** Die Bildschirmsposition kommt
+   aus `BoardGeometry.tile_position()` (Rechnung steht in
+   `scripts/view/board_geometry.gd`). `z_index = Stein.z` sorgt dafür,
+   dass höhere Stapel-Ebenen immer über niedrigeren gezeichnet werden.
+4. **Zustände (`refresh_free_states()`):** Pro Stein wird gefragt:
+   `board.is_tile_free(Stein)`? Freie Steine bekommen `FREE`, blockierte
+   `BLOCKED`. Gewählt (`SELECTED`) und Hinweis (`HINT`) schaltet T24
+   bzw. T34 ein.
+5. **Zugriff von außen:** `get_view(tile)` liefert die View zu einem
+   Stein, `remove_tile_view(tile)` hängt sie vorübergehend aus (für den
+   Rückgängig-Zug, T34), `restore_tile_view(tile)` hängt sie wieder ein.
+   `get_board_size()` liefert die Brett-Größe für das Einpassen (T23).
+
+### Manuell testen
+
+1. Im Editor eine leere Node2D-Szene anlegen, das Skript
+   `scripts/view/board_view.gd` anhängen und die Szene starten.
+2. Im Skript kurz `build(BoardGenerator.generate(
+   LayoutLoader.load_from_file("res://data/layouts/turtle.json"), 1))`
+   in `_ready()` aufrufen (oder die Zeile in der Godot-Konsole
+   nachstellen).
+3. Prüfen: Alle 144 Steine liegen in Turtle-Form; blockierte Steine sind
+   abgedunkelt. Nach `remove_tile_view()` eines freien Steins fehlt er
+   sichtbar; `restore_tile_view()` bringt ihn zurück.
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Wie ein Zustand gesetzt wird | `scripts/view/tile_view.gd` (`set_visual_state()`) |
+| Positions-Rechnung | `scripts/view/board_geometry.gd` (`tile_position()`) |
+| Aufbau des Bretts (welche Layout-Datei) | Aufrufer von `build()` (ab T23/T25) bzw. `data/layouts/` |
+| Brett-Größe für das Einpassen | `get_board_size()` in `scripts/view/board_view.gd` |
+
+### Begriffe
+
+- **BoardView:** Die Sammel-Darstellung aller Steine eines Bretts; sie
+  übersetzt Brett-Zustände (Logik) in Stein-Zustände (Darstellung).
+- **z_index:** Die Zeichen-Reihenfolge: Höhere `z_index`-Werte werden
+  später (also sichtbar darüber) gezeichnet.
