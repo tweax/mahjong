@@ -145,7 +145,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K14 | Tippfehler in board_fit.gd korrigieren | T23-Prüfung, Fund 1 |
 | `[x]` | K15 | Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen | T23-Prüfung, Fund 2 und 3 |
 | `[x]` | K16 | Abschnitt "Typische Änderungen" für T23 im Handbuch ergänzen | T23-Prüfung, Fund 4 |
-| `[ ]` | K17 | Glossar-Einträge für T23 ergänzen | T23-Prüfung, Fund 5 |
+| `[x]` | K17 | Glossar-Einträge für T23 ergänzen | T23-Prüfung, Fund 5 |
 | `[ ]` | K18 | Änderungsleitfaden um T23-Einträge ergänzen | T23-Prüfung, Fund 6 |
 | `[ ]` | K19 | BoardArea in der Schichten-Liste von 05_architektur.md ergänzen | T23-Prüfung, Fund 7 |
 

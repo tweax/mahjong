@@ -240,3 +240,23 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Eigenschaft (z. B. `scale`) weichen Schritten. Mit `set_loops()`
   (ohne Zahl) wiederholt sie sich endlos, bis `kill()` sie stoppt.
   Seit T21 nutzt sie die `TileView` für den pulsierenden Hinweis-Zustand.
+- **BoardFit:** Seit T23 die Rechenklasse (`scripts/view/board_fit.gd`,
+  ein `RefCounted`, keine Nodes): `compute(board_size, frame_size,
+  fill_ratio)` rechnet, wie das Brett ohne Verzerrung in den Spielbereich
+  (GameFrame) passt. Ergebnis als Dictionary: `{"scale": Skalierung,
+  "offset": Versatz}`. Die Rechnung hängt nur von der GameFrame-Größe ab,
+  nie von der Fenstergröße. Getestet in `tests/test_board_fit.gd`.
+- **BoardArea:** Seit T23 das `Control` (`scripts/view/board_area.gd`),
+  die Brett-Fläche im GameFrame. Sie füllt den GameFrame über Anker
+  (`PRESET_FULL_RECT`), enthält die `BoardView` und wendet das
+  `BoardFit`-Ergebnis (Versatz und einheitliche Skalierung) bei jeder
+  Größenänderung (`resized`-Signal) neu an. Ab T25 liegt sie in der
+  Game-Szene.
+- **Einheitliche Skalierung / zentrierter Versatz:** Die beiden Teile der
+  Einpass-Regel seit T23 (`BoardFit.compute()`). Einheitlich bedeutet:
+  EINE Skalierung für Breite und Höhe, die kleinere der beiden
+  Achsen-Skalen gewinnt – dadurch wird das Brett nie verzerrt und passt
+  in beide Richtungen hinein (höchstens `GameConfig.BOARD_FILL_RATIO`,
+  also 95 Prozent, vom Spielbereich). Der zentrierte Versatz halbiert
+  den Rest: links/rechts und oben/unten bleibt gleich viel Luft, das
+  Brett steht mittig.
