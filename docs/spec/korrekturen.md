@@ -222,7 +222,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. 1-2 Einträge im bestehenden Format des Dokuments ergänzen („Was möchtest du ändern?" -> Datei/Stelle -> Schritte -> welcher Test läuft). 2. Für Regeländerungen ausdrücklich zuerst `tests/test_board_fit.gd` nennen.
 - **Akzeptanzkriterien:** Die Einträge existieren und passen Format und Stil des Dokuments. AK-STD.
 - **Teststrategie:** Kein Code geändert; kompletter Testlauf und Secret-Scan BESTANDEN.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Zwei Einträge im Abschnitt "Startfenster und Darstellung" von `docs/aenderungsleitfaden.md` ergänzt (nach dem T21-Eintrag `DAUER_HINWEIS_PULS`): (1) Einpass-Regel ändern -> `scripts/view/board_fit.gd` (`compute()`, `_einheitliche_skalierung()`, `_zentrierter_versatz()`), mit ausdrücklichem Hinweis "ZUERST Tests in `tests/test_board_fit.gd` anpassen" und Querverweis auf `GameConfig.BOARD_FILL_RATIO`; (2) Anwendung des Einpass-Ergebnis ändern -> `scripts/view/board_area.gd` (`_on_selbst_resized()`, `_brett_einpassen()`). Alle genannten Funktionsnamen und Konstanten wurden im Code geprüft (`board_fit.gd`, `board_area.gd`, `game_config.gd`) und stimmen überein; der bereits vorhandene `BOARD_FILL_RATIO`-Eintrag im game_config-Abschnitt deckt den Füll-Anteil ab und wurde nicht doppelt angelegt. Format und Stil wie bei den bestehenden Zeilen; kein Code geändert; kompletter Testlauf (18 Testdateien, alle PASS) und Secret-Scan BESTANDEN.
 
 ### K19 – BoardArea in der Schichten-Liste von 05_architektur.md ergänzen
 - **Quelle:** T23-Prüfung, Fund 7

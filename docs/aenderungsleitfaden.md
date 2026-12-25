@@ -32,6 +32,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Zustands-Darstellung eines Steins ändern (frei/blockiert/gewählt/Hinweis) | `scripts/view/tile_view.gd` | `set_visual_state()`, Konstanten `FARB_*`, `SKALA_*` | Seit T21; Testszene: `scenes/debug/tile_view_test.tscn` (Tasten 1-4) |
 | Die Positionsrechnung der Steine auf dem Brett ändern | `scripts/view/board_geometry.gd` | `tile_position()` | Seit T21; ZUERST Tests in `tests/test_board_geometry.gd` anpassen |
 | Die Puls-Geschwindigkeit des Hinweises ändern | `scripts/view/tile_view.gd` | `DAUER_HINWEIS_PULS` | Seit T21; Wert in Sekunden pro Halbschritt |
+| Die Einpass-Regel ändern (wie das Brett skaliert und zentriert wird) | `scripts/view/board_fit.gd` | `compute()`, `_einheitliche_skalierung()`, `_zentrierter_versatz()` | Seit T23; ZUERST Tests in `tests/test_board_fit.gd` anpassen. Wie viel Prozent gefüllt wird: `GameConfig.BOARD_FILL_RATIO` |
+| Ändern, wo das Einpass-Ergebnis am Brett angewendet wird | `scripts/view/board_area.gd` | `_on_selbst_resized()`, `_brett_einpassen()` | Seit T23; `BoardArea` füllt den GameFrame (`PRESET_FULL_RECT`) und enthält die `BoardView` |
 
 ## Szenen und Navigation
 
