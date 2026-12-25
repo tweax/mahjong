@@ -8,7 +8,8 @@
 ##        2. Das Brett passt immer komplett in den GameFrame.
 ##        3. Das Brett ist im GameFrame zentriert.
 ##        4. Die Skalierung ist einheitlich (x gleich y, nie verzerrt).
-##        5. Ein leeres Brett ergibt eine sichere 0, statt wirrer Zahlen.
+##        5. Ein leeres Brett oder ein ungültiger Spielbereich (0 oder
+##           negativ) ergeben eine sichere 0, statt wirrer Zahlen.
 ## Zusammenspiel: Testet scripts/view/board_fit.gd und nutzt
 ##        FrameCalculator (scripts/view/frame_calculator.gd), um aus
 ##        einer Fenstergröße die GameFrame-Größe zu rechnen – genau wie
@@ -118,19 +119,38 @@ func test_brett_ist_zentriert() -> void:
 
 
 ## Akzeptanzkriterium 4: Die Skalierung ist EINHEITLICH, das Brett wird
-## also nie verzerrt. Da compute nur EINE Zahl als Skalierung liefert
-## (kein getrenntes x und y), ist das per Aufbau garantiert. Diese Prüfung
-## zeigt es rechnerisch: Das Seitenverhältnis des skalierten Bretts muss
-## gleich groß sein wie das der Original-Brettgröße.
+## also nie verzerrt. Diese Prüfung leitet die skalierte Brettgröße
+## UNABHÄNGIG vom gelieferten "scale"-Wert her: Ein zentriertes Brett
+## hat auf jeder Achse links und rechts (oben und unten) dieselbe Luft,
+## also ist "Spielbereich minus 2 mal Versatz" genau die skalierte
+## Brettgröße. Nur wenn deren Seitenverhältnis dem der Original-Brett-
+## größe entspricht, war die Skalierung einheitlich. Eine verzerrte
+## Implementierung (andere Skala für x als für y) hätte hier ein
+## abweichendes Verhältnis, und der Test würde fehlschlagen.
+## Beispiel: Spielbereich 1920x1080, Versatz (160, 0)
+##   -> abgeleitete Brettgröße (1920 - 320, 1080 - 0) = 1600x1080.
 func test_skalierung_verzerrt_nicht() -> void:
-	var ergebnis: Dictionary = BoardFit.compute(BRETT_GROESSE, Vector2(1920, 1080))
+	var spielfeld_groesse: Vector2 = Vector2(1920, 1080)
+	var ergebnis: Dictionary = BoardFit.compute(BRETT_GROESSE, spielfeld_groesse)
 	var skalierung: float = ergebnis["scale"]
+	var versatz: Vector2 = ergebnis["offset"]
 
+	# Schritt 1: Erst prüfen, dass überhaupt skaliert wurde (0 hätte nichts gezeigt).
+	assert_true(skalierung > 0.0,
+		"Die Skalierung muss für den Verzerrungs-Test größer als 0 sein")
+
+	# Schritt 2: Die skalierte Brettgröße NUR aus Versatz und Spielbereich
+	# herleiten (nicht aus "scale"), damit die Prüfung echte Ergebniswerte
+	# vergleicht und nicht sich selbst bestätigt.
+	var abgeleitete_brett_breite: float = spielfeld_groesse.x - 2.0 * versatz.x
+	var abgeleitete_brett_hoehe: float = spielfeld_groesse.y - 2.0 * versatz.y
+
+	# Schritt 3: Seitenverhältnis der abgeleiteten Größe gegen das Original.
 	var ursprungs_verhaeltnis: float = BRETT_GROESSE.x / BRETT_GROESSE.y
-	var skaliertes_verhaeltnis: float = (BRETT_GROESSE.x * skalierung) / (BRETT_GROESSE.y * skalierung)
+	var abgeleitetes_verhaeltnis: float = abgeleitete_brett_breite / abgeleitete_brett_hoehe
 
-	assert_true(is_equal_approx(ursprungs_verhaeltnis, skaliertes_verhaeltnis),
-		"Das Seitenverhältnis darf sich durch das Einpassen nicht ändern")
+	assert_true(is_equal_approx(ursprungs_verhaeltnis, abgeleitetes_verhaeltnis),
+		"Das Seitenverhältnis der aus dem Versatz abgeleiteten Brettgröße muss dem Original entsprechen")
 
 
 ## Sonderfall: Ein leeres Brett (Größe 0) ergibt eine sichere 0 und
@@ -140,3 +160,24 @@ func test_leeres_brett_ist_sicher() -> void:
 
 	assert_eq(ergebnis["scale"], 0.0, "Ein leeres Brett muss die Skalierung 0 ergeben")
 	assert_eq(ergebnis["offset"], Vector2.ZERO, "Ein leeres Brett muss den Versatz (0, 0) ergeben")
+
+
+## Grenzfall: Ein ungültiger Spielbereich (GameFrame) ergibt ebenfalls
+## sichere 0 statt wirrer Zahlen. Der Guard in BoardFit.compute() prüft
+## beide Größen, hier wird der Teil für den GameFrame geprüft: Größe 0
+## und eine negative Komponente müssen beide {"scale": 0.0, "offset": (0, 0)}
+## liefern – wie test_leeres_brett_ist_sicher das für das Brett prüft.
+func test_ungueltiger_spielfeldbereich_ist_sicher() -> void:
+	# Fall 1: GameFrame-Größe 0 – es gibt keinen Platz zum Einpassen.
+	var ergebnis_leer: Dictionary = BoardFit.compute(BRETT_GROESSE, Vector2.ZERO)
+	assert_eq(ergebnis_leer["scale"], 0.0,
+		"Ein GameFrame mit Größe 0 muss die Skalierung 0 ergeben")
+	assert_eq(ergebnis_leer["offset"], Vector2.ZERO,
+		"Ein GameFrame mit Größe 0 muss den Versatz (0, 0) ergeben")
+
+	# Fall 2: GameFrame mit negativer Breite – ebenfalls ungültig, muss sichere 0 liefern.
+	var ergebnis_negativ: Dictionary = BoardFit.compute(BRETT_GROESSE, Vector2(-1920.0, 1080.0))
+	assert_eq(ergebnis_negativ["scale"], 0.0,
+		"Ein GameFrame mit negativer Größe muss die Skalierung 0 ergeben")
+	assert_eq(ergebnis_negativ["offset"], Vector2.ZERO,
+		"Ein GameFrame mit negativer Größe muss den Versatz (0, 0) ergeben")

@@ -143,7 +143,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K12 | T21-Angaben in phase_3_brett.md vervollständigen | T21-Prüfung, Fund 3 |
 | `[x]` | K13 | Magic Numbers und Platzierung der Darstellungs-Konstanten in tile_view.gd klären | T21-Prüfung, Fund 4 und 5 |
 | `[x]` | K14 | Tippfehler in board_fit.gd korrigieren | T23-Prüfung, Fund 1 |
-| `[ ]` | K15 | Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen | T23-Prüfung, Fund 2 und 3 |
+| `[x]` | K15 | Prüfung auf einheitliche Skalierung überarbeiten und Grenzfall ungültiger GameFrame ergänzen | T23-Prüfung, Fund 2 und 3 |
 | `[ ]` | K16 | Abschnitt "Typische Änderungen" für T23 im Handbuch ergänzen | T23-Prüfung, Fund 4 |
 | `[ ]` | K17 | Glossar-Einträge für T23 ergänzen | T23-Prüfung, Fund 5 |
 | `[ ]` | K18 | Änderungsleitfaden um T23-Einträge ergänzen | T23-Prüfung, Fund 6 |
