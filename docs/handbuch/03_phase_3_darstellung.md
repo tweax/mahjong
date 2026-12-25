@@ -206,6 +206,23 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
 | Wann neu eingepasst wird | `_on_selbst_resized()` in `scripts/view/board_area.gd` |
 | Der GameFrame-Aufbau (Warum 16:9) | `scripts/view/frame_calculator.gd` |
 
+### Typische Änderungen
+
+- **"Das Brett soll mehr/weniger Platz füllen":** `BOARD_FILL_RATIO` in
+  `scripts/config/game_config.gd` ändern (höher = näher an den Rand,
+  niedriger = mehr Luft). Danach den Test-Runner laufen lassen
+  (`tests/test_board_fit.gd` prüft die Rechnung automatisch).
+- **"Die Einpass-Regel soll anders rechnen"** (z. B. oben mehr Luft
+  lassen statt immer mittig): ZUERST den Test in
+  `tests/test_board_fit.gd` an die neue Regel anpassen, dann
+  `scripts/view/board_fit.gd` (`_einheitliche_skalierung()` und/oder
+  `_zentrierter_versatz()`) umschreiben. So bleibt der Test die
+  Sicherheitsleine für die Rechnung.
+- **"Das Brett soll bei Fensteränderung nicht sofort neu eingepasst
+  werden":** das `resized`-Signal bzw. `_on_selbst_resized()` in
+  `scripts/view/board_area.gd` anpassen (z. B. Entprellen/Einlesen
+  verzögern).
+
 ### Begriffe
 
 - **GameFrame:** Das 16:9-Rechteck im Fenster, in dem das Spiel
