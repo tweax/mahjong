@@ -60,7 +60,7 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Szene. 2. Controller. 3. Konsolen-Ausgabe der Seed-Nummer.
 - **Akzeptanzkriterien:** Eine komplette Partie ist per Maus spielbar bis zum Sieg. Ungültige Klicks stören nicht. AK-STD.
 - **Teststrategie:** Manuell, 1920x1080 und 3440x1440, mindestens eine Partie.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `scenes/game.tscn` bindet das Script `game_frame.gd` auf einem Control-Knoten ein (kein GameFrame-Script, sondern Control mit Script; die Szene enthält zusätzlich `BoardArea` und ein vorübergehendes `StatusLabel`). `scripts/game/game_controller.gd` erzeugt die `GameSession`, lädt `turtle.json` über `LayoutLoader`, zieht per `RandomNumberGenerator` einen Zufalls-Seed und schreibt ihn in die Konsole, verbindet `tile_clicked` direkt mit `session.on_tile_clicked`, ruft `session.tick(delta)` in `_process` und sendet `GameEvents.game_started(layout_id, theme_id)` bzw. leitet `game_finished(result)` weiter. Auswahl-Hervorhebung, Entfernen mit Fade-Tween (`GameConfig.ANIMATION_DURATION`) und `refresh_free_states()` laufen über Handler auf die Session-Signale; Undo stellt die Views per `restore_tile_view()` wieder her, Mischen rebuilt die `BoardView`. Hinweis: Die in T25 angelegte Szene referenziierte zunächst eine nicht existierende `game_frame.tscn`; das wurde im Korrektur-Commit `T08: game.tscn auf GameFrame-Script umgestellt` behoben. Doku: neuer Abschnitt T25 in `docs/handbuch/03_phase_3_darstellung.md`.
 
 ### T26 – HUD im Spielbereich
 - **Ziel:** Anzeige und Buttons.

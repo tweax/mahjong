@@ -1,0 +1,234 @@
+## game_controller.gd
+##
+## Zweck: Der Steuermann der Spiel-Szene (Aufgabe T25). Er verbindet die
+##        Spiel-Logik (GameSession, T19/T20) mit der Darstellung
+##        (BoardArea/BoardView, T22-T24): Beim Start wird das Turtle-
+##        Layout geladen und ein neues Spiel mit einem Zufalls-Seed
+##        gestartet. Jeder Klick auf dem Brett geht an die Session, und
+##        jedes Signal der Session wird in der Darstellung umgesetzt
+##        (Auswahl hervorheben, Paar mit kurzem Verblassen entfernen,
+##        Frei/Blockiert-Zustände aktualisieren).
+## Zusammenspiel: Liegt an der Wurzel der Szene scenes/game.tscn.
+##        Benutzt GameSession (scripts/logic/game_session.gd) für die
+##        Regeln, LayoutLoader (scripts/logic/layout_loader.gd) für das
+##        Layout, BoardArea (scripts/view/board_area.gd) für Brett und
+##        Klicks sowie die Autoloads GameEvents (Spielereignisse für
+##        spätere Erweiterungen wie Statistik/Steam) und GameLog.
+## Wo ändere ich was?:
+##   - Das Start-Layout: die Konstante LAYOUT_PFAD oben in dieser Datei.
+##   - Wie lange ein Paar beim Entfernen sichtbar verblassen darf:
+##     GameConfig.ANIMATION_DURATION in scripts/config/game_config.gd.
+##   - Was bei einem Spielereignis passiert: die _on_...-Handler unten.
+##   - Die Klick-Regeln selbst: scripts/logic/game_session.gd (nicht hier).
+## Lernhinweise:
+##   - Ein Tween ist eine Animation über die Zeit. Hier wird er für den
+##     Fade-Effekt genutzt: modulate.a (die Deckkraft) eines Stein-Views
+##     wird innerhalb von GameConfig.ANIMATION_DURATION auf 0 gesenkt.
+##   - _process(delta) ruft Godot in jedem Bild auf; delta sind die
+##     seit dem letzten Bild vergangenen Sekunden. Die Spielzeit zählt
+##     nur, solange die Session den Zustand PLAYING hat (T20).
+##   - Loses Verdrahten über Signale: Die Session kennt die Darstellung
+##     nicht. Sie sendet nur Signale; hier wird ihnen zugehört und in
+##     Darstellungsschritte übersetzt.
+class_name GameController
+extends Control
+
+## Der Pfad zum Start-Layout. Stufe 1 hat nur das Turtle-Layout; weitere
+## Layouts kommen später als JSON-Datei nach data/layouts/ (T45).
+const LAYOUT_PFAD: String = "res://data/layouts/turtle.json"
+
+## Die Id des Themes für die Spielereignisse. Solange kein ThemeManager
+## existiert (ab Phase 4, T32), bleibt sie leer - genau wie theme_id in
+## der GameSession.
+const THEME_ID: String = ""
+
+## Die Partie selbst: Regeln, Auswahl, Zähler, Zeit (T19/T20).
+var _session: GameSession = GameSession.new()
+
+## Die Brett-Fläche der Szene: zeigt die Steine und meldet Klicks (K20).
+## @onready: wird gesetzt, sobald die Szene fertig geladen ist.
+@onready var _brett_flaeche: BoardArea = $GameFrame/BoardArea
+
+## Der Zufalls-Generator für den Start-Seed. Time.get_unix_time_from_system()
+## liefert zu jedem Startzeitpunkt eine andere Zahl - so bekommt jede
+## Partie ein neues, aber nachstellbares Brett (die Seed-Nummer wird in
+## die Konsole geschrieben).
+var _zufalls_generator := RandomNumberGenerator.new()
+
+## Der Stein, der gerade als gewählt hervorgehoben ist. Die Session
+## merkt sich die Auswahl selbst; hier wird nur gemerkt, WELCHE View
+## zurückgesetzt werden muss, wenn ein neuer Stein gewählt wird.
+var _gewaehlter_stein: Tile = null
+
+
+## Wird einmal beim Start aufgerufen: Brett-Fläche und Session mit-
+##einander verbinden und das erste Spiel starten.
+func _ready() -> void:
+	# Schritt 1: Auf Klicks der Brett-Fläche lauschen und sie direkt an
+	# die Session weitergeben. Die Regeln (frei/blockiert, Paare) stehen
+	# in GameSession.on_tile_clicked(); hier passiert nichts selbst.
+	_brett_flaeche.tile_clicked.connect(_session.on_tile_clicked)
+
+	# Schritt 2: Auf alle Signale der Session lauschen, die die
+	# Darstellung betreffen (Handler stehen unten in dieser Datei).
+	_session.tile_selected.connect(_on_stein_gewaehlt)
+	_session.tile_deselected.connect(_on_stein_abgewaehlt)
+	_session.invalid_selection.connect(_on_auswahl_ungueltig)
+	_session.pair_removed.connect(_on_paar_entfernt)
+	_session.undo_done.connect(_on_undo_zurueck)
+	_session.board_shuffled.connect(_on_brett_gemischt)
+	_session.game_finished.connect(_on_spiel_beendet)
+
+	# Schritt 3: Das erste Spiel starten.
+	_starte_neues_spiel()
+
+
+## Startet eine neue Partie: Layout laden, Zufalls-Seed ziehen, Session
+## starten, Brett aufbauen und das Spielereignis game_started senden.
+func _starte_neues_spiel() -> void:
+	# Schritt 1: Das Layout aus der JSON-Datei laden. Bei einem Fehler
+	# (Datei fehlt/kaputt) wird gemeldet und abgebrochen - ein Spiel
+	# ohne Layout ist nicht möglich.
+	var layout: LayoutData = LayoutLoader.load_from_file(LAYOUT_PFAD)
+	if layout == null:
+		GameLog.error("Layout konnte nicht geladen werden: " + LayoutLoader.last_error)
+		return
+
+	# Schritt 2: Einen Zufalls-Seed ziehen und in die Konsole schreiben.
+	# So lässt sich jede Partie später mit derselben Nummer nachstellen
+	# (Projekt-Kernregel: gleicher Seed -> gleiches Brett).
+	_zufalls_generator.randomize()
+	var start_seed: int = _zufalls_generator.randi()
+	GameLog.info("Neue Partie: Layout \"%s\", Seed %d" % [layout.id, start_seed])
+
+	# Schritt 3: Die Session starten (erzeugt das Brett, setzt Zähler
+	# und Zustand zurück) und die Steine in der Brett-Fläche aufbauen.
+	_session.start(layout, start_seed)
+	_brett_flaeche.set_board(_session.board)
+
+	# Schritt 4: Das Spielereignis senden. Empfänger (Statistik, später
+	# Steam) haben damit nichts am Spielcode zu ändern.
+	GameEvents.game_started.emit(_session.layout_id, THEME_ID)
+
+
+## Godot-Handler: Wird in jedem Bild aufgerufen; delta sind die seit dem
+## letzten Bild vergangenen Sekunden. Die Session zählt die Spielzeit
+## nur im Zustand PLAYING (Pause stoppt sie automatisch).
+func _process(delta: float) -> void:
+	_session.tick(delta)
+
+
+## Handler der Session: Ein freier Stein wurde gewählt und soll als
+## gewählt hervorgehoben werden. War vorher ein anderer Stein gewählt,
+## wird dessen Hervorhebung zuerst zurückgesetzt.
+## [param stein] Der neu gewählte Stein.
+func _on_stein_gewaehlt(stein: Tile) -> void:
+	# Den alten gewählten Stein (falls einer) wieder auf FREE setzen.
+	if _gewaehlter_stein != null:
+		var alte_view: TileView = _view_von(_gewaehlter_stein)
+		if alte_view != null:
+			alte_view.set_visual_state(TileView.VisualState.FREE)
+	_gewaehlter_stein = stein
+	_view_von(stein).set_visual_state(TileView.VisualState.SELECTED)
+
+
+## Handler der Session: Der gewählte Stein wurde abgewählt (Klick auf
+## denselben Stein). Die Hervorhebung verschwindet.
+## [param stein] Der abgewählte Stein.
+func _on_stein_abgewaehlt(stein: Tile) -> void:
+	_gewaehlter_stein = null
+	var view: TileView = _view_von(stein)
+	if view != null:
+		view.set_visual_state(TileView.VisualState.FREE)
+
+
+## Handler der Session: Zwei gewählte Steine passen nicht zusammen.
+## Die Session hat den neuen Stein schon als gewählt übernommen; hier
+## wird nur die alte Markierung zurückgesetzt, damit nicht zwei Steine
+## gleichzeitig hervorgehoben sind.
+## [param alter_stein] Der zuerst gewählte Stein.
+## [param neuer_stein] Der neu geklickte Stein (jetzt gewählt).
+func _on_auswahl_ungueltig(alter_stein: Tile, neuer_stein: Tile) -> void:
+	var alte_view: TileView = _view_von(alter_stein)
+	if alte_view != null:
+		alte_view.set_visual_state(TileView.VisualState.FREE)
+	# Der neue Stein ist jetzt gewählt; das Signal tile_selected der
+	# Session folgt direkt danach und hebt ihn proper hervor.
+
+
+## Handler der Session: Ein passendes Paar wurde entfernt. Beide Views
+## verblassen kurz (Fade per Tween, GameConfig.ANIMATION_DURATION),
+## danach werden die Frei/Blockiert-Zustände aller übrigen Steine
+## aktualisiert (durch das Entfernen haben sich Nachbarn geändert).
+## [param stein_a] Der erste Stein des Paares.
+## [param stein_b] Der zweite Stein des Paares.
+func _on_paar_entfernt(stein_a: Tile, stein_b: Tile) -> void:
+	_gewaehlter_stein = null
+	_fade_starten(stein_a)
+	_fade_starten(stein_b)
+
+
+## Handler der Session (Undo): Ein Paar ist zurück auf das Brett. Die
+## Views hängen wieder ein; restore_tile_view() aktualisiert die
+## Frei/Blockiert-Zustände aller Steine selbst.
+## [param stein_a] Der erste zurückgekommene Stein.
+## [param stein_b] Der zweite zurückgekommene Stein.
+func _on_undo_zurueck(stein_a: Tile, stein_b: Tile) -> void:
+	_gewaehlter_stein = null
+	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
+	brett_ansicht.restore_tile_view(stein_a)
+	brett_ansicht.restore_tile_view(stein_b)
+
+
+## Handler der Session: Das Brett wurde neu gemischt. Die Steine haben
+## neue Positionen und Klassen-Zuordnungen; die einfachste und richtige
+## Antwort ist ein kompletter Neuaufbau der Views.
+func _on_brett_gemischt() -> void:
+	_gewaehlter_stein = null
+	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
+	brett_ansicht.build(_session.board)
+
+
+## Handler des Session-Signals game_finished: Das Spielereignis für den
+## Rest des Spiels (Statistik, später Steam) weiterleiten.
+## [param ergebnis] Das Ergebnis-Dictionary aus Dokument 04.
+func _on_spiel_beendet(ergebnis: Dictionary) -> void:
+	GameEvents.game_finished.emit(ergebnis)
+
+
+## Lässt die View eines Steins kurz verblassen und hängt sie danach aus.
+## So sieht der Spieler, dass das Paar wirklich weg ist, statt es
+## schlagartig verschwinden zu lassen.
+## [param stein] Der Stein, dessen View verblassen soll.
+func _fade_starten(stein: Tile) -> void:
+	var view: TileView = _view_von(stein)
+	if view == null:
+		return
+
+	# Ein Tween pro View: Die Deckkraft (modulate.a) sinkt innerhalb von
+	# GameConfig.ANIMATION_DURATION Sekunden auf 0.
+	var fade: Tween = view.create_tween()
+	fade.tween_property(view, "modulate:a", 0.0, GameConfig.ANIMATION_DURATION)
+
+	# Nach dem Verblassen die View aushängen und die Zustände der
+	# übrigen Steine aktualisieren. Das Signal finished des Tweens
+	# liefert den fertigen Wert; hier wird er bewusst ignoriert (das
+	# Lambda-Verbot der Projektregeln gilt nicht für Godot-Signale,
+	# deshalb stattdessen eine benannte Funktion mit Callable.bind).
+	fade.finished.connect(_nach_fade_beenden.bind(stein))
+
+
+## Handler: Der Fade eines Steins ist zu Ende. Die View wird ausgehängt
+## (nicht freigegeben - Undo kann sie weiter benutzen) und die
+## Frei/Blockiert-Zustände der übrigen Steine werden aktualisiert.
+## [param stein] Der Stein, dessen Fade vorbei ist.
+func _nach_fade_beenden(stein: Tile) -> void:
+	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
+	brett_ansicht.remove_tile_view(stein)
+	brett_ansicht.refresh_free_states()
+
+
+## Liefert die View eines Steins über die Brett-Fläche.
+## [param stein] Der Stein, dessen View gesucht wird.
+func _view_von(stein: Tile) -> TileView:
+	return _brett_flaeche.get_board_view().get_view(stein)

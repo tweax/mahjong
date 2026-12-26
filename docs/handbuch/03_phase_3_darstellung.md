@@ -368,3 +368,67 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
 - **Brettkoordinaten:** Pixelpositionen im unskalierten, unverschobenen
   Brett (das Koordinatensystem, in dem `BoardGeometry` rechnet).
 - **Hover:** Die Maus ohne Klick über einem Objekt bewegen.
+
+## T25 – Game-Szene verdrahten
+
+### Was wurde gebaut
+
+- `scenes/game.tscn`: Die Spiel-Szene. Der Wurzel-Knoten `Game` (Control)
+  trägt das Script `game_controller.gd`; der Knoten `GameFrame` ist ein
+  Control mit dem Script `game_frame.gd` (wie in `main_menu.tscn` –
+  GameFrame ist ein Script, keine eigene Szene); darin liegt die
+  `BoardArea` über den vollen GameFrame (`anchors_preset = 15`). Ein
+  `StatusLabel` zeigt vorübergehend einen Text; das echte HUD kommt mit
+  T26.
+- `scripts/game/game_controller.gd`: Der Steuermann, der Session, Brett
+  und Eingabe verbindet.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Start (`_start_partie()`):** Das Turtle-Layout wird über
+   `LayoutLoader` geladen, ein Zufalls-Seed per
+   `RandomNumberGenerator` gezogen und in die Konsole geschrieben
+   (Nachstellbarkeit). Danach startet die Session (`session.start(layout,
+   seed)`), das Brett landet über `BoardArea.set_board()` in der Ansicht,
+   und `GameEvents.game_started(layout_id, theme_id)` geht an die
+   Autoload-Listener.
+2. **Zeit:** `_process(delta)` ruft jeden Bild `session.tick(delta)` auf;
+   die Spielzeit zählt nur im Zustand PLAYING (Pause stoppt sie).
+3. **Eingabe:** `BoardArea.tile_clicked` ist direkt mit
+   `session.on_tile_clicked` verbunden – der Controller schreibt die
+   Klick-Regeln nicht selbst. Ungültige Klicks (blockierte Steine, Leere)
+   stören nichts, weil die Session sie einfach ignoriert.
+4. **Darstellung über Signale:** Die Session kennt die Ansicht nicht; der
+   Controller lauscht auf ihre Signale und übersetzt: `tile_selected` /
+   `tile_deselected` / `selection_invalid` setzen die
+   Hervorhebung (`TileView.VisualState.SELECTED`/`FREE`), `pair_removed`
+   lässt beide Views per Tween verblassen (`modulate:a` auf 0 innerhalb
+   von `GameConfig.ANIMATION_DURATION`) und danach werden die Views
+   ausgehängt und `refresh_free_states()` aufgerufen, `undo_done` hängt
+   die Views per `restore_tile_view()` wieder ein, `board_shuffled`
+   baut die `BoardView` komplett neu auf, `game_finished` wird als
+   `GameEvents.game_finished(result)` weitergereicht.
+
+### Manuell testen
+
+1. `& $env:GODOT_BIN --headless --path . res://scenes/game.tscn --quit-after 30`
+   darf ohne ERROR/WARNING laufen und die Seed-Nummer ausgeben.
+2. UI-Regel: Partie mit der Maus bis zum Sieg spielen, bei 1920x1080 und
+   3440x1440; ungültige Klicks (blockierte Steine, Klick ins Leere) dürfen
+   das Spiel nicht stören.
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Start-Layout (Stufe 1: turtle.json) | `scripts/game/game_controller.gd` (`LAYOUT_PFAD`) |
+| Dauer des Entfernen-Fades | `GameConfig.ANIMATION_DURATION` (`scripts/config/game_config.gd`) |
+| Klick-Regeln (was ein Klick bewirkt) | `scripts/logic/game_session.gd` – NICHT im Controller |
+| Aufbau der Spiel-Szene (Knoten, Skripte) | `scenes/game.tscn` |
+
+### Begriffe
+
+- **Verdrahten:** Die Bauteile (Session, Brett, Eingabe) werden über
+  Signale lose verbunden, statt dass eines alles direkt aufruft.
+- **Tween:** Eine Animation über die Zeit; hier senkt er die Deckkraft
+  (`modulate:a`) einer Stein-View auf 0, bevor sie ausgehängt wird.

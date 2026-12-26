@@ -65,7 +65,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T22 | BoardView: Steine aufbauen und positionieren | `docs/spec/phase_3_brett.md` |
 | `[x]` | T23 | BoardFit: Einpassen und Zentrieren | `docs/spec/phase_3_brett.md` |
 | `[x]` | T24 | TilePicker: Stein unter einem Brett-Punkt finden (reine Rechnung) | `docs/spec/phase_3_brett.md` |
-| `[ ]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |
+| `[x]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T26 | HUD im Spielbereich | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T27 | Tastatur- und Gamepad-Steuerung | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T28 | Skalierungstest Phase 3 | `docs/spec/phase_3_brett.md` |
