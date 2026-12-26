@@ -25,6 +25,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 |---|---|---|---|
 | Die Startfenstergröße ändern | `project.godot` | `window/size/viewport_width` / `viewport_height` | Standard 1920x1080 |
 | Das Verhalten bei breiten Fenstern ändern | `project.godot` | `window/stretch/aspect` | `expand` zeigt mehr Hintergrund |
+| Die Größe des Spielbereichs im Fenster ändern (kleiner/mittig mit Hintergrund rundherum) | `scripts/config/game_config.gd` | `FRAME_FILL_RATIO` | Seit K26; Anteil des größten 16:9-Rechtecks, gültig 0.5 bis 1.0 (1.0 = volle Größe) |
 | Die Regel ändern, wie der 16:9-Spielbereich berechnet wird | `scripts/view/frame_calculator.gd` | `compute_frame_rect()` | Zuerst Tests in `tests/test_frame_calculator.gd` anpassen |
 | Die Hintergrundfarben ändern | `scripts/ui/background_view.gd` | `_verlauf_erzeugen()` | Eigenes Bild: `assets/backgrounds/background.png` ablegen |
 | Die Fenstergrößen der Auflösungs-Testhilfe ändern | `scripts/debug/resolution_tester.gd` | `TEST_GROESSEN` | Testszene: `scenes/debug/scale_test.tscn`, Tasten F1–F7; seit T28 auch in der Spiel-Szene `scenes/game.tscn` (nur Debug-Build), Befunde: `docs/test_report.md` |

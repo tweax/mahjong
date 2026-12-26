@@ -12,6 +12,7 @@
 ##   - Steingröße: TILE_SIZE und CELL_SIZE (beide zusammen anpassen!)
 ##   - Wie lange ein Hinweis leuchtet: HINT_DURATION
 ##   - Fenster- und Spielfeldgröße: REFERENCE_SIZE (und project.godot)
+##   - Größe des Spielbereichs im Fenster: FRAME_FILL_RATIO (0.5 bis 1.0)
 ##   - Dauer der Animationen: ANIMATION_DURATION
 ##   - Mindest-Fenstergröße: MIN_WINDOW_SIZE
 ##   - Breite der HUD-Spalte im Spielbild: HUD_SPALTE_BREITE
@@ -31,6 +32,14 @@ extends RefCounted
 # Wirkung bei Änderung: Das gesamte Spielfeld wird größer oder kleiner;
 # project.godot (Fenstergröße) sollte im selben Zug angepasst werden.
 const REFERENCE_SIZE: Vector2 = Vector2(1920, 1080)
+
+# Anteil des größten möglichen 16:9-Rechtecks, den der Spielbereich nutzt.
+# 1.0 = volle Größe, kleiner = Hintergrund bleibt rundherum sichtbar.
+# Gültiger Bereich 0.5 bis 1.0; ungültige Werte werden auf diesen Bereich
+# begrenzt (siehe FrameCalculator.compute_frame_rect).
+# Wirkung bei Änderung: Der ganze Spielbereich (Brett, HUD, Menüs) wird
+# größer oder kleiner im Fenster; der Hintergrund bleibt rundherum sichtbar.
+const FRAME_FILL_RATIO := 0.85
 
 # Die kleinstmögliche Fenstergröße in Pixeln, ganze Zahlen (Vector2i).
 # Wirkung bei Änderung: Das Fenster kann später nicht kleiner werden als

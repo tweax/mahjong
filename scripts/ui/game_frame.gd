@@ -3,7 +3,7 @@
 ## Zweck: Der Spielbereich (GameFrame) des Spiels. Das Control setzt bei
 ##        jeder Größenänderung des Fensters seine Position und Größe auf
 ##        den Wert, den FrameCalculator berechnet: das größte 16:9-
-##        Rechteck im Fenster, zentriert. Alle Spielinhalte (Brett, HUD,
+##        Rechteck im Fenster, verkleinert um GameConfig.FRAME_FILL_RATIO und zentriert. Alle Spielinhalte (Brett, HUD,
 ##        Menüs) liegen als Kinder dieses Control und sind damit
 ##        unabhängig vom Seitenverhältnis des Fensters.
 ## Zusammenspiel: Liegt in jeder Szene als Kind der Wurzel (einem
@@ -16,6 +16,8 @@
 ##     den Test tests/test_frame_calculator.gd).
 ##   - Die Referenzgröße: GameConfig.REFERENCE_SIZE in
 ##     scripts/config/game_config.gd.
+##   - Wie groß der Spielbereich im Fenster ist: GameConfig.FRAME_FILL_RATIO
+##     (gleiche Datei, gültig 0.5 bis 1.0).
 ##   - Wie Kinder im Spielbereich angeordnet werden: in der jeweiligen
 ##     Szene, nicht in diesem Skript.
 ## Lernhinweise:
@@ -61,6 +63,6 @@ func _spielfeld_aktualisieren() -> void:
 	if eltern_knoten == null:
 		return
 	# Die Größe des Elternknotens ist die sichtbare Fenstergröße.
-	var spielfeld: Rect2 = FrameCalculator.compute_frame_rect(eltern_knoten.size, GameConfig.REFERENCE_SIZE)
+	var spielfeld: Rect2 = FrameCalculator.compute_frame_rect(eltern_knoten.size, GameConfig.REFERENCE_SIZE, GameConfig.FRAME_FILL_RATIO)
 	position = spielfeld.position
 	size = spielfeld.size

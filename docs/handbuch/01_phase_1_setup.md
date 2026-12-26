@@ -387,8 +387,16 @@ persönlich, die Statistik hört nur auf `GameEvents.game_finished`.
 ### Was wurde gebaut
 - `scripts/view/frame_calculator.gd`: die Rechenklasse `FrameCalculator`.
   Eine einzige statische Funktion `compute_frame_rect(fenster_groesse,
-  referenz_groesse)` rechnet das größte 16:9-Rechteck aus, das ins Fenster
-  passt, und zentriert es. Sie tut nur Mathematik, keine Grafik.
+  referenz_groesse, fill_ratio)` rechnet das größte 16:9-Rechteck aus, das
+  ins Fenster passt, verkleinert es optional um `fill_ratio` (K26) und
+  zentriert es. Sie tut nur Mathematik, keine Grafik.
+- Wo stelle ich die Größe des Spielbereichs ein? In
+  `scripts/config/game_config.gd`: `FRAME_FILL_RATIO` (seit K26, Startwert
+  0.85). Er sagt, wie viel Prozent des größten möglichen 16:9-Rechtecks der
+  Spielbereich nutzen darf: 1.0 = volle Größe wie früher, kleiner (z. B.
+  0.85) = der Spielbereich wird etwas kleiner und mittig gesetzt, der
+  Hintergrund bleibt rundherum sichtbar. Gültiger Bereich 0.5 bis 1.0;
+  ungültige Werte werden automatisch auf diesen Bereich begrenzt.
 - `scripts/ui/game_frame.gd`: das Control `GameFrame`. Es lauscht auf
   `resized` der Szenen-Wurzel und setzt bei jeder Fensteränderung Position
   und Größe auf das Ergebnis von `FrameCalculator`. Alle Spielinhalte
@@ -420,9 +428,10 @@ schwarze Balken (Ränder leer). Die Lösung dieses Projekts:
 1. Der Stretch Mode `expand` in `project.godot` vergrößert die sichtbare
    Fläche immer auf die echte Fenstergröße. Godot rechnet also nie selbst
    um, das Spiel sieht die ganze Fensterbreite.
-2. `GameFrame` rechnet selbst das größte 16:9-Rechteck im Fenster und
-   setzt sich zentriert hinein. Der Inhalt bleibt überall gleich groß und
-   unverzerrt.
+2. `GameFrame` rechnet selbst das größte 16:9-Rechteck im Fenster,
+   verkleinert es um `GameConfig.FRAME_FILL_RATIO` (seit K26: 0.85, also
+   85 Prozent) und setzt sich zentriert hinein. Der Inhalt bleibt überall
+   gleich groß und unverzerrt; der Hintergrund bleibt rundherum sichtbar.
 3. `BackgroundView` füllt den restlichen Rand (bei 21:9 links und rechts,
    bei 16:10 oben und unten) mit dem Hintergrund. Nie schwarze Balken.
 
@@ -431,7 +440,7 @@ schwarze Balken (Ränder leer). Die Lösung dieses Projekts:
    dimensioniert und loest ihr `resized`-Signal aus.
 2. `GameFrame._on_eltern_resized()` wird aufgerufen und rechnet mit
    `FrameCalculator.compute_frame_rect(fenster_groesse,
-   GameConfig.REFERENCE_SIZE)`.
+   GameConfig.REFERENCE_SIZE, GameConfig.FRAME_FILL_RATIO)`.
 3. Das Ergebnis ist ein `Rect2`: Position + Groesse des zentrierten
    16:9-Rechtecks. GameFrame setzt genau diese Werte.
 4. Der Hintergrund steht auf einer eigenen `CanvasLayer` (Ebene -1) des

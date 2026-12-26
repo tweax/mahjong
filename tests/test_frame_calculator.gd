@@ -2,7 +2,8 @@
 ##
 ## Zweck: Test für die Rechenklasse FrameCalculator (Aufgabe T08). Der
 ##        FrameCalculator berechnet den Spielbereich (GameFrame): das
-##        größte 16:9-Rechteck, das ins Fenster passt und zentriert wird.
+##        größte 16:9-Rechteck, optional verkleinert um fill_ratio (Korrektur K26),
+##        das ins Fenster passt und zentriert wird.
 ##        Diese Tests prüfen genau diese Regel mit Beispielen aus der
 ##        Spezifikation und mit Grenzen (ungültige Größen).
 ## Zusammenspiel: Der Test-Runner (tests/run_tests.gd) findet diese Datei
@@ -93,3 +94,52 @@ func test_grundregel_viele_groessen() -> void:
 		assert_true(ist_zentriert_x and ist_zentriert_y, "Spielfeld muss mittig liegen bei " + str(fenster_groesse))
 		var passt_ins_fenster: bool = spielfeld.size.x <= fenster_groesse.x + 0.01 and spielfeld.size.y <= fenster_groesse.y + 0.01
 		assert_true(passt_ins_fenster, "Spielfeld darf nicht groesser als das Fenster sein bei " + str(fenster_groesse))
+
+## Prüft (K26): Mit fill_ratio 1.0 bleibt alles wie bisher: Das größte
+## 16:9-Rechteck füllt das 16:9-Fenster 1920x1080 komplett aus.
+## Warum: Der Standardwert 1.0 darf das bisherige Verhalten nicht ändern.
+func test_fill_ratio_1_0_volle_groesse() -> void:
+	var spielfeld: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 1.0)
+	assert_true(spielfeld.is_equal_approx(Rect2(0, 0, 1920, 1080)), "Ratio 1.0 bei 1920x1080 muss Rect(0, 0, 1920, 1080) ergeben")
+
+## Prüft (K26): Ratio 0.85 verkleinert im 16:9-Fenster 1920x1080 auf
+## 1920*0.85 = 1632 breit und 1080*0.85 = 918 hoch, zentriert bei
+## x=(1920-1632)/2=144 und y=(1080-918)/2=81.
+## Warum: Der Entwickler will im Vollbild/großem Fenster etwas kleiner
+## spielen, mit dem Hintergrund rundherum sichtbar.
+func test_fill_ratio_0_85_in_16_9() -> void:
+	var spielfeld: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 0.85)
+	assert_true(spielfeld.is_equal_approx(Rect2(144, 81, 1632, 918)), "Ratio 0.85 bei 1920x1080 muss Rect(144, 81, 1632, 918) ergeben")
+
+## Prüft (K26): Im 21:9-Fenster (2520x1080) ist der Spielbereich mit
+## Ratio 0.85 genauso groß wie im 16:9-Fall (1632x918), nur der Versatz
+## ist größer: x=(2520-1632)/2=444, y=(1080-918)/2=81.
+## Warum: Breitere Fenster sollen nur mehr Hintergrund zeigen; die
+## Spielbereichsgröße bleibt unabhängig vom Seitenverhältnis des Fensters.
+func test_fill_ratio_0_85_in_21_9_gleiche_groesse_wie_16_9() -> void:
+	var spielfeld_21_9: Rect2 = FrameCalculator.compute_frame_rect(Vector2(2520, 1080), Vector2(1920, 1080), 0.85)
+	assert_true(spielfeld_21_9.is_equal_approx(Rect2(444, 81, 1632, 918)), "Ratio 0.85 bei 2520x1080 muss Rect(444, 81, 1632, 918) ergeben")
+	var spielfeld_16_9: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 0.85)
+	assert_true(spielfeld_21_9.size.is_equal_approx(spielfeld_16_9.size), "Die Größe muss in 21:9 identisch zu 16:9 sein (nur der Hintergrund wird breiter)")
+
+## Prüft (K26): Im höheren Fenster 16:10 (1920x1200) mit Ratio 0.85:
+## Das größte Rechteck ist 1920x1080, verkleinert 1632x918, zentriert bei
+## x=(1920-1632)/2=144 und y=(1200-918)/2=141.
+## Warum: Auch bei anderen Fensterseitenverhältnissen wird korrekt
+## verkleinert und zentriert.
+func test_fill_ratio_0_85_in_16_10() -> void:
+	var spielfeld: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1200), Vector2(1920, 1080), 0.85)
+	assert_true(spielfeld.is_equal_approx(Rect2(144, 141, 1632, 918)), "Ratio 0.85 bei 1920x1200 muss Rect(144, 141, 1632, 918) ergeben")
+
+## Prüft (K26): Ungültige fill_ratio-Werte werden begrenzt: 0.2 wird wie
+## 0.5 behandelt (960x540, zentriert bei x=480, y=270), 1.5 wird wie 1.0
+## behandelt (volles Fenster).
+## Warum: Ein Tippfehler in GameConfig.FRAME_FILL_RATIO darf den
+## Spielbereich nicht winzig oder größer als das größte Rechteck machen.
+func test_fill_ratio_wird_begrenzt() -> void:
+	var klein: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 0.2)
+	var grenze_unten: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 0.5)
+	assert_true(klein.is_equal_approx(grenze_unten), "Ratio 0.2 muss auf 0.5 begrenzt werden")
+	assert_true(klein.is_equal_approx(Rect2(480, 270, 960, 540)), "Begrenzte Ratio 0.5 bei 1920x1080 muss Rect(480, 270, 960, 540) ergeben")
+	var gross: Rect2 = FrameCalculator.compute_frame_rect(Vector2(1920, 1080), Vector2(1920, 1080), 1.5)
+	assert_true(gross.is_equal_approx(Rect2(0, 0, 1920, 1080)), "Ratio 1.5 muss auf 1.0 begrenzt werden (volles Fenster)")
