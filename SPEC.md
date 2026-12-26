@@ -151,7 +151,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K20 | BoardArea: Mausposition in Brettkoordinaten umrechnen und Signale senden (Vorrang vor T25) | T24 geteilt |
 | `[x]` | K21 | Änderungsleitfaden um T25-Einträge ergänzen | T25-Prüfung, Fund 1 |
 | `[x]` | K22 | Glossar-Eintrag für GameController ergänzen | T25-Prüfung, Fund 2 |
-| `[ ]` | K23 | Kopfkommentar in game_controller.gd berichtigen | T25-Prüfung, Fund 3 |
+| `[x]` | K23 | Kopfkommentar in game_controller.gd berichtigen | T25-Prüfung, Fund 3 |
 | `[ ]` | K24 | T25-Spielablauf manuell mit 1920x1080 und 3440x1440 prüfen | T25-Prüfung, Fund 4 |
 
 ## Arbeitsanweisung für den Act-Modus
