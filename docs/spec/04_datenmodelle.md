@@ -118,4 +118,13 @@ Liste von `{ id, name_key, desc_key, type, value }`. Typen: `wins_total` (value 
 Optional `assets/audio/music/music_ambient.wav` (ruhig, Loop).
 
 ## Eingabeaktionen (InputMap)
-`select` (Maus links, Enter, Gamepad A), `hint` (H, Gamepad Y), `undo` (U, Strg+Z, Gamepad X), `shuffle` (S), `pause` (P, Esc, Gamepad Start), `new_game` (N), `cursor_left/right/up/down` (Pfeile, WASD, D-Pad).
+- `select`: Enter, linke Maustaste, Gamepad A (Button 0).
+- `hint`: H, Gamepad Y (Button 3).
+- `undo`: U, Strg+Z, Gamepad X (Button 2). Strg+Z wird mit `keycode` statt `physical_keycode` eingetragen (deutsches Layout).
+- `shuffle`: S.
+- `show_all_pairs`: A.
+- `pause`: P, Esc, Gamepad Start (Button 6).
+- `new_game`: N.
+- `cursor_left/right/up/down`: Pfeiltasten und D-Pad.
+
+Hinweise: WASD entfällt (`S` und `A` würden mit `shuffle` und `show_all_pairs` kollidieren). Eine Aktion `menu` gibt es nicht.

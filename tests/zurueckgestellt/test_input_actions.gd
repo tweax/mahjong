@@ -1,5 +1,7 @@
 ## test_input_actions.gd
 ##
+## Zurückgestellt mit T27, wird mit T27 neu geschrieben und zurück nach tests/ verschoben.
+##
 ## Zweck: Prüft, dass project.godot (Aufgabe T56) die vier neuen
 ##        Eingabe-Aktionen enthält und jede Aktion mindestens eine
 ##        Tastatur- UND eine Gamepad-Taste hat:

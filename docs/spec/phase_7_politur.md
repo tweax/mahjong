@@ -3,7 +3,7 @@ In dieser Phase gibt es **keinen Steam-Code, kein GodotSteam, keine `steam_appid
 
 ### T48 – Politur: Animationen und Übergänge
 - **Ziel:** Das Spiel wirkt flüssig, ohne die Bedienung zu bremsen.
-- **Abhängigkeiten:** T38, T40
+- **Abhängigkeiten:** T27, T38, T40
 - **Dateien:** `scripts/view/tile_view.gd`, `scripts/game/game_controller.gd`, `scripts/config/game_config.gd`, `scripts/ui/*.gd` (je nach Bedarf)
 - **Schnittstelle:** Animationsdauern als Konstanten in `GameConfig` (max. 0.3 s). Stein entfernen (Ausblenden), ungültiger Zug (kurzes Schütteln), Menü-Übergang (Einblenden). Klicks werden während Animationen nie blockiert.
 - **Schritte:** 1. Je Effekt umsetzen. 2. Sounds prüfen. 3. Handbuch: Wie funktioniert ein Tween, wo stelle ich Dauern ein.

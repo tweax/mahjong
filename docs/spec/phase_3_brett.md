@@ -110,7 +110,11 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Test für `find_next`. 2. Cursor. 3. InputMap.
 - **Akzeptanzkriterien:** Cursor springt nur auf freie Steine, alle Richtungen funktionieren, Auswahl und Hotkeys auch per Gamepad. AK-STD.
 - **Teststrategie:** Automatisch für `find_next`, manuell mit Tastatur (und Gamepad, falls vorhanden).
-- **Status:** `[ ]`
+- **Status:** `[zurückgestellt]` – wird vor T48 nachgeholt.
+  - **Grund:** Bewusst zurückgestellt und später nachgeholt; alle übrigen Aufgaben bleiben davon unberührt.
+  - **Stand:** Es gibt keine uncommitteten T27-Dateien (kein Stash nötig). Teilweise Arbeit liegt bereits committet in Commit `d1d39bf` (dort irrtümlich als "T53" beschriftet): der `[input]`-Abschnitt in `project.godot` mit den Aktionen `undo`, `hint`, `pause` und `menu` (alte Spec, enthält das nicht mehr vorgesehene `menu`) sowie `tests/test_input_actions.gd`. `scripts/view/board_cursor.gd` und `tests/test_board_cursor.gd` existieren (noch) nicht.
+  - `tests/test_input_actions.gd` prüfte die alte Spec und war im Test-Runner fehlerhaft; es wurde mit `git mv` nach `tests/zurueckgestellt/test_input_actions.gd` verschoben (der Runner liest nur Dateien direkt in `tests/`) und wird mit T27 neu geschrieben und zurück verschoben.
+  - **Bei der Wiederaufnahme:** Die Tastenbelegung richtet sich nach der korrigierten Spec in `docs/spec/04_datenmodelle.md` ("Eingabeaktionen"): kein WASD, keine Aktion `menu`, `show_all_pairs` auf `A`, `Strg+Z` mit `keycode`. Der committete `[input]`-Abschnitt in `project.godot` muss entsprechend korrigiert werden.
 
 ### T28 – Skalierungstest Phase 3
 - **Ziel:** Brett, HUD und Hintergrund in allen Seitenverhältnissen prüfen und beheben.

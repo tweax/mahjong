@@ -67,7 +67,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T24 | TilePicker: Stein unter einem Brett-Punkt finden (reine Rechnung) | `docs/spec/phase_3_brett.md` |
 | `[x]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |
 | `[x]` | T26 | HUD im Spielbereich | `docs/spec/phase_3_brett.md` |
-| `[ ]` | T27 | Tastatur- und Gamepad-Steuerung | `docs/spec/phase_3_brett.md` |
+| `[zurückgestellt]` | T27 | Tastatur- und Gamepad-Steuerung | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T28 | Skalierungstest Phase 3 | `docs/spec/phase_3_brett.md` |
 
 ### Phase 4 – Theme-System
@@ -169,5 +169,6 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 11. **Sensible Daten nie veröffentlichen:** keine Passwörter, Tokens, Schlüssel, Steam-Zugangsdaten, MCP-/Cline-Einstellungen, persönlichen Daten oder absoluten Benutzerpfade in Dateien, Logs oder Commits. Nie nach Zugangsdaten fragen. Bei einem Fund: stoppen und mich informieren.
 12. **Keine chinesischen Zeichen** in Code, Kommentaren, Dateinamen oder UI-Texten.
 13. **Abschlussmeldung:** in höchstens 5 Zeilen: was gebaut wurde, Teststand, Commit-Hash, Besonderheiten oder Fragen. Bei Unklarheiten vorher nachfragen statt raten.
+14. **Zurückgestellte Aufgaben:** Zurückgestellte reguläre Aufgaben (`[zurückgestellt]`, z. B. T27) werden übersprungen, bis alle anderen offenen Aufgaben bis T47 erledigt sind. Danach werden sie als nächste Aufgabe nachgeholt, noch vor T48. T54 darf erst starten, wenn keine zurückgestellte Aufgabe mehr offen ist.
 
 Startsatz je Aufgabe (frischer Chat): *Lies SPEC.md, docs/spec/03_konventionen.md und docs/spec/06_git_und_sicherheit.md. Bearbeite ausschließlich Aufgabe T05. Lies dafür nur die zugehörige Phasendatei und die Dateien der Abhängigkeiten. Halte dich an die Arbeitsanweisung in SPEC.md.*
