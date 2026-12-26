@@ -45,6 +45,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Eine neue Szene ergänzen | `scenes/` + `autoload/scene_router.gd` | neue `SCENE_PATH_...` + `go_to_...`-Funktion | Nach dem Muster der vorhandenen Szenen |
 | Die Texte der Platzhalter ändern | `scenes/*.tscn` | Label-/Button-Text | Nur Anzeige, keine Logik |
 | Ändern, welche Szene beim Start erscheint | `project.godot` | `run/main_scene` | Standard: `res://scenes/main_menu.tscn` |
+| Den Spielablauf ändern (was beim Start oder einer neuen Partie passiert) | `scripts/game/game_controller.gd` | `_starte_neues_spiel()`, Konstante `LAYOUT_PFAD` | Seit T25; lädt das Layout, zieht den Zufalls-Seed und startet die Session. Die Klick-Regeln selbst: `scripts/logic/game_session.gd` |
+| Eine Ereignis-zu-UI-Verbindung ergänzen oder ändern (was bei einem Signal der Session passiert) | `scripts/game/game_controller.gd` | `_ready()` und die `_on_...`-Handler, z. B. `_on_stein_gewaehlt()`, `_on_paar_entfernt()` | Seit T25; Querverweis auf `autoload/game_events.gd` für die Spielereignisse (`game_started`, `game_finished`) |
 
 ## Log und Ereignisse (Autoloads)
 
