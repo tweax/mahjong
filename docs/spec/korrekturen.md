@@ -295,7 +295,7 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Schritte:** 1. Das Spiel per GUI starten (`& $env:GODOT_BIN --path .`) und mit 1920x1080 sowie 3440x1440 prüfen: Hauptmenü → „Einstellungen" → „Zurück"; „Neue Partie" startet eine Partie; ein Klick auf zwei freie, zusammenpassende Steine entfernt sie (Zähler +1); Hinweis, Undo und Mischen funktionieren in der Spiel-Szene; bei Sieg und Festfahren greifen Undos/Mischen/Aufgeben. 2. Das Ergebnis als Notiz im Status von K24 festhalten (bestanden oder gefundene Fehler).
 - **Akzeptanzkriterien:** Alle Punkte sind mit beiden Auflösungen geprüft und bestanden, ODER die gefundenen Fehler sind als neue Korrekturaufgaben erfasst. Der komplette Testlauf meldet weiter BESTANDEN (inkl. Secret-Scan). AK-STD.
 - **Teststrategie:** Manuelle Prüfung per GUI-Start in beiden Auflösungen; danach kompletter Testlauf und Secret-Scan.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Die manuelle Prüfung wurde vom Entwickler per GUI-Start durchgeführt (der Agent kann keine Maus-Klicks in einem echtem Fenster ausführen) und am 26.12.2026 bestätigt: Alle Punkte bestanden in beiden Auflösungen (1920x1080 und 3440x1440): Navigation Hauptmenue → Einstellungen → Zurueck; "Neue Partie" startet eine Partie; ein Klick auf zwei freie, zusammenpassende Steine entfernt sie (Zaehler +1); Hinweis, Undo und Mischen funktionieren in der Spiel-Szene; bei Sieg und Festfahren greifen Undos/Mischen/Aufgeben. Keine Fehler gefunden, daher keine neuen Korrekturaufgaben noetig. Der komplette Testlauf und Secret-Scan wurden danach erneut ausgefuehrt und melden BESTANDEN.
 
 ### K25 – HUD links anordnen und Mausklicks auf das Brett wieder frei geben
 - **Quelle:** Spieltest T26 durch den Entwickler
