@@ -64,7 +64,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T21 | TileView (Szene und Zustände) | `docs/spec/phase_3_brett.md` |
 | `[x]` | T22 | BoardView: Steine aufbauen und positionieren | `docs/spec/phase_3_brett.md` |
 | `[x]` | T23 | BoardFit: Einpassen und Zentrieren | `docs/spec/phase_3_brett.md` |
-| `[ ]` | T24 | Mauseingabe: Stein unter dem Mauszeiger | `docs/spec/phase_3_brett.md` |
+| `[ ]` | T24 | TilePicker: Stein unter einem Brett-Punkt finden (reine Rechnung) | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T26 | HUD im Spielbereich | `docs/spec/phase_3_brett.md` |
 | `[ ]` | T27 | Tastatur- und Gamepad-Steuerung | `docs/spec/phase_3_brett.md` |
@@ -148,6 +148,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K17 | Glossar-Einträge für T23 ergänzen | T23-Prüfung, Fund 5 |
 | `[x]` | K18 | Änderungsleitfaden um T23-Einträge ergänzen | T23-Prüfung, Fund 6 |
 | `[x]` | K19 | BoardArea in der Schichten-Liste von 05_architektur.md ergänzen | T23-Prüfung, Fund 7 |
+| `[ ]` | K20 | BoardArea: Mausposition in Brettkoordinaten umrechnen und Signale senden (Vorrang vor T25) | T24 geteilt |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.

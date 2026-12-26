@@ -34,15 +34,22 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Status:** `[x]`
 - **Erledigt (Hinweise):** `BoardFit.compute()` liefert `{"scale": float, "offset": Vector2}`: einheitliche Skalierung (kleinere der beiden Achsen-Skalen gewinnt, multiplikativ `fill_ratio` über `GameConfig.BOARD_FILL_RATIO = 0.95`), zentrierter Versatz, bei ungültigen Größen sicher `{0.0, (0,0)}`. `BoardArea` füllt per `PRESET_FULL_RECT` den GameFrame, lauscht auf das `resized`-Signal der eigenen Fläche (eigene Größe = GameFrame-Größe, nie Fenstergröße) und wendet Position + Skalierung auf die `BoardView` an; `set_board()`/`get_board_view()` bereiten T24/T25 vor. Der Akzeptanzkriterium-Test vergleicht `compute` über `FrameCalculator.compute_frame_rect()` für 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) – identisches Ergebnis – sowie 1280x720 und 1920x1200 (16:10) auf Passen, Zentrierung und unverzerrt. Hinweis: Nach Anlegen neuer `class_name`-Dateien muss einmal `--headless --import` laufen, sonst findet der Test-Runner die globale Klasse nicht. 5 neue Tests in `tests/test_board_fit.gd`, alle 118 Tests grün, Secret-Scan bestanden. Doku: neuer Abschnitt T23 in `docs/handbuch/03_phase_3_darstellung.md`.
 
-### T24 – Mauseingabe: Stein unter dem Mauszeiger
-- **Ziel:** Klick und Hover auf den obersten Stein unter dem Zeiger.
+### T24 – TilePicker: Stein unter einem Brett-Punkt finden (reine Rechnung)
+- **Ziel:** Reine Berechnung: den obersten, nicht entfernten Stein finden, der an einem gegebenen Brett-Punkt liegt. Keine Nodes, keine Eingabe – die Umrechnung der Mausposition mit Skala und Offset in Brettkoordinaten ist Aufgabe K20 (siehe `docs/spec/korrekturen.md`).
 - **Abhängigkeiten:** T23
-- **Dateien:** `scripts/view/tile_picker.gd`, `scripts/view/board_area.gd` (ändern), `tests/test_tile_picker.gd`
-- **Schnittstelle:** `TilePicker`: `static func pick(board: Board, board_point: Vector2) -> Tile` (nicht entfernte Steine, höchste Ebene zuerst, Rechteck aus `BoardGeometry`; null wenn keiner). `BoardArea`: Signale `tile_clicked(tile: Tile)`, `tile_hovered(tile: Tile)`, wandelt Mausposition mit Skala/Offset in Brettkoordinaten um.
-- **Schritte:** 1. Test. 2. Picker. 3. Eingabe verdrahten.
-- **Akzeptanzkriterien:** Bei überlappenden Steinen wird der obere gewählt. Treffer stimmen bei Skalierung 1.0 und 0.5. Klick neben das Brett gibt nichts zurück. AK-STD.
-- **Teststrategie:** Automatisch für `pick`, manuell für die Maus.
+- **Dateien:** `scripts/view/tile_picker.gd`, `tests/test_tile_picker.gd`
+- **Schnittstelle:** `TilePicker`: `static func pick(board: Board, board_point: Vector2) -> Tile` – nur nicht entfernte Steine, von der höchsten Ebene abwärts geprüft, Trefferfläche ist das Rechteck aus `BoardGeometry.tile_position()` mit Größe `GameConfig.TILE_SIZE` (128x176); `null`, wenn kein Stein getroffen wird. `board_point` ist immer in Brett-Pixeln; `TilePicker` kennt keine Skala und keinen Versatz.
+- **Zahlenbeispiel:** Ein kleines Brett mit drei Steinen (ohne Versatz gerechnet):
+  - Stein A (x=4, y=2, Ebene 0): Position (4*64, 2*88) = (256, 176), Rechteck (256, 176) bis (384, 352).
+  - Stein B (x=4, y=2, Ebene 1): Position (256-8, 176-8) = (248, 168), Rechteck (248, 168) bis (376, 344). B liegt über A.
+  - Stein C: bereits entfernt und wird ignoriert.
+  - `pick(board, Vector2(300, 250))`: (300, 250) liegt in beiden Rechtecken A und B → Rückgabe **B** (höhere Ebene gewinnt).
+  - `pick(board, Vector2(400, 250))` und `pick(board, Vector2(-10, 100))`: außerhalb aller Rechtecke → Rückgabe `null`.
+- **Schritte:** 1. Test. 2. Picker.
+- **Akzeptanzkriterien:** Bei überlappenden Steinen wird der obere gewählt. Entfernte Steine werden nie gefunden. Klicks neben dem oder über das Brett geben `null` zurück. Skalierung 1.0 und 0.5: Der Test rechnet denselben sichtbaren Klickpunkt mit beiden Skalierungen (inklusive Versatz) in Brettkoordinaten um und prüft, dass `pick` in beiden Fällen denselben Stein liefert – Beispiel aus dem Zahlenbeispiel oben: Skala 1.0, Versatz (0, 0): Bildschirm (300, 250) → Brett (300, 250); Skala 0.5, Versatz (160, 90): Bildschirm (310, 215) → Brett ((310-160)/0.5, (215-90)/0.5) = (300, 250); beide Male wird B gefunden. AK-STD.
+- **Teststrategie:** Automatisch für `pick` (der Maus-Teil läuft manuell in K20).
 - **Status:** `[ ]`
+- **Notiz (Aufgabe geteilt):** T24 wurde in zwei Teile geteilt. Hier bleibt nur der reine Rechenteil (`TilePicker.pick` mit `tests/test_tile_picker.gd`). Der Rest – Umrechnung der Mausposition mit Skala und Offset in Brettkoordinaten sowie die Signale `tile_clicked` und `tile_hovered` in `BoardArea` – ist die Korrekturaufgabe **K20** (`docs/spec/korrekturen.md`), die Vorrang vor T25 hat.
 
 ### T25 – Game-Szene verdrahten
 - **Ziel:** Spielbare Partie: Session, Brett und Eingabe verbunden.
