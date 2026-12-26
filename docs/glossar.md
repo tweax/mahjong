@@ -151,7 +151,10 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
 - **Auflösungs-Testhilfe:** `scripts/debug/resolution_tester.gd` mit der
   Testszene `scenes/debug/scale_test.tscn`. Nur im Debug-Build; die Tasten
   F1 bis F7 setzen sieben Fenstergroessen, um das Verhalten bei
-  verschiedenen Seitenverhältnissen zu prüfen.
+  verschiedenen Seitenverhältnissen zu prüfen. Seit T28 hängt die Hilfe
+  auch an der Spiel-Szene `scenes/game.tscn` (Debug-Builds), damit sich
+  das echte Spiel direkt durchschalten lässt; Befunde kommen in
+  `docs/test_report.md`.
 - **Seed (Startwert):** Der Startwert eines Zufallszahlen-Generators
   (`RandomNumberGenerator`). Derselbe Seed erzeugt immer dieselbe
   Zahlenfolge. Seit T11 benutzt, damit ein gemischtes Steinset bei

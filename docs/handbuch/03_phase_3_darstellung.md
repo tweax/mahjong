@@ -517,3 +517,58 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
   Rand des GameFrames (nicht des Fensters), Buttons untereinander, Zeit
   und Reststeine oben. Es überdeckt das Brett nicht; alle Steine sind
   ohne Klick-Weiterleitung anklickbar.
+
+## T28 – Skalierungstest Phase 3
+
+### Was wurde gebaut
+
+- `docs/test_report.md`: Die Testbericht-Datei für manuelle Befunde. Der
+  Abschnitt T28 enthält die Tabelle mit den sieben Fenstergrößen (F1 bis
+  F7); die Spalten "Befund" füllt der Entwickler nach der manuellen
+  Prüfung ein.
+- `scenes/game.tscn` (geändert): Der Knoten `ResolutionTester` hängt jetzt
+  auch an der Spiel-Szene. Damit lässt sich das ECHTE Spiel (echtes Brett,
+  echtes HUD) mit F1 bis F7 durch die sieben Fenstergrößen schalten.
+- `scripts/debug/resolution_tester.gd` (nur Kopfkommentar): vermerkt die
+  Einbindung in der Spiel-Szene. Die Tasten-Logik selbst ist unverändert;
+  der Debug-Build-Schutz (`OS.is_debug_build()`) war schon vorher drin.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Sieben Fenstergrößen:** F1 = 1280x720, F2 = 1920x1080 (Referenz),
+   F3 = 1920x1200, F4 = 2560x1080, F5 = 3440x1440, F6 = 3840x2160 (4K),
+   F7 = 3840x1080 (32:9). Die Liste steht in `TEST_GROESSEN`.
+2. **Was zu prüfen ist (pro Größe):** Das Brett bleibt unverzerrt,
+   zentriert und vollständig sichtbar; die Steine bleiben anklickbar; bei
+   den breiten Formaten (F4, F5, F7) sind Brett und HUD gleich groß und
+   an der gleichen Position wie bei 16:9 mit gleicher Höhe – das breitere
+   Fenster zeigt nur mehr Hintergrund.
+3. **Warum das rechnerisch schon abgesichert ist:** Die Rechnung dahinter
+   decken `tests/test_frame_calculator.gd` (Spielbereich bei sieben
+   Fenstergrößen) und `tests/test_board_fit.gd` (Skalierung/Zentrierung)
+   automatisch ab. Der manuelle Teil prüft, was nur im echten Fenster
+   sichtbar/klickbar ist.
+4. **Befunde:** Ergebnisse kommen in die Tabelle in `docs/test_report.md`.
+
+### Manuell testen
+
+1. `& $env:GODOT_BIN --path . res://scenes/game.tscn` starten (ECHTES
+   Fenster, nicht Headless) und mit F1 bis F7 durchschalten.
+2. Pro Größe die Prüfspalten in `docs/test_report.md` abhaken und den
+   Befund eintragen.
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Eine Fenstergröße ändern oder ergänzen | `scripts/debug/resolution_tester.gd` (`TEST_GROESSEN`) |
+| Die Prüfspalten der manuellen Prüfung | `docs/test_report.md` (Tabelle T28) |
+| Die Einpass-Rechnung hinter den Prüfspalten | `scripts/view/board_fit.gd` bzw. `scripts/view/frame_calculator.gd` – ZUERST die Tests anpassen! |
+
+### Begriffe
+
+- **Testbericht:** Die Datei `docs/test_report.md`, in der manuelle
+  Prüfbefunde gesammelt werden; automatische Läufe macht der Test-Runner.
+- **Debug-Build-Schutz:** Der ResolutionTester reagiert nur, wenn
+  `OS.is_debug_build()` true ist – im Release-Spiel können die Spieler die
+  Fenstergröße nicht verstellen.

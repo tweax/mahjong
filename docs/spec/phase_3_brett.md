@@ -124,4 +124,8 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Spiel mit F1-F7 durchschalten. 2. Befunde in `docs/test_report.md` notieren. 3. Fehler beheben.
 - **Akzeptanzkriterien:** In 1280x720, 1920x1080, 1920x1200, 2560x1080, 3440x1440, 3840x2160, 3840x1080: Brett unverzerrt, zentriert, vollständig sichtbar, Steine klickbar. **In 21:9 und 32:9 sind Brett und HUD genauso groß und liegen an derselben Stelle wie in 16:9 mit gleicher Höhe, nur der Hintergrund ist breiter.** AK-STD.
 - **Teststrategie:** Manuell, Tabelle ausfüllen.
-- **Status:** `[ ]`
+- **Status:** `[x]` – Testbericht `docs/test_report.md` angelegt; der
+  ResolutionTester hängt seitdem auch an `scenes/game.tscn` (nur
+  Debug-Build), damit sich das echte Spiel mit F1–F7 durchschalten lässt.
+  Manuelle Prüfung in allen sieben Größen durchgeführt und vom Entwickler
+  bestätigt: keine Fehler, nichts zu beheben.

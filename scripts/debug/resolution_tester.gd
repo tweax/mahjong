@@ -7,8 +7,9 @@
 ##        Debug-Version des Spiels, damit Spieler damit nichts kaputt
 ##        machen können.
 ## Zusammenspiel: Liegt als Kind in der Testszene scenes/debug/
-##        scale_test.tscn (nicht im Hauptspiel verdrahtet). Ändert die
-##        Größe über get_window().size der Haupt-Fenster-Root.
+##        scale_test.tscn und seit T28 auch an der Spiel-Szene
+##        scenes/game.tscn. Ändert die Größe über get_window().size der
+##        Haupt-Fenster-Root.
 ## Wo ändere ich was?:
 ##   - Auflösungen oder Tasten: das Array TEST_GROESSEN unten.
 ## Lernhinweise:

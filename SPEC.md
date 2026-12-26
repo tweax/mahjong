@@ -68,7 +68,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T25 | Game-Szene verdrahten | `docs/spec/phase_3_brett.md` |
 | `[x]` | T26 | HUD im Spielbereich | `docs/spec/phase_3_brett.md` |
 | `[zurückgestellt]` | T27 | Tastatur- und Gamepad-Steuerung | `docs/spec/phase_3_brett.md` |
-| `[ ]` | T28 | Skalierungstest Phase 3 | `docs/spec/phase_3_brett.md` |
+| `[x]` | T28 | Skalierungstest Phase 3 | `docs/spec/phase_3_brett.md` |
 
 ### Phase 4 – Theme-System
 | Status | ID | Titel | Datei |
