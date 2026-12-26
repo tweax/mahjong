@@ -250,8 +250,11 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   die Brett-Fläche im GameFrame. Sie füllt den GameFrame über Anker
   (`PRESET_FULL_RECT`), enthält die `BoardView` und wendet das
   `BoardFit`-Ergebnis (Versatz und einheitliche Skalierung) bei jeder
-  Größenänderung (`resized`-Signal) neu an. Ab T25 liegt sie in der
-  Game-Szene.
+  Größenänderung (`resized`-Signal) neu an. Seit K20 rechnet sie
+  Mauspositionen mit Skala/Versatz in Brettkoordinaten zurück
+  (`zu_brettkoordinaten()`), findet den Stein mit `TilePicker.pick()`
+  und meldet ihn über die Signale `tile_clicked` bzw. `tile_hovered`.
+  Ab T25 liegt sie in der Game-Szene.
 - **Einheitliche Skalierung / zentrierter Versatz:** Die beiden Teile der
   Einpass-Regel seit T23 (`BoardFit.compute()`). Einheitlich bedeutet:
   EINE Skalierung für Breite und Höhe, die kleinere der beiden

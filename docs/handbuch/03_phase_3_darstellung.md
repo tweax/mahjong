@@ -243,7 +243,7 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
   Bretts, Skalierung/Versatz, die Rechteck-Grenzenregel und leere Bretter.
 - Hinweis: Der Maus-Teil (Umrechnung der Bildschirm-Koordinaten mit
   Skala/Versatz der `BoardArea`, Signale `tile_clicked`/`tile_hovered`)
-  ist die Korrekturaufgabe **K20** (`docs/spec/korrekturen.md`).
+  war die Korrekturaufgabe **K20** – erledigt, siehe Abschnitt K20 unten.
 
 ### So funktioniert es (Schritt für Schritt)
 
@@ -262,7 +262,8 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
    übersprungen und können nie getroffen werden.
 5. **Keine Eingabe, keine Nodes:** `pick()` bekommt den Punkt bereits in
    Brett-Pixeln. Die Umrechnung der Bildschirm-Position (Skala/Versatz
-   aus der `BoardArea`) macht der Aufrufer – das ist K20.
+   aus der `BoardArea`) macht der Aufrufer – das ist Aufgabe K20
+   (Abschnitt unten).
 
 ### Zahlenbeispiel (aus dem Spec)
 
@@ -290,7 +291,7 @@ Stapel A (z = 0), B (z = 1), C (z = 2, entfernt) auf Rasterposition (4, 2):
 | Die Treffer-Regel selbst | `scripts/view/tile_picker.gd` (`pick()`); ZUERST den Test `tests/test_tile_picker.gd` anpassen! |
 | Steingröße der Treffer-Rechtecke | `GameConfig.TILE_SIZE` in `scripts/config/game_config.gd` |
 | Lage oben links der Rechtecke | `BoardGeometry.tile_position()` in `scripts/view/board_geometry.gd` |
-| Maus-Umrechnung (Bildschirm → Brett) | Korrekturaufgabe K20 (`docs/spec/korrekturen.md`) |
+| Maus-Umrechnung (Bildschirm → Brett) | `scripts/view/board_area.gd` (`zu_brettkoordinaten()`), siehe Abschnitt K20 unten |
 
 ### Begriffe
 
@@ -298,3 +299,72 @@ Stapel A (z = 0), B (z = 1), C (z = 2, entfernt) auf Rasterposition (4, 2):
   Treffer für einen Stein zählt.
 - **Reine Rechnung:** Funktionen, die nur rechnen und weder Spielzustand
   noch Oberfläche anfassen (keine Nodes, keine Signale).
+
+## K20 – BoardArea: Mausposition in Brettkoordinaten umrechnen und Signale senden
+
+### Was wurde gebaut
+
+- `scripts/view/board_area.gd` (geändert): Die zwei Signale
+  `tile_clicked(tile)` und `tile_hovered(tile)`, der Godot-Handler
+  `_gui_input()` für Linksklicks und Mausbewegungen sowie die statische
+  Funktion `zu_brettkoordinaten(maus_position, versatz, skalierung)`.
+- `tests/test_board_area.gd`: Vier automatische Tests für die
+  Umrechnung – die Zahlenbeispiele aus dem Spec (Skala 1.0 ohne Versatz,
+  Skala 0.5 mit Versatz (160, 90)), ein Klick daneben und der Schutz vor
+  Division durch 0 (Skalierung 0.0).
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Ereignisse:** `_gui_input()` bekommt alle Maus-Ereignisse der
+   Fläche; `event.position` ist schon relativ zum eigenen Ursprung. Die
+   Stein-Views sind Mausklick-ignoriert (`MOUSE_FILTER_IGNORE`), deshalb
+   kommt der Klick hierher und nicht in eine `TileView`.
+2. **Umrechnung:** `zu_brettkoordinaten()` rechnet
+   `brett_punkt = (maus_position - versatz) / skalierung`, mit Versatz
+   und Skalierung genau aus dem `BoardFit`-Ergebnis (das steht auf der
+   `BoardView`). Bei Skalierung 0 (z. B. leeres Brett) kommt sicher
+   `Vector2.ZERO` zurück, nie eine Division durch 0.
+3. **Treffer suchen:** `TilePicker.pick(_board, brett_punkt)` findet den
+   Stein (bei Stapeln den obersten); entfernte Steine zählen nie mit.
+4. **Signale:** Bei Linksklick wird `tile_clicked` gesendet, bei der
+   Mausbewegung `tile_hovered` – jeweils nur bei Treffer. Klicks ins
+   Leere und Hovers über freiem Brett senden kein Signal. `tile_hovered`
+   feuert nur beim Wechsel auf einen anderen Stein, nicht bei jeder
+   Mausbewegung (Merk-Variable `_hover_stein`).
+5. **Brett-Merkmal:** `set_board()` merkt das Brett zusätzlich in
+   `_board`, damit die Klick-Erkennung ohne die `BoardView` zu fragen
+   rechnen kann; ohne Brett (`_board == null`) passiert nichts.
+
+### Zahlenbeispiel (aus dem Spec)
+
+Einpass-Ergebnis: Skalierung 0.5, Versatz (160, 90). Maus auf
+(310, 215) → Brettkoordinaten ((310 − 160) / 0.5, (215 − 90) / 0.5) =
+(300, 250). Laut T24-Zahlenbeispiel liegt (300, 250) in den Rechtecken
+der Steine A (Ebene 0) und B (Ebene 1) → `pick` liefert **B** →
+`tile_clicked(B)` bzw. `tile_hovered(B)`. Ein Klick auf (50, 50) rechnet
+auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
+
+### Manuell testen
+
+1. Test-Runner ausführen: `& $env:GODOT_BIN --headless --path . -s
+   res://tests/run_tests.gd` – alle Tests inklusive `test_board_area.gd`
+   müssen grün sein.
+2. UI-Regel: in der Spiel-Szene (sobald T25 sie verdrahtet) mit 1920x1080
+   und 3440x1440 prüfen: Klick auf einen Stein meldet genau diesen Stein,
+   Klicks daneben nichts; das Einpass-Ergebnis ist in beiden Fenstern
+   identisch (die `BoardArea` misst immer ihre eigene Größe).
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Die Umrechnungs-Regel (Maus → Brett) | `scripts/view/board_area.gd` (`zu_brettkoordinaten()`); ZUERST den Test `tests/test_board_area.gd` anpassen! |
+| Was bei Klick/Hover passiert (Signale) | `scripts/view/board_area.gd` (`_klick_verarbeiten()`, `_hover_verarbeiten()`) |
+| Die Treffer-Regel (welcher Stein gewinnt) | `scripts/view/tile_picker.gd` (`pick()`); Test `tests/test_tile_picker.gd` |
+| Skala/Versatz der Umrechnung | entsteht in `BoardFit.compute()` (`scripts/view/board_fit.gd`) und steht auf der `BoardView` |
+
+### Begriffe
+
+- **Brettkoordinaten:** Pixelpositionen im unskalierten, unverschobenen
+  Brett (das Koordinatensystem, in dem `BoardGeometry` rechnet).
+- **Hover:** Die Maus ohne Klick über einem Objekt bewegen.

@@ -34,6 +34,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Puls-Geschwindigkeit des Hinweises ändern | `scripts/view/tile_view.gd` | `DAUER_HINWEIS_PULS` | Seit T21; Wert in Sekunden pro Halbschritt |
 | Die Einpass-Regel ändern (wie das Brett skaliert und zentriert wird) | `scripts/view/board_fit.gd` | `compute()`, `_einheitliche_skalierung()`, `_zentrierter_versatz()` | Seit T23; ZUERST Tests in `tests/test_board_fit.gd` anpassen. Wie viel Prozent gefüllt wird: `GameConfig.BOARD_FILL_RATIO` |
 | Ändern, wo das Einpass-Ergebnis am Brett angewendet wird | `scripts/view/board_area.gd` | `_on_selbst_resized()`, `_brett_einpassen()` | Seit T23; `BoardArea` füllt den GameFrame (`PRESET_FULL_RECT`) und enthält die `BoardView` |
+| Die Klick-/Hover-Erkennung auf dem Brett ändern (Maus → Stein) | `scripts/view/board_area.gd` | `zu_brettkoordinaten()`, `_gui_input()`, `_klick_verarbeiten()`, `_hover_verarbeiten()` | Seit K20; ZUERST Tests in `tests/test_board_area.gd` anpassen. Die Treffer-Regel selbst: `scripts/view/tile_picker.gd` |
 
 ## Szenen und Navigation
 
