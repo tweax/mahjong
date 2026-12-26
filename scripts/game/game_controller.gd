@@ -49,6 +49,10 @@ var _session: GameSession = GameSession.new()
 ## @onready: wird gesetzt, sobald die Szene fertig geladen ist.
 @onready var _brett_flaeche: BoardArea = $GameFrame/BoardArea
 
+## Das HUD der Szene (T26): Zeit, Rest-Steine und die sechs Knöpfe.
+## Der Controller schickt ihm die Werte und führt seine Signale aus.
+@onready var _hud: Hud = $GameFrame/Hud
+
 ## Der Zufalls-Generator für den Start-Seed. Time.get_unix_time_from_system()
 ## liefert zu jedem Startzeitpunkt eine andere Zahl - so bekommt jede
 ## Partie ein neues, aber nachstellbares Brett (die Seed-Nummer wird in
@@ -79,7 +83,17 @@ func _ready() -> void:
 	_session.board_shuffled.connect(_on_brett_gemischt)
 	_session.game_finished.connect(_on_spiel_beendet)
 
-	# Schritt 3: Das erste Spiel starten.
+	# Schritt 3: Die sechs Knöpfe des HUDs mit den echten Aktionen
+	# verbinden (T26). Das HUD weiß nichts über das Spiel; hier steht
+	# die ganze Verdrahtung. Pause ist ein Umschalter (siehe Handler).
+	_hud.menu_pressed.connect(SceneRouter.go_to_main_menu)
+	_hud.new_game_pressed.connect(_starte_neues_spiel)
+	_hud.hint_pressed.connect(_session.request_hint)
+	_hud.undo_pressed.connect(_session.undo)
+	_hud.shuffle_pressed.connect(_session.shuffle)
+	_hud.pause_pressed.connect(_on_pause_gedrueckt)
+
+	# Schritt 4: Das erste Spiel starten.
 	_starte_neues_spiel()
 
 
@@ -105,6 +119,7 @@ func _starte_neues_spiel() -> void:
 	# und Zustand zurück) und die Steine in der Brett-Fläche aufbauen.
 	_session.start(layout, start_seed)
 	_brett_flaeche.set_board(_session.board)
+	_gewaehlter_stein = null
 
 	# Schritt 4: Das Spielereignis senden. Empfänger (Statistik, später
 	# Steam) haben damit nichts am Spielcode zu ändern.
@@ -113,9 +128,13 @@ func _starte_neues_spiel() -> void:
 
 ## Godot-Handler: Wird in jedem Bild aufgerufen; delta sind die seit dem
 ## letzten Bild vergangenen Sekunden. Die Session zählt die Spielzeit
-## nur im Zustand PLAYING (Pause stoppt sie automatisch).
+## nur im Zustand PLAYING (Pause stoppt sie automatisch). Danach werden
+## die HUD-Werte (Zeit und restliche Steine) neu gesetzt (T26).
 func _process(delta: float) -> void:
 	_session.tick(delta)
+	_hud.update_time(_session.zaehler.elapsed_seconds)
+	if _session.board != null:
+		_hud.update_remaining(_session.board.remaining_count())
 
 
 ## Handler der Session: Ein freier Stein wurde gewählt und soll als
@@ -187,6 +206,16 @@ func _on_brett_gemischt() -> void:
 	_gewaehlter_stein = null
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.build(_session.board)
+
+
+## Handler des HUD-Knopfs Pause (T26): Ein Umschalter. Läuft die Partie,
+## wird sie pausiert; ist sie pausiert, wird sie fortgesetzt. In allen
+## anderen Zuständen (Sieg, Festfahren vor dem Aufgeben) passiert nichts.
+func _on_pause_gedrueckt() -> void:
+	if _session.zustand == GameSession.State.PLAYING:
+		_session.pause()
+	elif _session.zustand == GameSession.State.PAUSED:
+		_session.resume()
 
 
 ## Handler des Session-Signals game_finished: Das Spielereignis für den

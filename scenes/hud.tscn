@@ -12,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_hud")
 
 [node name="Rand" type="MarginContainer" parent="."]
@@ -26,61 +27,65 @@ margin_top = 16.0
 margin_right = 24.0
 margin_bottom = 16.0
 
-[node name="Spalte" type="VBoxContainer" parent="Hud/Rand"]
+[node name="Spalte" type="VBoxContainer" parent="Rand"]
 layout_mode = 2
 
-[node name="InfoLeiste" type="HBoxContainer" parent="Hud/Rand/Spalte"]
+[node name="InfoLeiste" type="HBoxContainer" parent="Rand/Spalte"]
 layout_mode = 2
 
-[node name="ZeitLabel" type="Label" parent="Hud/Rand/Spalte/InfoLeiste"]
+[node name="ZeitLabel" type="Label" parent="Rand/Spalte/InfoLeiste"]
 layout_mode = 2
+mouse_filter = 2
 text = "HUD_ZEIT"
 label_settings = SubResource("LabelSettings_info")
 
-[node name="Abstand" type="Control" parent="Hud/Rand/Spalte/InfoLeiste"]
+[node name="Abstand" type="Control" parent="Rand/Spalte/InfoLeiste"]
 layout_mode = 2
+mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="SteineLabel" type="Label" parent="Hud/Rand/Spalte/InfoLeiste"]
+[node name="SteineLabel" type="Label" parent="Rand/Spalte/InfoLeiste"]
 layout_mode = 2
+mouse_filter = 2
 text = "HUD_STEINE"
 label_settings = SubResource("LabelSettings_info")
 
-[node name="MittelAbstand" type="Control" parent="Hud/Rand/Spalte"]
+[node name="MittelAbstand" type="Control" parent="Rand/Spalte"]
 layout_mode = 2
+mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="KnopfLeiste" type="HBoxContainer" parent="Hud/Rand/Spalte"]
+[node name="KnopfLeiste" type="HBoxContainer" parent="Rand/Spalte"]
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 16
 
-[node name="MenuButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="MenuButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_MENUE"
 
-[node name="NeuButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="NeuButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_NEU"
 
-[node name="HinweisButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="HinweisButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_HINWEIS"
 
-[node name="UndoButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="UndoButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_UNDO"
 
-[node name="MischButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="MischButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_MISCHEN"
 
-[node name="PauseButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+[node name="PauseButton" type="Button" parent="Rand/Spalte/KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 text = "HUD_PAUSE"

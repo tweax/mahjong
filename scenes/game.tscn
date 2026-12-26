@@ -3,9 +3,7 @@
 [ext_resource type="Script" path="res://scripts/game/game_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/ui/game_frame.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/view/board_area.gd" id="3_boardarea"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_1"]
-font_size = 28
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="4_hud"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -29,11 +27,4 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_boardarea")
 
-[node name="StatusLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 20.0
-offset_right = 900.0
-offset_bottom = 60.0
-text = "Mahjong - Stufe 1 (Platzhalter-Szenen)"
-label_settings = SubResource("LabelSettings_1")
+[node name="Hud" parent="GameFrame" instance=ExtResource("4_hud")]

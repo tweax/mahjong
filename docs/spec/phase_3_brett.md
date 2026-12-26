@@ -70,7 +70,24 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Schritte:** 1. Szene mit Containern (oben Info, unten oder seitlich Buttons). 2. Skript.
 - **Akzeptanzkriterien:** Buttons groß und klar (Mindesthöhe 64 px bei 1080p), bei 21:9 genau wie bei 16:9 im Spielbereich (nicht am Fensterrand), Zeit läuft. AK-STD.
 - **Teststrategie:** Manuell, 1920x1080 und 3440x1440.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `scenes/hud.tscn` (Wurzel `Hud`,
+  `mouse_filter = IGNORE`) enthält `Rand → Spalte` mit `InfoLeiste`
+  (`ZeitLabel`, `SteineLabel`) und `KnopfLeiste` (sechs Buttons,
+  Mindesthöhe 64 px). `scripts/ui/hud.gd` (`Hud`) bietet die sechs
+  Signale `menu_pressed` … `pause_pressed`, `update_time(seconds)`
+  (mm:ss), `update_remaining(count)` und `set_button_enabled(name,
+  enabled)`; Texte als `tr("HUD_...")`-Schlüssel bis T42. Die Szene
+  ist in `scenes/game.tscn` als Kind von `GameFrame` eingehängt
+  (über dem `BoardArea`, das temporäre `StatusLabel` entfernt); der
+  `GameController` verbindet die Signale in `_ready()` (Menü →
+  SceneRouter, Neu → neue Partie, Hinweis/Undo/Mischen → Session,
+  Pause → Umschalter `_on_pause_gedrueckt`) und versorgt `update_time`
+  / `update_remaining` aus `_process()`. Klicks gehen durch Wurzel,
+  Beschriftungen und Abstände (`MOUSE_FILTER_IGNORE`) zum Brett durch.
+  Doku: T26-Abschnitt in `docs/handbuch/03_phase_3_darstellung.md`
+  (korrigiert: beschrieb zuvor fälschlich fünf Felder, vier Buttons
+  und `set_werte`/`set_aktion_aktiv` statt der tatsächlichen
+  Schnittstelle).
 
 ### T27 – Tastatur- und Gamepad-Steuerung
 - **Ziel:** Spielbar ohne Maus.
