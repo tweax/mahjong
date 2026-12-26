@@ -19,7 +19,7 @@ Stufe 1 kennt keine Steam-Klassen. Stufe 2 ändert keinen Spielcode, sie hört n
  Konfiguration: GameConfig (nur Konstanten)
 ```
 
-Hinweis: `BoardArea` (`scripts/view/board_area.gd`, seit T23) füllt den GameFrame, enthält die `BoardView` und wendet das `BoardFit`-Ergebnis bei jeder Größenänderung an.
+Hinweis: `BoardArea` (`scripts/view/board_area.gd`, seit T23; seit K25 rechte Hälfte des `HBoxContainer`s `Inhalt` im GameFrame, links daneben die HUD-Spalte) enthält die `BoardView` und wendet das `BoardFit`-Ergebnis bei jeder Größenänderung an.
 
 ## Fenster-Aufbau jeder Szene
 ```

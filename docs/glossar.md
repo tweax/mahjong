@@ -242,13 +242,17 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Seit T21 nutzt sie die `TileView` für den pulsierenden Hinweis-Zustand.
 - **BoardFit:** Seit T23 die Rechenklasse (`scripts/view/board_fit.gd`,
   ein `RefCounted`, keine Nodes): `compute(board_size, frame_size,
-  fill_ratio)` rechnet, wie das Brett ohne Verzerrung in den Spielbereich
-  (GameFrame) passt. Ergebnis als Dictionary: `{"scale": Skalierung,
-  "offset": Versatz}`. Die Rechnung hängt nur von der GameFrame-Größe ab,
-  nie von der Fenstergröße. Getestet in `tests/test_board_fit.gd`.
+  fill_ratio)` rechnet, wie das Brett ohne Verzerrung in eine Fläche
+  passt. Ergebnis als Dictionary: `{"scale": Skalierung,
+  "offset": Versatz}`. Die Rechnung hängt nur von der übergebenen
+  Flächen-Größe ab (seit K25: die Größe der `BoardArea`, des Platzes
+  rechts neben dem HUD im GameFrame), nie von der Fenstergröße.
+  Getestet in `tests/test_board_fit.gd`.
 - **BoardArea:** Seit T23 das `Control` (`scripts/view/board_area.gd`),
-  die Brett-Fläche im GameFrame. Sie füllt den GameFrame über Anker
-  (`PRESET_FULL_RECT`), enthält die `BoardView` und wendet das
+  die Brett-Fläche im GameFrame. Sie liegt seit K25 als rechte Hälfte
+  des `HBoxContainer`s „Inhalt" im GameFrame (links daneben die HUD-
+  Spalte; Größe und Position verwaltet der Container, kein
+  `PRESET_FULL_RECT` mehr), enthält die `BoardView` und wendet das
   `BoardFit`-Ergebnis (Versatz und einheitliche Skalierung) bei jeder
   Größenänderung (`resized`-Signal) neu an. Seit K20 rechnet sie
   Mauspositionen mit Skala/Versatz in Brettkoordinaten zurück
@@ -276,14 +280,13 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   `GameEvents.game_started`; `game_finished` wird von der Session an
    `GameEvents` weitergereicht. Seit T26 hält er auch die HUD und
    schickt ihr nach jedem Zug die neuen Werte.
-- **HUD:** Seit T26 die Informations-Leiste im Spielbild
-  (`scenes/hud.tscn`, Skript `scripts/ui/hud.gd`): Zeit (MM:SS),
-  verbleibende Paare, Hinweise, Undos und Mischungen als Labels; dazu
-  die vier Buttons Hinweis, Undo, Mischen und Aufgeben, die ihre Klicks
-  als Signale (`hinweis_angefordert` usw.) an den Controller weitergeben.
-  Die HUD rechnet nichts selbst und kennt keine Spielregeln. Sie liegt
-  als Klick-durchreichendes Overlay über dem Spielbereich
-  (`MOUSE_FILTER_IGNORE` an der Wurzel, `MOUSE_FILTER_PASS` an den
-  Feldern), damit Klicks auf Steine unterhalb der Leiste weiterhin
-  durchkommen.
-  `GameEvents` weitergereicht.
+- **HUD:** Seit T26 die Infospalte am linken Rand des GameFrames
+  (`scenes/hud.tscn`, Skript `scripts/ui/hud.gd`): Zeit (MM:SS) und
+  Rest-Steine oben in der Spalte, darunter die sechs Buttons Menü, Neu,
+  Hinweis, Undo, Mischen und Pause, die ihre Klicks als Signale
+  (`menu_pressed` usw.) an den Controller weitergeben. Die HUD rechnet
+  nichts selbst und kennt keine Spielregeln. Seit K25 liegt sie als
+  schmale Spalte (Mindestbreite `GameConfig.HUD_SPALTE_BREITE`) links
+  neben der `BoardArea` im `HBoxContainer` „Inhalt" des GameFrames und
+  überdeckt das Brett nicht mehr; anzeigende Knoten sind
+  `MOUSE_FILTER_IGNORE`, nur die Buttons fangen Klicks (`STOP`).

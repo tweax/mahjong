@@ -175,15 +175,18 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
 2. **Zentrieren:** Der Rest (Spielbereich minus skaliertes Brett) wird
    halbiert: links/rechts und oben/unten bleibt gleich viel Luft.
 3. **Warum breite Fenster dasselbe Ergebnis liefern:** `compute()`
-   rechnet ausschließlich mit der GameFrame-Größe (16:9), nie mit der
-   Fenstergröße. In einem 21:9- oder 32:9-Fenster ist der GameFrame nach
-   `FrameCalculator` gleich groß (1920x1080), das Ergebnis ist also
-   identisch – das breitere Fenster zeigt nur mehr Hintergrund.
-4. **Die Fläche (`BoardArea`):** Füllt per Anker (`PRESET_FULL_RECT`)
-   immer den GameFrame und lauscht auf das `resized`-Signal der eigenen
-   Fläche. Bei jeder Änderung: `BoardFit.compute()` mit der eigenen
-   Größe, dann `position` (Versatz) und `scale` (einheitlich) auf die
-   `BoardView` anwenden. `set_board()` baut eine neue Partie auf;
+   rechnet ausschließlich mit der Größe der `BoardArea` (dem Platz
+   rechts neben dem HUD im GameFrame), nie mit der Fenstergröße. In einem
+   21:9- oder 32:9-Fenster ist der GameFrame nach `FrameCalculator`
+   gleich groß (1920x1080) und damit auch die `BoardArea`, das Ergebnis
+   ist also identisch – das breitere Fenster zeigt nur mehr Hintergrund.
+4. **Die Fläche (`BoardArea`):** Liegt seit K25 als rechte Hälfte des
+   `HBoxContainer`s `Inhalt` im GameFrame (links daneben steht die
+   HUD-Spalte) und lauscht auf das `resized`-Signal der eigenen Fläche.
+   Bei jeder Änderung: `BoardFit.compute()` mit der eigenen Größe
+   (das ist der Platz rechts neben dem HUD, nie die ganze GameFrame- oder
+   Fenstergröße), dann `position` (Versatz) und `scale` (einheitlich) auf
+   die `BoardView` anwenden. `set_board()` baut eine neue Partie auf;
    `get_board_view()` liefert die Ansicht für T24.
 5. **Sonderfall leeres Brett:** Bei Größe 0 kommt sicher
    `{"scale": 0.0, "offset": (0,0)}` zurück, nie eine Division durch 0.
@@ -440,12 +443,13 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
 - `scenes/hud.tscn`: Die HUD-Szene. Ein `MarginContainer` (`Rand`) mit
   einer `VBoxContainer`-Spalte (`Spalte`): Oben die `InfoLeiste`
   (HBox) mit `ZeitLabel` und `SteineLabel`, unten die `KnopfLeiste`
-  (HBox) mit den sechs Buttons `MenuButton`, `NeuButton`,
+  (VBox) mit den sechs Buttons `MenuButton`, `NeuButton`,
   `HinweisButton`, `UndoButton`, `MischButton`, `PauseButton`
-  (Mindesthöhe 64 px). Dazwischen wächst ein leerer Abstand und
-  schiebt die Knöpfe nach unten. Die Szene füllt per Anker
-  (`PRESET_FULL_RECT`) den GameFrame und ist in `scenes/game.tscn`
-  als Kind von `GameFrame` eingehängt (über dem `BoardArea`).
+  (Mindesthöhe 64 px, untereinander). Dazwischen wächst ein leerer
+  Abstand (`MittelAbstand`). Die Szene ist seit K25 die linke Spalte im
+  `HBoxContainer` `Inhalt` des GameFrames (Breite aus
+  `GameConfig.HUD_SPALTE_BREITE`); das `BoardArea` sitzt rechts daneben
+  und wird nicht überdeckt.
 - `scripts/ui/hud.gd`: Das Skript der Szene (`Hud`). Es zeigt die
   Werte der Session an und sendet Klicks auf die sechs Buttons als
   Signale weiter – es rechnet nichts selbst.
@@ -469,12 +473,13 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
    `"new_game"`, `"hint"`, `"undo"`, `"shuffle"`, `"pause"`). Die
    Regel WELCHE Aktionen wann erlaubt sind kommt mit T28; bis dahin
    sind alle Buttons aktiv.
-4. **Klicks gehen durch:** Das HUD liegt als oberste Ebene über dem
-   Spielbereich, darf aber die Klicks auf die Steine nicht blockieren.
-   Deshalb ist die HUD-Wurzel `MOUSE_FILTER_IGNORE` (sie fängt keine
-   Klicks ab), auch die Beschriftungen und Abstände sind
-   `MOUSE_FILTER_IGNORE`; nur die Buttons fangen ihre Klicks selbst
-   ab. Das ist der Godot-Standardweg für Klick-durchreichende Overlays.
+4. **Keine Überlappung mit dem Brett (Korrektur K25):** Das HUD sitzt
+   nicht mehr als Ebene über dem Spielbereich, sondern als schmale
+   Spalte am linken Rand des GameFrames; das Brett liegt rechts daneben
+   und wird nicht verdeckt – alle Steine sind anklickbar. Defensive:
+   Auch rein anzeigende Knoten (Wurzel-`Control`, `MarginContainer`,
+   Container, Labels, Abstände) sind auf `MOUSE_FILTER_IGNORE` gesetzt;
+   nur die Buttons fangen Klicks ab (`Stop`).
 5. **Keine Logik:** Die HUD kennt keine Session-Zustände und keine
    Regeln. Sie zeigt Zahlen an und leitet Klicks weiter – wie die
    `BoardArea` bei den Steinen.
@@ -488,9 +493,10 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
    --quit-after 60` darf ohne ERROR/WARNING laufen; die HUD-Werte
    (Zeit zählt, Steine 144) erscheinen direkt beim Start.
 2. UI-Regel: Partie mit der Maus spielen (1920x1080 UND 3440x1440):
-   Klicks auf Steine funktionieren auch unterhalb der HUD-Zeile; die
-   sechs Buttons sind anklickbar; die Werte ändern sich beim Spielen
-   mit. Pause hält die Zeit an, ein zweiter Klick setzt fort.
+   Alle Steine auf dem Brett sind anklickbar (die HUD-Spalte überdeckt
+   das Feld nicht); die sechs Buttons stehen untereinander in der
+   linken Spalte und sind anklickbar; die Werte ändern sich beim
+   Spielen mit. Pause hält die Zeit an, ein zweiter Klick setzt fort.
 
 ### Wo ändere ich was?
 
@@ -499,7 +505,7 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
 | Die angezeigten Werte und ihr Aussehen | `scenes/hud.tscn` (Labels) bzw. `scripts/ui/hud.gd` (`update_time()`, `update_remaining()`) |
 | Das Zeitformat (z. B. mit Stunden) | `scripts/ui/hud.gd` (`update_time()`) |
 | Die Texte der Beschriftungen/Buttons | `scenes/hud.tscn` (Label-/ButtonTexte, `HUD_...`-Schlüssel) |
-| Wo die HUD im GameFrame sitzt | `scenes/hud.tscn` (Anker des `MarginContainer`) bzw. die Einhängung in `scenes/game.tscn` |
+| Wo die HUD-Spalte sitzt und wie breit sie ist | `scenes/game.tscn` (`Inhalt`-Container, `size_flags`) bzw. `GameConfig.HUD_SPALTE_BREITE` (Spaltenbreite) |
 | Was ein Knopf auslöst | `scripts/game/game_controller.gd` (Signal-Verbindungen in `_ready()`, `_on_pause_gedrueckt()`) |
 | Wann Buttons gesperrt werden | ab T28: Aufrufer von `set_button_enabled()` (Controller) |
 
@@ -507,7 +513,7 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
 
 - **HUD (Head-Up Display):** Die Informations- und Knopfleiste im
   Spielbild: Zeit, Rest-Steine und die sechs Aktions-Buttons.
-- **Klick-durchreichendes Overlay:** Ein Control, das über anderen
-  Inhalten liegt, aber Klicks auf leeren Flächen weiterreicht
-  (`MOUSE_FILTER_IGNORE` an Wurzel und Beschriftungen), damit die
-  darunterliegenden Steine anklickbar bleiben.
+- **HUD-Spalte (seit K25):** Das HUD steht als schmale Spalte am linken
+  Rand des GameFrames (nicht des Fensters), Buttons untereinander, Zeit
+  und Reststeine oben. Es überdeckt das Brett nicht; alle Steine sind
+  ohne Klick-Weiterleitung anklickbar.

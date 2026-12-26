@@ -1,15 +1,20 @@
 ## hud.gd
 ##
-## Zweck: Das HUD (Kopf- und Knopfleiste) der Spiel-Szene. Oben zeigt es die
-##        Laufzeit und die Anzahl der restlichen Steine, unten bietet es die
-##        sechs Knöpfe Menü, Neu, Hinweis, Undo, Mischen und Pause.
-## Zusammenspiel: Das HUD liegt im GameFrame der Szene scenes/game.tscn
-##        (Szene: scenes/hud.tscn). Der GameController
+## Zweck: Das HUD (Informations- und Knopfleiste) der Spiel-Szene. Oben in
+##        der Spalte zeigt es die Laufzeit und die Anzahl der restlichen
+##        Steine, darunter stehen die sechs Knöpfe Menü, Neu, Hinweis, Undo,
+##        Mischen und Pause untereinander.
+## Zusammenspiel: Das HUD liegt seit K25 als linke Spalte im
+##        HBoxContainer "Inhalt" des GameFrames der Szene scenes/game.tscn
+##        (Szene: scenes/hud.tscn); rechts daneben liegt die BoardArea, das
+##        HUD überdeckt das Brett nicht. Der GameController
 ##        (scripts/game/game_controller.gd) verbindet die sechs Signale mit
 ##        den echten Aktionen und versorgt die Anzeige mit update_time() und
 ##        update_remaining(). Das HUD selbst weiß nichts über das Spiel.
 ## Wo ändere ich was?:
 ##   - Knöpfe, Texte oder Anordnung: scenes/hud.tscn.
+##   - Die Breite der HUD-Spalte: GameConfig.HUD_SPALTE_BREITE in
+##     scripts/config/game_config.gd.
 ##   - Die Knopf-Texte sind Übersetzungsschlüssel ("HUD_..."). Es gibt noch
 ##     keine Übersetzungen (die kommen mit T42), deshalb erscheinen bis dahin
 ##     die Schlüssel.
@@ -41,6 +46,13 @@ signal pause_pressed
 @onready var _undo_button: Button = $Rand/Spalte/KnopfLeiste/UndoButton
 @onready var _misch_button: Button = $Rand/Spalte/KnopfLeiste/MischButton
 @onready var _pause_button: Button = $Rand/Spalte/KnopfLeiste/PauseButton
+
+
+## Godot-Handler: Die Szene wurde geladen. Setzt die Mindestbreite der
+## HUD-Spalte aus GameConfig (K25), damit der HBoxContainer in scenes/game.tscn
+## der Spalte genug Platz neben dem Brett lässt.
+func _ready() -> void:
+	custom_minimum_size.x = GameConfig.HUD_SPALTE_BREITE
 
 
 ## Zeigt die vergangene Zeit als Minuten:Sekunden (mm:ss). Ruft der

@@ -33,7 +33,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Positionsrechnung der Steine auf dem Brett ändern | `scripts/view/board_geometry.gd` | `tile_position()` | Seit T21; ZUERST Tests in `tests/test_board_geometry.gd` anpassen |
 | Die Puls-Geschwindigkeit des Hinweises ändern | `scripts/view/tile_view.gd` | `DAUER_HINWEIS_PULS` | Seit T21; Wert in Sekunden pro Halbschritt |
 | Die Einpass-Regel ändern (wie das Brett skaliert und zentriert wird) | `scripts/view/board_fit.gd` | `compute()`, `_einheitliche_skalierung()`, `_zentrierter_versatz()` | Seit T23; ZUERST Tests in `tests/test_board_fit.gd` anpassen. Wie viel Prozent gefüllt wird: `GameConfig.BOARD_FILL_RATIO` |
-| Ändern, wo das Einpass-Ergebnis am Brett angewendet wird | `scripts/view/board_area.gd` | `_on_selbst_resized()`, `_brett_einpassen()` | Seit T23; `BoardArea` füllt den GameFrame (`PRESET_FULL_RECT`) und enthält die `BoardView` |
+| Ändern, wo das Einpass-Ergebnis am Brett angewendet wird | `scripts/view/board_area.gd` | `_on_selbst_resized()`, `_brett_einpassen()` | Seit T23; `BoardArea` liegt seit K25 als rechte Hälfte des `HBoxContainer`s `Inhalt` im GameFrame (links die HUD-Spalte) und enthält die `BoardView` |
 | Die Klick-/Hover-Erkennung auf dem Brett ändern (Maus → Stein) | `scripts/view/board_area.gd` | `zu_brettkoordinaten()`, `_gui_input()`, `_klick_verarbeiten()`, `_hover_verarbeiten()` | Seit K20; ZUERST Tests in `tests/test_board_area.gd` anpassen. Die Treffer-Regel selbst: `scripts/view/tile_picker.gd` |
 
 ## Szenen und Navigation
@@ -50,6 +50,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die HUD-Werte ändern (was oben im Spielbild angezeigt wird) | `scenes/hud.tscn` + `scripts/ui/hud.gd` | Felder in der Szene, `set_werte()` im Skript | Seit T26; die Zahlen kommen vom Controller aus der Session. Zeitformat: `_formatiere_zeit()` |
 | Den HUD-Buttons neue Aktionen geben (neuer Button) | `scenes/hud.tscn` + `scripts/ui/hud.gd` | neuer Button + neues Signal (`..._angefordert`) | Seit T26; Muster: `ButtonHinweis`. Der Controller verbindet das Signal mit der Session; Sperren: `set_aktion_aktiv()` |
 | Wann HUD-Buttons gesperrt werden (z. B. Undo ohne Zug) | `scripts/game/game_controller.gd` | Aufrufe von `hud.set_aktion_aktiv(...)` | Vorbereitung seit T26; die eigentliche Regel (welche Aktion wann erlaubt ist) kommt mit T28 |
+| Die Breite der HUD-Spalte im Spielbild ändern | `scripts/config/game_config.gd` | `HUD_SPALTE_BREITE` | Seit K25; Mindestbreite der linken HUD-Spalte im GameFrame in Pixeln |
 
 ## Log und Ereignisse (Autoloads)
 

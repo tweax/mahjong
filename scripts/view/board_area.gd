@@ -1,18 +1,21 @@
 ## board_area.gd
 ##
 ## Zweck: Die Fläche für das Spielbrett im Spielbereich (GameFrame).
-##        Das Control füllt den GameFrame, enthält die BoardView (alle
-##        Steine) und passt das Brett bei jeder Größenänderung neu an:
-##        skalieren (nie verzerrt) und zentrieren, siehe BoardFit.
-##        Wichtig: Gemessen wird immer die EIGENE Größe (= die Größe des
-##        GameFrames), nie die Fenstergröße. Dadurch bleibt das Brett in
-##        breiteren Fenstern (21:9, 32:9) gleich groß und an derselben
-##        Stelle; breitere Fenster zeigen nur mehr Hintergrund.
+##        Das Control liegt seit K25 als rechte Hälfte des HBoxContainer
+##        "Inhalt" im GameFrame (links daneben steht die HUD-Spalte),
+##        enthält die BoardView (alle Steine) und passt das Brett bei
+##        jeder Größenänderung neu an: skalieren (nie verzerrt) und
+##        zentrieren, siehe BoardFit.
+##        Wichtig: Gemessen wird immer die EIGENE Größe (= der Platz rechts
+##        neben dem HUD im GameFrame), nie die Fenstergröße. Dadurch bleibt
+##        das Brett in breiteren Fenstern (21:9, 32:9) gleich groß und an
+##        derselben Stelle; breitere Fenster zeigen nur mehr Hintergrund.
 ##        Seit K20 rechnet BoardArea außerdem Mauspositionen (Klick und
 ##        Hover) mit Skala/Versatz in Brettkoordinaten zurück, findet den
 ##        Stein mit TilePicker.pick und meldet ihn über die Signale
 ##        tile_clicked bzw. tile_hovered.
-## Zusammenspiel: Liegt ab T25 in der Game-Szene als Kind des GameFrame.
+## Zusammenspiel: Liegt ab T25 in der Game-Szene; seit K25 als Kind des
+##        HBoxContainer "Inhalt" im GameFrame (rechts neben dem HUD).
 ##        Enthält eine BoardView (T22, scripts/view/board_view.gd) und
 ##        rechnet mit BoardFit (scripts/view/board_fit.gd). Die Klick-
 ##        erkennung nutzt TilePicker (T24, scripts/view/tile_picker.gd);
@@ -31,8 +34,9 @@
 ## Lernhinweise:
 ##   - Das Signal "resized" eines Control wird ausgelöst, wenn sich seine
 ##     Größe ändert. BoardArea lauscht auf das resized-Signal SEINER
-##     SELBST: Da es den GameFrame per Anker komplett ausfüllt, ist die
-##     eigene Größe immer die GameFrame-Größe.
+##     SELBST: Der HBoxContainer "Inhalt" verwaltet die eigene Größe (der
+##     Platz rechts neben dem HUD); bei jeder Fenstergrößenänderung ändert
+##     sie sich und das Brett wird neu eingepasst.
 ##   - `scale` (von CanvasItem) skaliert einen Node2D um seinen eigenen
 ##     Ursprung; zusammen mit `position` (dem Versatz) ergibt das die
 ##     eingepasste Platzierung der BoardView.
@@ -69,9 +73,9 @@ var _hover_stein: Tile = null
 ## ganzen Spielbereich (GameFrame) spannen, die BoardView anlegen, auf
 ## eigene Größenänderungen lauschen und einmal sofort einpassen.
 func _ready() -> void:
-	# Schritt 1: Anker auf "vollständig": Die Fläche füllt immer genau
-	# den GameFrame. Damit ist size() immer die GameFrame-Größe.
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Schritt 1: Die BoardArea liegt in einem HBoxContainer im GameFrame
+	# (rechts neben der HUD-Spalte). Größe und Position bestimmt der
+	# Container; size() ist damit der Platz rechts neben dem HUD.
 
 	# Schritt 2: Die BoardView als Kind anlegen. (Ein BoardView ohne
 	# Brett zeigt nichts; das Brett kommt später per set_board().)
@@ -107,17 +111,17 @@ func get_board_view() -> BoardView:
 	return _board_view
 
 
-## Handler: Die eigene Fläche wurde größer oder kleiner (der GameFrame
-## hat sich verändert, z. B. durch ein neues Fenster).
+## Handler: Die eigene Fläche wurde größer oder kleiner (sich ändernde
+## Fenster- oder Container-Größe, z. B. durch ein neues Fenster).
 func _on_selbst_resized() -> void:
 	_brett_einpassen()
 
 
 ## Rechnet die Einpassung neu: Brettgröße von der BoardView holen,
-## BoardFit damit und der eigenen Größe (GameFrame-Größe) rechnen und
-## das Ergebnis als Position und Skalierung auf die BoardView setzen.
+## BoardFit damit und der eigenen Größe (Platz rechts neben dem HUD)
+## rechnen und das Ergebnis als Position und Skalierung auf die BoardView setzen.
 func _brett_einpassen() -> void:
-	# Schritt 1: Brettgröße und GameFrame-Größe (eigene Größe) einsammeln.
+	# Schritt 1: Brettgröße und verfügbare Fläche (eigene Größe) einsammeln.
 	var brett_groesse: Vector2 = _board_view.get_board_size()
 	var spielfeld_groesse: Vector2 = size
 
@@ -136,7 +140,8 @@ func _brett_einpassen() -> void:
 
 ## Godot-Handler: Diese Fläche bekommt eine Maus-Eingabe (K20).
 ## event.position ist dabei schon relativ zum eigenen Ursprung (die
-## BoardArea füllt den GameFrame, die Stein-Views sind Mausklick-ignoriert,
+## BoardArea liegt seit K25 als eigene Spalte neben dem HUD - nichts
+## überdeckt sie -, die Stein-Views sind Mausklick-ignoriert,
 ## MOUSE_FILTER_IGNORE - deshalb kommt der Klick hierher).
 ## [param event] Das Maus-Ereignis (Klick oder Bewegung).
 func _gui_input(event: InputEvent) -> void:

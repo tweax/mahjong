@@ -47,11 +47,11 @@ var _session: GameSession = GameSession.new()
 
 ## Die Brett-Fläche der Szene: zeigt die Steine und meldet Klicks (K20).
 ## @onready: wird gesetzt, sobald die Szene fertig geladen ist.
-@onready var _brett_flaeche: BoardArea = $GameFrame/BoardArea
+@onready var _brett_flaeche: BoardArea = $GameFrame/Inhalt/BoardArea
 
 ## Das HUD der Szene (T26): Zeit, Rest-Steine und die sechs Knöpfe.
 ## Der Controller schickt ihm die Werte und führt seine Signale aus.
-@onready var _hud: Hud = $GameFrame/Hud
+@onready var _hud: Hud = $GameFrame/Inhalt/Hud
 
 ## Der Zufalls-Generator für den Start-Seed. Time.get_unix_time_from_system()
 ## liefert zu jedem Startzeitpunkt eine andere Zahl - so bekommt jede

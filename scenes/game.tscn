@@ -18,13 +18,21 @@ script = ExtResource("1_controller")
 layout_mode = 1
 script = ExtResource("2")
 
-[node name="BoardArea" type="Control" parent="GameFrame"]
+[node name="Inhalt" type="HBoxContainer" parent="GameFrame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("3_boardarea")
+mouse_filter = 2
 
-[node name="Hud" parent="GameFrame" instance=ExtResource("4_hud")]
+[node name="Hud" parent="GameFrame/Inhalt" instance=ExtResource("4_hud")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BoardArea" type="Control" parent="GameFrame/Inhalt"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("3_boardarea")

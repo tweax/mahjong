@@ -14,6 +14,7 @@
 ##   - Fenster- und Spielfeldgröße: REFERENCE_SIZE (und project.godot)
 ##   - Dauer der Animationen: ANIMATION_DURATION
 ##   - Mindest-Fenstergröße: MIN_WINDOW_SIZE
+##   - Breite der HUD-Spalte im Spielbild: HUD_SPALTE_BREITE
 ## Lernhinweise:
 ##   - `const` ist eine Konstante: Ein fester Wert, den das Spiel zur
 ##     Laufzeit nicht ändern kann. Änderungen macht man hier im Code.
@@ -65,6 +66,9 @@ const LAYER_OFFSET: Vector2 = Vector2(-8, -8)
 # Wirkung bei Änderung: Höherer Wert = größeres (näher an den Rand
 # gerücktes) Brett, kleinerer Wert = mehr Luft am Rand.
 const BOARD_FILL_RATIO: float = 0.95
+
+# Die Mindestbreite der HUD-Spalte am linken Rand des GameFrames in Pixeln.
+const HUD_SPALTE_BREITE: float = 220.0
 
 # Wie viele Sekunden ein Hinweis (markierte Paare) sichtbar bleibt.
 # Wirkung bei Änderung: Längerer Wert = Hinweis bleibt länger stehen.
