@@ -274,4 +274,16 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   stehen in `scripts/logic/game_session.gd`. Beim Start lädt er das
   Layout (`LAYOUT_PFAD`), zieht einen Zufalls-Seed und sendet
   `GameEvents.game_started`; `game_finished` wird von der Session an
+   `GameEvents` weitergereicht. Seit T26 hält er auch die HUD und
+   schickt ihr nach jedem Zug die neuen Werte.
+- **HUD:** Seit T26 die Informations-Leiste im Spielbild
+  (`scenes/hud.tscn`, Skript `scripts/ui/hud.gd`): Zeit (MM:SS),
+  verbleibende Paare, Hinweise, Undos und Mischungen als Labels; dazu
+  die vier Buttons Hinweis, Undo, Mischen und Aufgeben, die ihre Klicks
+  als Signale (`hinweis_angefordert` usw.) an den Controller weitergeben.
+  Die HUD rechnet nichts selbst und kennt keine Spielregeln. Sie liegt
+  als Klick-durchreichendes Overlay über dem Spielbereich
+  (`MOUSE_FILTER_IGNORE` an der Wurzel, `MOUSE_FILTER_PASS` an den
+  Feldern), damit Klicks auf Steine unterhalb der Leiste weiterhin
+  durchkommen.
   `GameEvents` weitergereicht.

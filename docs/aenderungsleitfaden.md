@@ -47,6 +47,9 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Ändern, welche Szene beim Start erscheint | `project.godot` | `run/main_scene` | Standard: `res://scenes/main_menu.tscn` |
 | Den Spielablauf ändern (was beim Start oder einer neuen Partie passiert) | `scripts/game/game_controller.gd` | `_starte_neues_spiel()`, Konstante `LAYOUT_PFAD` | Seit T25; lädt das Layout, zieht den Zufalls-Seed und startet die Session. Die Klick-Regeln selbst: `scripts/logic/game_session.gd` |
 | Eine Ereignis-zu-UI-Verbindung ergänzen oder ändern (was bei einem Signal der Session passiert) | `scripts/game/game_controller.gd` | `_ready()` und die `_on_...`-Handler, z. B. `_on_stein_gewaehlt()`, `_on_paar_entfernt()` | Seit T25; Querverweis auf `autoload/game_events.gd` für die Spielereignisse (`game_started`, `game_finished`) |
+| Die HUD-Werte ändern (was oben im Spielbild angezeigt wird) | `scenes/hud.tscn` + `scripts/ui/hud.gd` | Felder in der Szene, `set_werte()` im Skript | Seit T26; die Zahlen kommen vom Controller aus der Session. Zeitformat: `_formatiere_zeit()` |
+| Den HUD-Buttons neue Aktionen geben (neuer Button) | `scenes/hud.tscn` + `scripts/ui/hud.gd` | neuer Button + neues Signal (`..._angefordert`) | Seit T26; Muster: `ButtonHinweis`. Der Controller verbindet das Signal mit der Session; Sperren: `set_aktion_aktiv()` |
+| Wann HUD-Buttons gesperrt werden (z. B. Undo ohne Zug) | `scripts/game/game_controller.gd` | Aufrufe von `hud.set_aktion_aktiv(...)` | Vorbereitung seit T26; die eigentliche Regel (welche Aktion wann erlaubt ist) kommt mit T28 |
 
 ## Log und Ereignisse (Autoloads)
 

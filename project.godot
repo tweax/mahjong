@@ -1,11 +1,10 @@
-; Godot-Projektdatei fuer "Mahjong" (Godot 4.8 stable).
-; Diese Datei kann auch im Editor unter "Projekt > Projekteinstellungen" bearbeitet werden.
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
 ;
-; Wichtigste Einstellungen (Details siehe docs/handbuch/01_phase_1_setup.md):
-;   - Viewport 1920x1080, Stretch Mode "canvas_items", Aspect "expand"
-;     => breite Fenster (21:9, 32:9) zeigen mehr Hintergrund, das Spielfeld bleibt 16:9.
-;   - Renderer "gl_compatibility" (Compatibility): laeuft auf alter Hardware, reicht fuer 2D.
-;   - Texturfilter "Linear Mipmap" (Wert 2): verkleinerte Steine bleiben scharf.
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -13,6 +12,13 @@ config_version=5
 
 config/name="Mahjong"
 run/main_scene="res://scenes/main_menu.tscn"
+config/features=PackedStringArray("4.8")
+
+[autoload]
+
+GameLog="*res://autoload/game_log.gd"
+GameEvents="*res://autoload/game_events.gd"
+SceneRouter="*res://autoload/scene_router.gd"
 
 [display]
 
@@ -23,14 +29,5 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-renderer/rendering_method="gl_compatibility"
 textures/canvas_textures/default_texture_filter=2
-
-; Autoloads (T06): Skripte, die beim Spielstart einmalig geladen werden
-; und im ganzen Spiel ueber ihren Namen verfuegbar sind.
-; Das "*" vor dem Pfad bedeutet: aktiviert.
-[autoload]
-
-GameLog="*res://autoload/game_log.gd"
-GameEvents="*res://autoload/game_events.gd"
-SceneRouter="*res://autoload/scene_router.gd"
+renderer/rendering_method="gl_compatibility"

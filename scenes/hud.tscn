@@ -1,0 +1,93 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_info"]
+font_size = 28
+
+[node name="Hud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hud")
+
+[node name="Rand" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+margin_left = 24.0
+margin_top = 16.0
+margin_right = 24.0
+margin_bottom = 16.0
+
+[node name="Spalte" type="VBoxContainer" parent="Hud/Rand"]
+layout_mode = 2
+
+[node name="InfoLeiste" type="HBoxContainer" parent="Hud/Rand/Spalte"]
+layout_mode = 2
+
+[node name="ZeitLabel" type="Label" parent="Hud/Rand/Spalte/InfoLeiste"]
+layout_mode = 2
+text = "HUD_ZEIT"
+label_settings = SubResource("LabelSettings_info")
+
+[node name="Abstand" type="Control" parent="Hud/Rand/Spalte/InfoLeiste"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SteineLabel" type="Label" parent="Hud/Rand/Spalte/InfoLeiste"]
+layout_mode = 2
+text = "HUD_STEINE"
+label_settings = SubResource("LabelSettings_info")
+
+[node name="MittelAbstand" type="Control" parent="Hud/Rand/Spalte"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="KnopfLeiste" type="HBoxContainer" parent="Hud/Rand/Spalte"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="MenuButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_MENUE"
+
+[node name="NeuButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_NEU"
+
+[node name="HinweisButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_HINWEIS"
+
+[node name="UndoButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_UNDO"
+
+[node name="MischButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_MISCHEN"
+
+[node name="PauseButton" type="Button" parent="Hud/Rand/Spalte/KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+text = "HUD_PAUSE"
+
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/NeuButton" to="." method="_on_neu_button_pressed"]
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/HinweisButton" to="." method="_on_hinweis_button_pressed"]
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/UndoButton" to="." method="_on_undo_button_pressed"]
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/MischButton" to="." method="_on_misch_button_pressed"]
+[connection signal="pressed" from="Rand/Spalte/KnopfLeiste/PauseButton" to="." method="_on_pause_button_pressed"]

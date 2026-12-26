@@ -432,3 +432,73 @@ auf (−220, −80) um: außerhalb aller Rechtecke → kein Signal.
   Signale lose verbunden, statt dass eines alles direkt aufruft.
 - **Tween:** Eine Animation über die Zeit; hier senkt er die Deckkraft
   (`modulate:a`) einer Stein-View auf 0, bevor sie ausgehängt wird.
+
+## T26 – HUD: Anzeige von Zeit, Paaren, Hinweisen, Undos und Mischungen
+
+### Was wurde gebaut
+
+- `scenes/hud.tscn`: Die HUD-Szene. Ein `MarginContainer` mit einem
+  `HBoxContainer` (Trenn-Linien) und fünf `VBoxContainer`-Feldern:
+  `ZeitFeld`, `PaareFeld`, `HinweiseFeld`, `UndosFeld`, `MischungenFeld`.
+  Jedes Feld hat eine Überschrift (`Ueberschrift`) und den Wert als
+  `WertLabel`. Die Szene füllt per Anker (`PRESET_FULL_RECT`) den
+  GameFrame; die Werte liegen oben, in der Zeile unter dem GameFrame-Rand.
+- `scripts/ui/hud.gd`: Das Skript der Szene (`Hud`). Es zeigt die Werte
+  der Session an und sendet Klicks auf die vier Buttons als Signale
+  weiter – es rechnet nichts selbst.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Werte anzeigen:** `set_werte(zeit, paare_verbleibend, hinweise,
+   undos, mischungen)` setzt die fünf Wert-Labels. Der Aufrufer
+   (Controller) schickt die Zahlen; die HUD entscheidet nur, wie sie
+   aussehen. Die Zeit wird als `MM:SS` formatiert (`_formatiere_zeit()`);
+   negative Werte (sollte es nie geben) werden als 0 behandelt.
+2. **Buttons:** Die vier Buttons (`ButtonHinweis`, `ButtonUndo`,
+   `ButtonMischen`, `ButtonAufgeben`) senden die Signale `hinweis_angefordert`,
+   `undo_angefordert`, `mischung_angefordert` und `aufgeben_angefordert`.
+   Der Controller verbindet sie mit der Session – die HUD führt keine
+   Spielaktionen selbst aus.
+3. **Buttons sperren:** `set_aktion_aktiv(name, aktiv)` sperrt oder
+   entsperrt einen Button namentlich (z. B. Undo gesperrt, solange kein
+   Zug gemacht wurde). Gesperrte Buttons sind ausgegraut und nicht
+   klickbar – die Regel WELCHE Aktionen wann erlaubt sind kommt mit T28;
+   bis dahin sind alle Buttons aktiv.
+4. **Klicks gehen durch:** Das HUD liegt als oberste Ebene über dem
+   Spielbereich, darf aber die Klicks auf die Steine nicht blockieren.
+   Deshalb ist die HUD-Wurzel `MOUSE_FILTER_IGNORE` (sie fängt keine
+   Klicks ab), jedes Feld aber `MOUSE_FILTER_PASS`: Klicks auf leeren
+   HUD-Flächen werden weiter nach unten zum Brett gereicht, Klicks auf
+   die Buttons werden von diesen selbst abgefangen. Das ist der Godot-
+   Standardweg für Klick-durchreichende Overlays.
+5. **Keine Logik:** Die HUD kennt keine Session-Zustände und keine
+   Regeln. Sie zeigt Zahlen an und leitet Klicks weiter – wie die
+   `BoardArea` bei den Steinen.
+
+### Manuell testen
+
+1. `& $env:GODOT_BIN --headless --path . res://scenes/game.tscn
+   --quit-after 30` darf ohne ERROR/WARNING laufen; die HUD-Werte
+   (Zeit zählt, Paare 72) erscheinen direkt beim Start.
+2. UI-Regel: Partie mit der Maus spielen (1920x1080 UND 3440x1440):
+   Klicks auf Steine funktionieren auch unterhalb der HUD-Zeile; die
+   vier Buttons sind anklickbar; die Werte ändern sich beim Spielen mit.
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Die fünf angezeigten Werte und ihr Aussehen | `scenes/hud.tscn` (Felder, Überschriften) bzw. `scripts/ui/hud.gd` (`set_werte()`) |
+| Das Zeitformat (z. B. mit Stunden) | `scripts/ui/hud.gd` (`_formatiere_zeit()`) |
+| Die Text der Überschriften/Buttons | `scenes/hud.tscn` (Label-/ButtonTexte) |
+| Wo die HUD im GameFrame sitzt | `scenes/hud.tscn` (Anker des `MarginContainer`) |
+| Wann Buttons gesperrt werden | ab T28: Aufrufer von `set_aktion_aktiv()` (Controller) |
+
+### Begriffe
+
+- **HUD (Head-Up Display):** Die Informations-Leiste im Spielbild:
+  Zeit, Paare, Hinweise, Undos, Mischungen und die Aktions-Buttons.
+- **Klick-durchreichendes Overlay:** Ein Control, das über anderen
+  Inhalten liegt, aber Klicks auf leeren Flächen weiterreicht
+  (`MOUSE_FILTER_IGNORE` an der Wurzel, `MOUSE_FILTER_PASS` an den
+  Kindern), damit die darunterliegenden Steine anklickbar bleiben.
