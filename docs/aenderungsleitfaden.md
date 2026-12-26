@@ -79,4 +79,5 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Einen Test ergänzen | `tests/test_thema.gd` | neue `test_`-Methode | Anleitung in `tests/README.md` |
 | Den Test-Runner erweitern | `tests/run_tests.gd` | z. B. `find_test_files()` | Nur dort, wenn nötig, nachfragen |
 | Das Secret-Scan-Muster ändern | `tools/secret_scanner.gd` | Muster-Liste | Doku: `docs/spec/06_git_und_sicherheit.md` |
+| Die Platzhalter-Grafik des Standard-Themes ändern | `tools/generate_standard_theme.gd` | Konstanten oben (Farben, Groessen), `_zeichne_stein()` | Seit T29; ausfuehren mit `godot --headless --path . -s res://tools/generate_standard_theme.gd`. Bitmap-Schrift: `tools/bitmap_font.gd`; Tests: `tests/test_standard_theme.gd`, `tests/test_bitmap_font.gd` |
 | Die Git-Regeln ändern | `docs/spec/06_git_und_sicherheit.md` | – | Abstimmung mit dem Auftraggeber |

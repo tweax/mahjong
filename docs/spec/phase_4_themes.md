@@ -9,7 +9,7 @@ Gilt für alle Aufgaben: AK-STD. Regeln zu Pfaden und Groß-/Kleinschreibung sie
 - **Schritte:** 1. Bitmap-Font. 2. Zeichenfunktionen. 3. Generator ausführen. 4. `theme.json` mit `display_name`.
 - **Akzeptanzkriterien:** 42 Dateien, jede 256x352, Ecken transparent, alle Steine unterscheidbar. AK-STD.
 - **Teststrategie:** Manuell (Bilder ansehen), automatisch: Anzahl und Größe.
-- **Status:** `[ ]`
+- **Status:** `[x]`
 
 ### T30 – ThemeScanner
 - **Ziel:** Theme-Ordner finden und prüfen.
