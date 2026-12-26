@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3 uid="uid://mahjong_game"]
 
-[ext_resource type="Script" path="res://scripts/ui/game_placeholder.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/game_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/ui/game_frame.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/view/board_area.gd" id="3_boardarea"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_1"]
+font_size = 28
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -10,30 +14,26 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1")
+script = ExtResource("1_controller")
 
 [node name="GameFrame" type="Control" parent="."]
 layout_mode = 1
 script = ExtResource("2")
 
-[node name="CenterContainer" type="CenterContainer" parent="GameFrame"]
+[node name="BoardArea" type="Control" parent="GameFrame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("3_boardarea")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="GameFrame/CenterContainer"]
-layout_mode = 2
-
-[node name="TitleLabel" type="Label" parent="GameFrame/CenterContainer/VBoxContainer"]
-layout_mode = 2
-text = "Spiel (Platzhalter)"
-horizontal_alignment = 1
-
-[node name="BackButton" type="Button" parent="GameFrame/CenterContainer/VBoxContainer"]
-layout_mode = 2
-text = "Zurück zum Hauptmenü"
-
-[connection signal="pressed" from="GameFrame/CenterContainer/VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 900.0
+offset_bottom = 60.0
+text = "Mahjong - Stufe 1 (Platzhalter-Szenen)"
+label_settings = SubResource("LabelSettings_1")
