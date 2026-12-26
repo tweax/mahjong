@@ -263,3 +263,15 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   also 95 Prozent, vom Spielbereich). Der zentrierte Versatz halbiert
   den Rest: links/rechts und oben/unten bleibt gleich viel Luft, das
   Brett steht mittig.
+- **GameController (Verdrahtung):** Seit T25 das Skript
+  (`scripts/game/game_controller.gd`), das in `_ready()` die Bauteile der
+  Spiel-Szene lose über Signale verbindet: Klicks der `BoardArea` gehen
+  direkt an die `GameSession` (`on_tile_clicked`), und die Signale der
+  Session (Auswahl, Paar entfernt, Undo, Mischen, Spielende) werden in
+  `_on_...`-Handler übersetzt, die die Darstellung aktualisieren (Steine
+  hervorheben, per Tween verblassen lassen, Frei/Blockiert-Zustände
+  erneuern). Der Controller hat KEINE eigene Spiellogik – die Regeln
+  stehen in `scripts/logic/game_session.gd`. Beim Start lädt er das
+  Layout (`LAYOUT_PFAD`), zieht einen Zufalls-Seed und sendet
+  `GameEvents.game_started`; `game_finished` wird von der Session an
+  `GameEvents` weitergereicht.
