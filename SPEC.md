@@ -149,6 +149,10 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K18 | Änderungsleitfaden um T23-Einträge ergänzen | T23-Prüfung, Fund 6 |
 | `[x]` | K19 | BoardArea in der Schichten-Liste von 05_architektur.md ergänzen | T23-Prüfung, Fund 7 |
 | `[x]` | K20 | BoardArea: Mausposition in Brettkoordinaten umrechnen und Signale senden (Vorrang vor T25) | T24 geteilt |
+| `[ ]` | K21 | Änderungsleitfaden um T25-Einträge ergänzen | T25-Prüfung, Fund 1 |
+| `[ ]` | K22 | Glossar-Eintrag für GameController ergänzen | T25-Prüfung, Fund 2 |
+| `[ ]` | K23 | Kopfkommentar in game_controller.gd berichtigen | T25-Prüfung, Fund 3 |
+| `[ ]` | K24 | T25-Spielablauf manuell mit 1920x1080 und 3440x1440 prüfen | T25-Prüfung, Fund 4 |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.

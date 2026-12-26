@@ -249,3 +249,50 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Akzeptanzkriterien:** Ein Klick auf einen Stein meldet genau diesen Stein (bei überlappenden Steinen den obersten); Hover verhält sich genauso; Klicks neben dem Brett senden kein Signal; bei 1920x1080 und 3440x1440 stimmt die Umrechnung identisch (der GameFrame ist in beiden Fenstern gleich groß, das Einpass-Ergebnis ist identisch, das breitere Fenster zeigt nur mehr Hintergrund). AK-STD.
 - **Teststrategie:** UI-Regel: manuell mit 1920x1080 und 3440x1440. Falls die Umrechnung als reine Funktion extrahiert wird (analog `BoardFit`), zusätzlich automatischer Test dafür; der Klick-Teil bleibt manuell.
 - **Status:** `[x]` – erledigt. Notiz: Die Umrechnung wurde als reine statische Funktion `BoardArea.zu_brettkoordinaten(maus_position, versatz, skalierung)` extrahiert (analog `BoardFit`) und mit 4 neuen Tests in `tests/test_board_area.gd` automatisch geprüft (beide Zahlenbeispiele aus dem Spec, Klick daneben, Schutz vor Division durch 0 bei Skalierung 0.0 → `Vector2.ZERO`). TDD: erst Test geschrieben (rot: Funktion nicht gefunden), dann Implementiert; alle 20 Testdateien grün, Secret-Scan bestanden. Implementiert in `scripts/view/board_area.gd`: Signale `tile_clicked(tile)`/`tile_hovered(tile)`, `_gui_input()` für Linksklick (`InputEventMouseButton`) und Hover (`InputEventMouseMotion`), Helfer `_klick_verarbeiten()`/`_hover_verarbeiten()`/`_stein_unter_punkt()`; `set_board()` merkt das Brett zusaetzlich in `_board` fuer `TilePicker.pick`. `tile_hovered` feuert nur beim Steinwechsel (Merk-Variable `_hover_stein`), Klicks/Hovers ins Leere senden kein Signal. Der Klick-Teil bleibt manuell zu pruefen, sobald T25 die Spiel-Szene verdrahtet (die 1920x1080/3440x1440-Umrechnung ist identisch, weil `BoardArea` immer ihre eigene GameFrame-Groesse misst). Doku: neuer Abschnitt K20 in `docs/handbuch/03_phase_3_darstellung.md`, Glossar-Eintrag BoardArea erweitert, Änderungsleitfaden um eine Zeile ergaenzt.
+### K21 – Änderungsleitfaden um T25-Einträge ergänzen
+- **Quelle:** T25-Prüfung, Fund 1
+- **Schwere:** sollte behoben werden
+- **Ziel:** `docs/aenderungsleitfaden.md` enthält keinen Eintrag zu den T25-Themen (Verdrahtung der Spiel-Szene). Der Abschnitt „Szenen und Navigation" (Zeilen 39-47) deckt Szenenwechsel ab, aber nichts über den Spielablauf in `scripts/ui/game_controller.gd` (Buttons → `SceneRouter`/`GameSession`, `GameEvents` → UI-Aktualisierung). Präzedenz: K04 und K18 haben je Aufgaben-Einträge nachgetragen.
+- **Abhängigkeiten:** T25
+- **Dateien:** `docs/aenderungsleitfaden.md`
+- **Schnittstelle:** keine (nur Doku).
+- **Schritte:** 1. Im Abschnitt „Szenen und Navigation" ein bis zwei Einträge im bestehenden Format ergänzen: z. B. „Den Spielablauf ändern (was passiert bei einem Button-Klick)" → `scripts/ui/game_controller.gd` (`_on_start_button_pressed()`, `_on_neue_partie()`, `_on_zuruck_button_pressed()`) und „Eine Ereignis-zu-UI-Verbindung ergänzen oder ändern" → `scripts/ui/game_controller.gd` (`_verdrahte_events()`), mit Querverweis auf `autoload/game_events.gd`. 2. Prüfen, dass alle genannten Funktionsnamen im Code existieren.
+- **Akzeptanzkriterien:** Die Einträge existieren, die genannten Namen stimmen exakt mit dem Code überein, das Format passt zu den bestehenden Zeilen. AK-STD.
+- **Teststrategie:** Kein Code geändert; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
+- **Status:** `[ ]`
+
+### K22 – Glossar-Eintrag für GameController ergänzen
+- **Quelle:** T25-Prüfung, Fund 2
+- **Schwere:** sollte behoben werden
+- **Ziel:** `docs/glossar.md` enthält keinen Eintrag für den neuen Begriff aus T25: `GameController` / Verdrahtung der Spiel-Szene (`scripts/ui/game_controller.gd`). Vorhandene Einträge decken die Bausteine ab (BoardArea, GameSession, SceneRouter), aber nicht die Verbindung. Präzedenz: K03 und K17 haben je Glossar-Einträge nachgetragen.
+- **Abhängigkeiten:** T25
+- **Dateien:** `docs/glossar.md`
+- **Schnittstelle:** keine.
+- **Schritte:** 1. Am Ende der Godot-/Programmier-Begriffe (nach „Einheitliche Skalierung / zentrierter Versatz") im Format der bestehenden Einträge („**Begriff:** Text … Seit T25 …") einen Eintrag ergänzen: **GameController (Verdrahtung):** das Skript (`scripts/ui/game_controller.gd`), das in `_ready()` die Buttons der Spiel-Szene mit `SceneRouter` und `GameSession` verbindet und die `GameEvents`-Signale auf UI-Aktualisierungen abonniert; keine eigene Spiellogik. 2. Formulierung konsistent zu Handbuch (`docs/handbuch/03_phase_3_darstellung.md`, T25-Abschnitt) und Code halten.
+- **Akzeptanzkriterien:** Der Eintrag existiert, ist korrekt und konsistent zu Implementierung und Handbuch. AK-STD.
+- **Teststrategie:** Kein Code geändert; der komplette Testlauf muss weiter BESTANDEN melden (inkl. Secret-Scan).
+- **Status:** `[ ]`
+
+### K23 – Kopfkommentar in game_controller.gd berichtigen
+- **Quelle:** T25-Prüfung, Fund 3
+- **Schwere:** sollte behoben werden
+- **Ziel:** Der Kopfkommentar von `scripts/ui/game_controller.gd` (Zeilen 4-5) beschreibt: „Was passiert bei einem Klick auf den 'Start'-Button: eine neue Partie beginnt …". Tatsächlich führt der „Start"-Button aber in die Einstellungen (`_on_start_button_pressed()` → `SceneRouter.go_to_settings()`, Zeile 44); eine neue Partie startet über „Neue Partie" (`_on_neue_partie()`, Zeilen 36-41). Der Kommentar ist damit irreführend. Außerdem nennt der Abschnitt „Wo ändere ich was?" (Zeilen 6-9) den Partiestart- und Zurück-Fluss nicht.
+- **Abhängigkeiten:** T25
+- **Dateien:** `scripts/ui/game_controller.gd`
+- **Schnittstelle:** keine Änderung am Interface (nur Kommentare).
+- **Schritte:** 1. Den Kopfkommentar so korrigieren, dass er dem tatsächlichen Ablauf entspricht („Start" → Einstellungen, „Neue Partie" → neue Partie, „Zurück" → Hauptmenü). 2. Den Abschnitt „Wo ändere ich was?" um den Partiestart- und Zurück-Fluss ergänzen (z. B. „Den Spielablauf ändern (was passiert bei einem Button-Klick)" → `_on_start_button_pressed()`, `_on_neue_partie()`, `_on_zuruck_button_pressed()`). 3. Kompletten Testlauf und Secret-Scan ausführen (Kommentaränderung an einer Code-Datei).
+- **Akzeptanzkriterien:** Der Kommentar beschreibt den tatsächlichen Ablauf korrekt; „Wo ändere ich was?" nennt den Partiestart- und Zurück-Fluss; keine Funktionsänderung. Alle Tests bestehen. AK-STD.
+- **Teststrategie:** Kompletter Testlauf (`& $env:GODOT_BIN --headless --path . -s res://tests/run_tests.gd`) und Secret-Scan BESTANDEN.
+- **Status:** `[ ]`
+
+### K24 – T25-Spielablauf manuell mit 1920x1080 und 3440x1440 prüfen
+- **Quelle:** T25-Prüfung, Fund 4
+- **Schwere:** sollte behoben werden
+- **Ziel:** Die T25-Akzeptanzkriterien (Klick auf zwei freie passende Steine entfernt sie; Hinweis/Undo/Mischen funktionieren in der Spiel-Szene; Sieg und Festfahren mit Undos/Mischen/Aufgeben) sind nur manuell prüfbar – die automatischen Tests decken nur die Einpass-Rechnung ab. Die Notiz zu K20 hält ausdrücklich fest: „Der Klick-Teil bleibt manuell zu prüfen, sobald T25 die Spiel-Szene verdrahtet." Es gibt keine Aufzeichnung, dass diese Prüfung stattgefunden hat.
+- **Abhängigkeiten:** T25
+- **Dateien:** keine (nur Prüfung); werden dabei Fehler gefunden, ist dafür eine neue Korrekturaufgabe anzulegen.
+- **Schnittstelle:** keine.
+- **Schritte:** 1. Das Spiel per GUI starten (`& $env:GODOT_BIN --path .`) und mit 1920x1080 sowie 3440x1440 prüfen: Hauptmenü → „Einstellungen" → „Zurück"; „Neue Partie" startet eine Partie; ein Klick auf zwei freie, zusammenpassende Steine entfernt sie (Zähler +1); Hinweis, Undo und Mischen funktionieren in der Spiel-Szene; bei Sieg und Festfahren greifen Undos/Mischen/Aufgeben. 2. Das Ergebnis als Notiz im Status von K24 festhalten (bestanden oder gefundene Fehler).
+- **Akzeptanzkriterien:** Alle Punkte sind mit beiden Auflösungen geprüft und bestanden, ODER die gefundenen Fehler sind als neue Korrekturaufgaben erfasst. Der komplette Testlauf meldet weiter BESTANDEN (inkl. Secret-Scan). AK-STD.
+- **Teststrategie:** Manuelle Prüfung per GUI-Start in beiden Auflösungen; danach kompletter Testlauf und Secret-Scan.
+- **Status:** `[ ]`
