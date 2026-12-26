@@ -231,3 +231,70 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
   ausfüllen darf (0 bis 1); Standard 0.95 aus `GameConfig`.
 - **Einheitliche Skalierung:** Dieselbe Zahl für x und y; dadurch bleibt
   das Brett unverzerrt.
+## T24 – TilePicker: Welcher Stein liegt unter einem Brett-Punkt?
+
+### Was wurde gebaut
+
+- `scripts/view/tile_picker.gd`: Die Klasse `TilePicker` (ein `RefCounted`,
+  nur rechnen, keine Nodes). `pick(board, board_point)` sucht den Stein
+  unter einem Punkt in Brettkoordinaten.
+- `tests/test_tile_picker.gd`: Sechs automatische Tests, u. a. das
+  Zahlenbeispiel aus dem Spec, entfernte Steine, Punkte außerhalb des
+  Bretts, Skalierung/Versatz, die Rechteck-Grenzenregel und leere Bretter.
+- Hinweis: Der Maus-Teil (Umrechnung der Bildschirm-Koordinaten mit
+  Skala/Versatz der `BoardArea`, Signale `tile_clicked`/`tile_hovered`)
+  ist die Korrekturaufgabe **K20** (`docs/spec/korrekturen.md`).
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Treffer-Rechteck:** Jeder Stein bekommt ein Rechteck: oben links aus
+   `BoardGeometry.tile_position(tile)` (Rasterposition mal Zellgröße plus
+   Stapel-Versatz), Größe `GameConfig.TILE_SIZE` (128x176 px).
+2. **Grenzen-Regel:** `Rect2.has_point()` rechnet die linke/obere Kante
+   zum Rechteck, die rechte/untere Kante nicht dazu. Dadurch überlappen
+   sich aneinandergrenzende Rechtecke nie doppelt – jeder Punkt gehört
+   pro Ebene höchstens zu einem Stein.
+3. **Stapel:** Enthält mehrere Rechtecke den Punkt, gewinnt der Stein mit
+   der höheren Ebene (z) – der optisch vorderste. Bei gleicher Ebene
+   gewinnt der zuerst Gefundene; das ist gleichwertig, die Steine „von der
+   höchsten Ebene abwärts" zu prüfen (Spec-Formulierung).
+4. **Entfernte Steine zählen nie:** Steine mit `removed = true` werden
+   übersprungen und können nie getroffen werden.
+5. **Keine Eingabe, keine Nodes:** `pick()` bekommt den Punkt bereits in
+   Brett-Pixeln. Die Umrechnung der Bildschirm-Position (Skala/Versatz
+   aus der `BoardArea`) macht der Aufrufer – das ist K20.
+
+### Zahlenbeispiel (aus dem Spec)
+
+Stapel A (z = 0), B (z = 1), C (z = 2, entfernt) auf Rasterposition (4, 2):
+
+- A: oben links (4·64, 2·88) = (256, 176) bis (384, 352).
+- B: (256−8, 176−8) = (248, 168) bis (376, 344).
+- C: (240, 160) bis (368, 336) – aber entfernt.
+- Punkt (300, 250): trifft A, B und das entfernte C → Ergebnis: **B**
+  (höchste Ebene unter den treffbaren Steinen).
+
+### Manuell testen
+
+1. Test-Runner ausführen: `& $env:GODOT_BIN --headless --path . -s
+   res://tests/run_tests.gd` – alle Tests inklusive `test_tile_picker.gd`
+   müssen grün sein.
+2. Wichtig nach dem Anlegen einer neuen `class_name`-Datei: einmalig
+   `--headless --import` ausführen, damit die globale Klasse registriert
+   ist (sonst findet der Test-Runner `TilePicker` nicht).
+
+### Wo ändere ich was?
+
+| Änderung | Datei / Stelle |
+|---|---|
+| Die Treffer-Regel selbst | `scripts/view/tile_picker.gd` (`pick()`); ZUERST den Test `tests/test_tile_picker.gd` anpassen! |
+| Steingröße der Treffer-Rechtecke | `GameConfig.TILE_SIZE` in `scripts/config/game_config.gd` |
+| Lage oben links der Rechtecke | `BoardGeometry.tile_position()` in `scripts/view/board_geometry.gd` |
+| Maus-Umrechnung (Bildschirm → Brett) | Korrekturaufgabe K20 (`docs/spec/korrekturen.md`) |
+
+### Begriffe
+
+- **Treffer-Rechteck:** Der rechteckige Bereich, in dem ein Punkt als
+  Treffer für einen Stein zählt.
+- **Reine Rechnung:** Funktionen, die nur rechnen und weder Spielzustand
+  noch Oberfläche anfassen (keine Nodes, keine Signale).
