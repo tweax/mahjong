@@ -19,7 +19,7 @@ Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x144
 - **Schritte:** 1. Palette als Konstante. 2. Anzeige. 3. Ausblenden beim nächsten Klick.
 - **Akzeptanzkriterien:** Alle Paare sichtbar, Farben unterscheidbar, Anzeige verschwindet sauber. AK-STD.
 - **Teststrategie:** Manuell.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: HUD-Knopf „Alle Paare zeigen“ (`all_pairs_pressed`, Knopf `AllePaareButton` in `scenes/hud.tscn`) im Controller mit `session.request_all_pairs()` verbunden; `hints_shown(pairs)` färbt jedes Paar über `modulate` mit einer Farbe aus `FARB_PALETTE_ALLE_PAARE` ein (6 Farben im GameController, zyklisch). Zählt pro Anzeige als EIN Hinweis (`zaehler.hints += 1`, getestet in T20). Die Färbung endet beim nächsten Brett-Klick (`_alle_paare_beenden()`), beim Mischen oder bei neuer Partie. Der Hotkey `A` folgt, sobald die Eingabeaktion im Editor angelegt ist (Projektregel). Handbuch: `docs/handbuch/05_phase_5_hilfen.md`.
 
 ### T36 – Undo- und Mischen-Button
 - **Ziel:** Rückgängig und Mischen bedienbar.

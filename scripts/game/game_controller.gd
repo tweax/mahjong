@@ -20,6 +20,8 @@
 ##     GameConfig.ANIMATION_DURATION in scripts/config/game_config.gd.
 ##   - Was bei einem Spielereignis passiert: die _on_...-Handler unten.
 ##   - Die Klick-Regeln selbst: scripts/logic/game_session.gd (nicht hier).
+##   - Die Farben für "alle Paare zeigen" (T35): die Konstante
+##     FARB_PALETTE_ALLE_PAARE oben in dieser Datei.
 ## Lernhinweise:
 ##   - Ein Tween ist eine Animation über die Zeit. Hier wird er für den
 ##     Fade-Effekt genutzt: modulate.a (die Deckkraft) eines Stein-Views
@@ -49,7 +51,7 @@ var _session: GameSession = GameSession.new()
 ## @onready: wird gesetzt, sobald die Szene fertig geladen ist.
 @onready var _brett_flaeche: BoardArea = $GameFrame/Inhalt/BoardArea
 
-## Das HUD der Szene (T26): Zeit, Rest-Steine und die sechs Knöpfe.
+## Das HUD der Szene (T26): Zeit, Rest-Steine und die sieben Knöpfe.
 ## Der Controller schickt ihm die Werte und führt seine Signale aus.
 @onready var _hud: Hud = $GameFrame/Inhalt/Hud
 
@@ -73,17 +75,38 @@ var _hinweis_steine: Array[Tile] = []
 ## in _on_hinweis_gezeigt() angelegt wird.
 var _hinweis_timer: Timer = null
 
+## Die Farben für "alle Paare zeigen" (T35): Jedes gefundene Paar bekommt
+## eine dieser sechs Farben; der Index wiederholt sich im Zyklus (Paar 1
+## -> Farbe 1, Paar 7 -> wieder Farbe 1). Helle Töne, damit die
+## Platzhalter-Farbe der Steine durchscheint und alles lesbar bleibt.
+## Wirkung bei Änderung: Die Paare werden in anderen Farben eingefärbt.
+const FARB_PALETTE_ALLE_PAARE: Array[Color] = [
+	Color(1.00, 0.45, 0.45),  # Rot
+	Color(1.00, 0.70, 0.40),  # Orange
+	Color(1.00, 0.95, 0.45),  # Gelb
+	Color(0.50, 1.00, 0.50),  # Grün
+	Color(0.50, 0.75, 1.00),  # Blau
+	Color(0.85, 0.55, 1.00),  # Violett
+]
+
+## Die Steine, die gerade eine Paar-Farbe tragen (T35). Leer, solange
+## keine Paare eingefärbt sind. Beim Beenden werden alle wieder auf
+## Weiß zurückgesetzt.
+var _gefaerbte_steine: Array[Tile] = []
+
 
 ## Wird einmal beim Start aufgerufen: Brett-Fläche und Session mit-
 ##einander verbinden und das erste Spiel starten.
 func _ready() -> void:
-	# Schritt 1: Auf Klicks der Brett-Fläche lauschen. Zuerst wird ein
-	# aktiver Hinweis beendet (T34), DANN geht der Klick an die Session.
-	# Die Reihenfolge ist wichtig: Godot führt mehrere Empfänger eines
-	# Signals in Verbindungs-Reihenfolge aus, sonst würde der Klick erst
-	# verarbeitet und der Hinweis danach gelöscht. Die Regeln selbst
-	# (frei/blockiert, Paare) stehen in GameSession.on_tile_clicked().
+	# Schritt 1: Auf Klicks der Brett-Fläche lauschen. Zuerst werden ein
+	# aktiver Hinweis und eine laufende Paar-Färbung beendet (T34/T35),
+	# DANN geht der Klick an die Session. Die Reihenfolge ist wichtig:
+	# Godot führt mehrere Empfänger eines Signals in Verbindungs-
+	# Reihenfolge aus, sonst würde der Klick erst verarbeitet und die
+	# Markierung danach gelöscht. Die Regeln selbst (frei/blockiert,
+	# Paare) stehen in GameSession.on_tile_clicked().
 	_brett_flaeche.tile_clicked.connect(_hinweis_beenden)
+	_brett_flaeche.tile_clicked.connect(_alle_paare_beenden)
 	_brett_flaeche.tile_clicked.connect(_session.on_tile_clicked)
 
 	# Schritt 2: Auf alle Signale der Session lauschen, die die
@@ -98,13 +121,17 @@ func _ready() -> void:
 	# T34: Hinweis-Markierung und "kein Zug mehr möglich"-Meldung.
 	_session.hint_shown.connect(_on_hinweis_gezeigt)
 	_session.no_move_available.connect(_on_kein_zug_moeglich)
+	# T35: Alle Paare auf einmal einfärben (Signal hints_shown der Session).
+	_session.hints_shown.connect(_on_alle_paare_gezeigt)
 
-	# Schritt 3: Die sechs Knöpfe des HUDs mit den echten Aktionen
-	# verbinden (T26). Das HUD weiß nichts über das Spiel; hier steht
-	# die ganze Verdrahtung. Pause ist ein Umschalter (siehe Handler).
+	# Schritt 3: Die sieben Knöpfe des HUDs mit den echten Aktionen
+	# verbinden (T26, Alle-Paare-Knopf T35). Das HUD weiß nichts über
+	# das Spiel; hier steht die ganze Verdrahtung. Pause ist ein
+	# Umschalter (siehe Handler).
 	_hud.menu_pressed.connect(SceneRouter.go_to_main_menu)
 	_hud.new_game_pressed.connect(_starte_neues_spiel)
 	_hud.hint_pressed.connect(_session.request_hint)
+	_hud.all_pairs_pressed.connect(_session.request_all_pairs)
 	_hud.undo_pressed.connect(_session.undo)
 	_hud.shuffle_pressed.connect(_session.shuffle)
 	_hud.pause_pressed.connect(_on_pause_gedrueckt)
@@ -116,9 +143,11 @@ func _ready() -> void:
 ## Startet eine neue Partie: Layout laden, Zufalls-Seed ziehen, Session
 ## starten, Brett aufbauen und das Spielereignis game_started senden.
 func _starte_neues_spiel() -> void:
-	# Schritt 0: Einen alten Hinweis (falls noch einer läuft) beenden,
-	# damit Timer und Markierung nicht auf die neue Partie durchschlagen.
+	# Schritt 0: Einen alten Hinweis und eine alte Paar-Färbung (falls
+	# noch laufen), damit Timer und Markierungen nicht auf die neue
+	# Partie durchschlagen.
 	_hinweis_beenden()
+	_alle_paare_beenden()
 
 	# Schritt 1: Das Layout aus der JSON-Datei laden. Bei einem Fehler
 	# (Datei fehlt/kaputt) wird gemeldet und abgebrochen - ein Spiel
@@ -224,8 +253,10 @@ func _on_undo_zurueck(stein_a: Tile, stein_b: Tile) -> void:
 ## Antwort ist ein kompletter Neuaufbau der Views.
 func _on_brett_gemischt() -> void:
 	_gewaehlter_stein = null
-	# Ein aktiver Hinweis darf die gemischte Partie nicht mehr betreffen.
+	# Ein aktiver Hinweis und eine alte Färbung dürfen die gemischte
+	# Partie nicht mehr betreffen.
 	_hinweis_beenden()
+	_alle_paare_beenden()
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.build(_session.board)
 
@@ -344,3 +375,37 @@ func _hinweis_beenden() -> void:
 ## genau wie bei allen anderen HUD-Texten auch.
 func _on_kein_zug_moeglich() -> void:
 	_hud.show_message(tr("HUD_KEIN_ZUG"))
+
+
+## Handler des Session-Signals hints_shown (T35): Die Session hat ALLE
+## freien, passenden Paare gefunden. Jedes Paar wird mit einer Farbe aus
+## FARB_PALETTE_ALLE_PAARE eingefärbt (Index im Zyklus), damit der
+## Spieler auf einen Blick sieht, welche Steine zusammengehören. Ein
+## einzelner Hinweis (T34) wird vorher beendet, damit sich die
+## Markierungen nicht beißen.
+## [param paare] Liste von Paaren; jedes Paar ist ein Array aus zwei Tiles.
+func _on_alle_paare_gezeigt(paare: Array) -> void:
+	# Erst einen einzelnen Hinweis verwerfen, dann alle Paare einfärben.
+	_hinweis_beenden()
+
+	var anzahl_farben: int = FARB_PALETTE_ALLE_PAARE.size()
+	for index in range(paare.size()):
+		var farbe: Color = FARB_PALETTE_ALLE_PAARE[index % anzahl_farben]
+		var paar: Array = paare[index]
+		for stein in paar:
+			var view: TileView = _view_von(stein)
+			if view != null:
+				view.modulate = farbe
+				_gefaerbte_steine.append(stein)
+
+
+## Beendet die Paar-Färbung (T35): Alle eingefärbten Steine werden wieder
+## auf Weiß gesetzt. Aufruf beim nächsten Brett-Klick sowie bei neuer
+## Partie und Mischen. Die Auswahl-Markierung (SELECTED) bleibt erhalten,
+## denn sie hängt am Rahmen, nicht an der Farbe.
+func _alle_paare_beenden() -> void:
+	for stein: Tile in _gefaerbte_steine:
+		var view: TileView = _view_von(stein)
+		if view != null:
+			view.modulate = Color.WHITE
+	_gefaerbte_steine = []

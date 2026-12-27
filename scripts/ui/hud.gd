@@ -2,13 +2,14 @@
 ##
 ## Zweck: Das HUD (Informations- und Knopfleiste) der Spiel-Szene. Als
 ##        Leiste am oberen Rand des GameFrames zeigt es links die Laufzeit
-##        und die Anzahl der restlichen Steine, rechts stehen die sechs
-##        Knöpfe Menü, Neu, Hinweis, Undo, Mischen und Pause nebeneinander.
+##        und die Anzahl der restlichen Steine, rechts stehen die sieben
+##        Knöpfe Menü, Neu, Hinweis, Alle Paare, Undo, Mischen und Pause
+##        nebeneinander.
 ## Zusammenspiel: Das HUD liegt seit K29 als obere Leiste im
 ##        VBoxContainer "Inhalt" des GameFrames der Szene scenes/game.tscn
 ##        (Szene: scenes/hud.tscn); unter der Leiste liegt die BoardArea,
 ##        das HUD überdeckt das Brett nicht. Der GameController
-##        (scripts/game/game_controller.gd) verbindet die sechs Signale mit
+##        (scripts/game/game_controller.gd) verbindet die sieben Signale mit
 ##        den echten Aktionen und versorgt die Anzeige mit update_time() und
 ##        update_remaining(). Das HUD selbst weiß nichts über das Spiel.
 ## Wo ändere ich was?:
@@ -29,11 +30,12 @@
 class_name Hud
 extends Control
 
-## Die sechs Signale des HUDs, je eines pro Knopf. Der GameController
+## Die Signale des HUDs, je eines pro Knopf. Der GameController
 ## entscheidet, was bei einem Signal passiert.
 signal menu_pressed
 signal new_game_pressed
 signal hint_pressed
+signal all_pairs_pressed
 signal undo_pressed
 signal shuffle_pressed
 signal pause_pressed
@@ -44,6 +46,7 @@ signal pause_pressed
 @onready var _menu_button: Button = $KnopfLeiste/MenuButton
 @onready var _neu_button: Button = $KnopfLeiste/NeuButton
 @onready var _hinweis_button: Button = $KnopfLeiste/HinweisButton
+@onready var _alle_paare_button: Button = $KnopfLeiste/AllePaareButton
 @onready var _undo_button: Button = $KnopfLeiste/UndoButton
 @onready var _misch_button: Button = $KnopfLeiste/MischButton
 @onready var _pause_button: Button = $KnopfLeiste/PauseButton
@@ -101,7 +104,8 @@ func _meldung_ausblenden() -> void:
 
 
 ## Aktiviert (enabled = true) oder deaktiviert einen Knopf bei seinem Namen.
-## Bekannte Namen: "menu", "new_game", "hint", "undo", "shuffle", "pause".
+## Bekannte Namen: "menu", "new_game", "hint", "all_pairs", "undo",
+## "shuffle", "pause".
 func set_button_enabled(name: StringName, enabled: bool) -> void:
 	match name:
 		&"menu":
@@ -110,6 +114,8 @@ func set_button_enabled(name: StringName, enabled: bool) -> void:
 			_neu_button.disabled = not enabled
 		&"hint":
 			_hinweis_button.disabled = not enabled
+		&"all_pairs":
+			_alle_paare_button.disabled = not enabled
 		&"undo":
 			_undo_button.disabled = not enabled
 		&"shuffle":
@@ -132,6 +138,10 @@ func _on_neu_button_pressed() -> void:
 
 func _on_hinweis_button_pressed() -> void:
 	hint_pressed.emit()
+
+
+func _on_alle_paare_button_pressed() -> void:
+	all_pairs_pressed.emit()
 
 
 func _on_undo_button_pressed() -> void:

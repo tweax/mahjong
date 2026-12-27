@@ -93,3 +93,85 @@ Dialoge.
   gelegt (`add_theme_stylebox_override`) und der Szenen-Stil in
   `_reset_to_base()` zurückgelegt, damit SELECTED seinen hellen Rahmen
   behält.
+
+## T35 – Alle freien Paare anzeigen
+
+### Was wurde gebaut
+
+- `scripts/ui/hud.gd` + `scenes/hud.tscn`: Neuer Knopf „Alle Paare
+  zeigen“ (`AllePaareButton` in der `KnopfLeiste`, Übersetzungsschlüssel
+  `HUD_ALLE_PAARE`) mit dem neuen Signal `all_pairs_pressed`. Der
+  Hotkey `A` ist bewusst NICHT im Skript verdrahtet: Neue
+  Eingabeaktionen legt der Entwickler im Godot-Editor an (Projektregel
+  in `SPEC.md`). Ist die Action einmal angelegt, kann sie über die
+  Eigenschaft `action` des Knopfes ausgelöst werden.
+- `scripts/game/game_controller.gd`: Neue Konstante
+  `FARB_PALETTE_ALLE_PAARE` – eine Palette von 6 gut unterscheidbaren
+  Farben (Rot, Orange, Gelb, Grün, Blau, Violett). Der Knopf ist
+  verdrahtet (`all_pairs_pressed` -> `session.request_all_pairs()`),
+  das Signal `hints_shown(pairs)` färbt alle Paare ein und der
+  Controller nimmt die Färbung sauber wieder ab.
+- `scripts/logic/game_session.gd`: Unverändert – `request_all_pairs()`
+  und das Signal `hints_shown` gab es schon seit T20 (inklusive Tests in
+  `tests/test_game_session_hilfen.gd`).
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Klick auf den Knopf:** Das HUD sendet `all_pairs_pressed`. Der
+   Controller verbindet das Signal in `_ready()` mit
+   `session.request_all_pairs()`.
+2. **Session sammelt alle Paare:** `request_all_pairs()` sucht über
+   `HintFinder.find_all_pairs(board)` ALLE freien, zusammenpassenden
+   Paare, erhöht den Zähler `zaehler.hints` um eins (die Anzeige zählt
+   als EIN Hinweis, egal wie viele Paare kommen) und sendet
+   `hints_shown(pairs)` – eine Liste von Paaren. Nur aus dem Zustand
+   PLAYING wirksam.
+3. **Controller färbt ein:** `_on_alle_paare_gezeigt()` beendet erst
+   einen laufenden Einzel-Hinweis (`_hinweis_beenden()`, T34), damit
+   sich die Markierungen nicht beißen. Danach färbt es jedes Paar der
+   Reihe mit der Farbe `FARB_PALETTE_ALLE_PAARE[index % 6]` (zyklisch)
+   ein: `view.modulate = farbe`. Alle gefärbten Steine werden in
+   `_gefaerbte_steine` gesammelt. Die Auswahl-Markierung (SELECTED)
+   bleibt erhalten, denn sie hängt am Rahmen und nicht an der Farbe.
+4. **Ausblenden beim nächsten Klick:** In `_ready()` lauscht der
+   Controller VOR dem Brett-Klick-Handler auf `tile_clicked` und ruft
+   `_alle_paare_beenden` auf: Alle gefärbten Views bekommen
+   `modulate = Color.WHITE` zurück, die Liste wird geleert. Die
+   Verbindungsreihenfolge ist wichtig, damit die Färbung verschwindet,
+   bevor der Klick an die Session geht.
+5. **Weitere Enden:** Beim Mischen (`_on_brett_gemischt()`) und bei
+   neuer Partie (`_starte_neues_spiel()`) wird die Färbung ebenfalls
+   beendet – sonst würden Views referenziert, die gar nicht mehr auf
+   dem Brett liegen.
+6. **Sonderfall Entfernen:** Klickt man ein gefärbtes Paar zusammen,
+   wird es entfernt (Fade-out). Die Liste `_gefaerbte_steine` hält
+   weiterhin die Steine, aber `_view_von()` liefert für ausgehängte
+   Views `null` – `_alle_paare_beenden()` überspringt sie sicher.
+
+### Wo ändere ich was?
+
+- **Farben der Paare:** `FARB_PALETTE_ALLE_PAARE` in
+  `scripts/game/game_controller.gd` (Liste; die Anzahl ist frei, die
+  Färbung läuft zyklisch).
+- **Knopf-Beschriftung/Position:** `scenes/hud.tscn`
+  (`KnopfLeiste/AllePaareButton`).
+- **Verhalten beim Beenden:** `_alle_paare_beenden()` in
+  `scripts/game/game_controller.gd`.
+
+### Typische Änderungen
+
+- **Farbe pro Paar-Klasse statt zyklisch:** In
+  `_on_alle_paare_gezeigt()` die Farbe nicht aus dem Index, sondern z. B.
+  aus der Steinklasse des Paares ableiten.
+- **Anzeige mit Timer beenden (wie der Einzel-Hinweis):** In
+  `_on_alle_paare_gezeigt()` einen Einmal-Timer mit
+  `GameConfig.HINT_DURATION` starten und in dessen Callback
+  `_alle_paare_beenden()` aufrufen.
+
+### Begriffe
+
+- **Alle-Paare-Anzeige:** Das gleichzeitige Einfärben aller möglichen
+  Paare; jedes Paar bekommt eine eigene Farbe aus der Palette, damit
+  man die Gruppen unterscheiden kann.
+- **Zyklische Palette:** Bei mehr als 6 Paaren beginnen die Farben von
+  vorn (`index % FARB_PALETTE_ALLE_PAARE.size()`).

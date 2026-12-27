@@ -57,6 +57,12 @@ custom_minimum_size = Vector2(0, 64)
 size_flags_horizontal = 0
 text = "HUD_HINWEIS"
 
+[node name="AllePaareButton" type="Button" parent="KnopfLeiste"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+size_flags_horizontal = 0
+text = "HUD_ALLE_PAARE"
+
 [node name="UndoButton" type="Button" parent="KnopfLeiste"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
@@ -78,6 +84,7 @@ text = "HUD_PAUSE"
 [connection signal="pressed" from="KnopfLeiste/MenuButton" to="." method="_on_menu_button_pressed"]
 [connection signal="pressed" from="KnopfLeiste/NeuButton" to="." method="_on_neu_button_pressed"]
 [connection signal="pressed" from="KnopfLeiste/HinweisButton" to="." method="_on_hinweis_button_pressed"]
+[connection signal="pressed" from="KnopfLeiste/AllePaareButton" to="." method="_on_alle_paare_button_pressed"]
 [connection signal="pressed" from="KnopfLeiste/UndoButton" to="." method="_on_undo_button_pressed"]
 [connection signal="pressed" from="KnopfLeiste/MischButton" to="." method="_on_misch_button_pressed"]
 [connection signal="pressed" from="KnopfLeiste/PauseButton" to="." method="_on_pause_button_pressed"]
