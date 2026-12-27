@@ -53,6 +53,14 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   `load_textures(info)` liefert alle 42 Steinarten als Dictionary
   (`StringName` → `Texture2D`) oder ein leeres Dictionary plus Warnung,
   wenn ein Bild fehlt oder defekt ist.
+- **ThemeManager:** Der Autoload, der das aktive Theme verwaltet
+  (`autoload/theme_manager.gd`, seit T32): `refresh_themes()` scannt den
+  Theme-Ordner, `set_current_theme(id)` lädt ein Theme und macht es aktiv
+  (ungültig: Warnung und Fallback auf „Standard"), `get_texture(kind)`
+  liefert die Textur einer Steinart aus dem aktiven Theme (oder null),
+  `get_current_id()` und `get_theme_infos()` liefern den State. Beim Wechsel
+  wird das Signal `theme_changed(theme_id)` gesendet; die Debug-Taste T
+  wechselt zur Laufzeit durch alle gültigen Themes.
 - **ThemeScanner:** Die Klasse, die Theme-Ordner findet und prüft
   (`scripts/themes/theme_scanner.gd`, seit T30): `get_themes_root()`
   bestimmt die Theme-Wurzel (Ordner neben der Executable oder

@@ -3,7 +3,9 @@
 ## Zweck: Zeigt ALLE Steine eines Bretts (Board) als Ansichten (TileView)
 ##        an: Views anlegen, mit BoardGeometry positionieren, die Ebenen
 ##        richtig übereinanderzeichnen (z_index) und die Zustände
-##        FREE/BLOCKED setzen.
+##        FREE/BLOCKED setzen. Die Grafik pro Stein kommt aus dem aktiven
+##        Theme (Autoload ThemeManager, T32); wechselt das Theme, bekommt
+##        jeder Stein die neuen Texturen.
 ## Zusammenspiel: Board (Logik, scripts/logic/board.gd) liefert die Steine.
 ##        TileView (T21, scenes/tile_view.tscn) ist der einzelne Stein.
 ##        BoardGeometry rechnet die Pixelposition. Später bindet der
@@ -40,6 +42,27 @@ var _brett: Board = null
 # Steine bleiben hier drin (nur aus dem Raum gehängt), damit
 # restore_tile_view() bei Undo dieselbe View wiederfinden kann.
 var _views: Dictionary[Tile, TileView] = {}
+
+
+## Wird einmal aufgerufen, wenn die View in den Spielbaum hängt: Auf
+## Theme-Wechsel lauschen (T32). Der ThemeManager schickt dann das Signal
+## theme_changed, und alle Steine bekommen die neuen Texturen.
+func _ready() -> void:
+	var manager: Node = _theme_manager()
+	if manager != null and manager.has_signal("theme_changed"):
+		manager.theme_changed.connect(_theme_gewaechselt)
+
+
+## Liefert den ThemeManager (Autoload, T32) als Node - oder null.
+## Bewusst NICHT über den direkten Bezeichner ("ThemeManager.get_..."),
+## sondern über die Suche im Spielbaum ("/root/ThemeManager"): Der
+## Test-Runner kompiliert diese Datei per "-s" auch außerhalb eines
+## normalen Spielstarts, und in diesem Modus sind Autoload-Namen als
+## Bezeichner nicht verfügbar. Im normalen Spielstart hängt der
+## ThemeManager immer am Wurzelknoten (Autoloads werden zuerst geladen).
+## [return] Der ThemeManager-Knoten oder null (z. B. im Test-Modus).
+func _theme_manager() -> Node:
+	return get_node_or_null("/root/ThemeManager")
 
 
 ## Baut das gesamte Brett neu auf: für jeden Stein des Bretts wird eine
@@ -183,6 +206,15 @@ func _view_fuer_stein_erzeugen(Stein: Tile) -> void:
 	# Schritt 4: Den Stein eintragen; das setzt auch die Platzhalterfarbe.
 	view.setup(Stein)
 
+	# Schritt 5: Die Grafik aus dem aktiven Theme auflegen (T32). Gibt es
+	# keinen ThemeManager (Test-Modus ohne Autoloads) oder liefert er für
+	# die Steinart kein Bild, bleibt die Platzhalterfarbe aus setup() stehen.
+	var manager: Node = _theme_manager()
+	if manager != null:
+		var textur: Texture2D = manager.get_texture(Stein.kind)
+		if textur != null:
+			view.set_texture(textur)
+
 
 ## Liefert die Steine des Bretts sortiert nach Ebene (niedrig zuerst).
 ## Rückgabe: Neue, sortierte Liste; das Brett selbst bleibt unverändert.
@@ -204,6 +236,22 @@ func _steine_nach_ebene_sortiert() -> Array[Tile]:
 ## [param b] Der zweite Stein beim Vergleichen.
 func _ist_niedere_ebene_erst(a: Tile, b: Tile) -> bool:
 	return a.z < b.z
+
+
+## Handler des ThemeManager-Signals theme_changed (T32): Das Theme hat
+## wirklich neue Texturen. Jeder gemerkte View wird die Textur seiner
+## Steinart neu zugeordnet. Der Parameter bleibt unbenutzt: Die aktuellen
+## Texturen holt sich die View direkt beim Manager ab.
+## [param _theme_id] Die Id des neuen Themes (z. B. "Standard").
+func _theme_gewaechselt(_theme_id: String) -> void:
+	var manager: Node = _theme_manager()
+	if manager == null:
+		return
+	for Stein: Tile in _views.keys():
+		var view: TileView = _views[Stein]
+		var textur: Texture2D = manager.get_texture(Stein.kind)
+		if textur != null:
+			view.set_texture(textur)
 
 
 ## Wirft ALLE Views weg und vergisst das Brett. Wird am Anfang von build()

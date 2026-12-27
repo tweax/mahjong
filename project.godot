@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.8")
 GameLog="*res://autoload/game_log.gd"
 GameEvents="*res://autoload/game_events.gd"
 SceneRouter="*res://autoload/scene_router.gd"
+ThemeManager="*res://autoload/theme_manager.gd"
 
 [display]
 

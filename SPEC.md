@@ -76,7 +76,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T29 | Generator für das Standard-Theme | `docs/spec/phase_4_themes.md` |
 | `[x]` | T30 | ThemeScanner | `docs/spec/phase_4_themes.md` |
 | `[x]` | T31 | ThemeLoader (Bilder zur Laufzeit) | `docs/spec/phase_4_themes.md` |
-| `[ ]` | T32 | ThemeManager (Autoload) | `docs/spec/phase_4_themes.md` |
+| `[x]` | T32 | ThemeManager (Autoload) | `docs/spec/phase_4_themes.md` |
 | `[ ]` | T33 | Test-Theme "Herbst" und Groß-/Kleinschreibung | `docs/spec/phase_4_themes.md` |
 
 ### Phase 5 – Hilfefunktionen, Undo, Mischen, Spielende

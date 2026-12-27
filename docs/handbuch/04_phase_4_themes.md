@@ -146,3 +146,69 @@ Aufgaben (ThemeLoader T31, ThemeManager T32) darauf aufbauen.
   Theme-Ordners Texturen macht (`load_textures()`). Ohne Nodes, ohne
   Autoloads – nur `TileKinds` für die 42 Steinnamen und `GameConfig`
   für das Soll-Seitenverhältnis.
+
+## T32 – ThemeManager: Autoload mit aktivem Theme
+
+### Was wurde gebaut
+
+- `autoload/theme_manager.gd`: Der Autoload `ThemeManager`. Er verwaltet,
+  welches Theme gerade aktiv ist, liefert die Texturen der Steinarten und
+  informiert alle Interessierten über einen Wechsel.
+- `project.godot`: Der Autoload wurde in den Abschnitt `[autoload]`
+  eingetragen (`ThemeManager="*res://autoload/theme_manager.gd"`).
+- `scripts/view/board_view.gd`: Jeder erzeugte Stein bekommt jetzt die
+  Textur aus dem aktiven Theme (`TileView.set_texture()`). Beim Signal
+  `theme_changed` werden alle sichtbaren Steine umgefärbt.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Start (`_ready()`):** Der ThemeManager ruft `refresh_themes()` auf:
+   `ThemeScanner.scan()` durchsucht den Theme-Ordner, und
+   `set_current_theme("Standard")` lädt das Standard-Theme. Klappt auch das
+   nicht, bleibt das aktive Dictionary leer – die Steine behalten dann ihre
+   Platzhalterfarbe.
+2. **Wechsel (`set_current_theme(id)`):** erst wird das Theme per id in der
+   gefundenen Liste gesucht. Ist die id unbekannt oder das Theme ungültig
+   (Fehler in `info.problems`), gibt es eine Warnung und stattdessen wird
+   „Standard" geladen (Vorgabe aus T32). Dann lädt `ThemeLoader.load_textures()`
+   die 42 Texturen. Klappt das Laden nicht (leeres Dictionary), bleibt der
+   bisherige Zustand stehen, damit das Spiel nicht ohne Grafiken dasteht.
+3. **Signal:** Nach einem erfolgreichen Wechsel wird
+   `theme_changed(theme_id)` gesendet. Der BoardView lauscht in `_ready()`
+   darauf und setzt alle TileViews per `set_texture()` neu.
+4. **Debug-Taste T (Akzeptanzkriterium):** `_unhandled_input()` wartet auf
+   die Taste T (`DEBUG_THEME_KEY`, physischer Tastencode) und wechselt mit
+   `_wechse_zum_naechsten_theme()` alphabetisch durch alle gültigen Themes –
+   am Ende von vorn von neu.
+5. **Zugriff auf den State:** `get_texture(kind)` liefert die Textur einer
+   Steinart oder null, `get_current_id()` die id des aktiven Themes und
+   `get_theme_infos()` eine KOPIE der Liste aller gefundenen Themes.
+
+### Wo ändere ich was?
+
+- **Wechselregeln ändern** (z. B. anderes Theme bevorzugen): zuerst eine
+  Test-Funktion überlegen, dann `_ready()` bzw. `set_current_theme()` in
+  `autoload/theme_manager.gd` anpassen.
+- **Reaktion auf den Wechsel** (z. B. auch Hintergrund umfärben): das
+  Signal `theme_changed` in der betroffenen View verbinden – wie es
+  `scripts/view/board_view.gd` in `_ready()` macht.
+
+### Typische Fehler und wie man sie findet
+
+- **„Theme ... nicht gefunden oder ungueltig" im Log:** Der Ordnername in
+  `activate_theme()` stimmt nicht mit dem Ordnernamen unter `Themes/`
+  überein. Die Liste zeigt `ThemeScanner.scan()`.
+- **Steine bleiben farbig:** Entweder ist kein Theme aktiv
+  (`get_current_id()` dann leer) oder die Textur für die Steinart fehlt im
+  aktiven Dictionary (`get_texture(kind)` dann null).
+- **Autoload nicht gefunden:** In `project.godot` muss der Eintrag unter
+  `[autoload]` stehen: `ThemeManager="*res://autoload/theme_manager.gd"`.
+
+### Begriffe
+
+- **Autoload:** Ein Node, dem Godot beim Spielstart automatisch und genau
+  einmal einfügt – hier an den Wurzelknoten (`/root/ThemeManager`). Im
+  gesamten Projekt über den Namen `ThemeManager` erreichbar.
+- **ThemeManager:** Der Autoload aus T32. Er kennt alle Themes
+  (`ThemeScanner.scan()`), lädt die Texturen (`ThemeLoader.load_textures()`)
+  und verwaltet das aktive Theme samt Signal `theme_changed`.

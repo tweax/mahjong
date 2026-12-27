@@ -39,7 +39,7 @@ Gilt für alle Aufgaben: AK-STD. Regeln zu Pfaden und Groß-/Kleinschreibung sie
 - **Schritte:** 1. Autoload beim Start scannen. 2. BoardView anbinden.
 - **Akzeptanzkriterien:** Das Spiel zeigt die Standard-Grafiken. Debug-Taste T wechselt durch alle gültigen Themes zur Laufzeit. AK-STD.
 - **Teststrategie:** Manuell.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `ThemeManager` als Autoload in `autoload/theme_manager.gd` umgesetzt (`refresh_themes()`, `set_current_theme(id)` mit Warnung + Fallback auf "Standard" bei ungültiger id, `get_texture(kind)`, `get_current_id()`, `get_theme_infos()`, Signal `theme_changed(theme_id)`); in `project.godot` registriert. `BoardView` lauscht in `_ready()` auf `theme_changed` und setzt alle TileViews per `set_texture()` neu; beim Aufbau holt er die Texturen direkt vom Manager. Der Zugriff läuft über `/root/ThemeManager`, weil der Test-Runner Dateien per `-s` außerhalb eines normalen Spielstarts kompiliert (Autoload-Bezeichner dann nicht verfügbar). Debug-Taste T (`DEBUG_THEME_KEY`, physischer Tastencode via `_unhandled_input`) wechselt alphabetisch durch alle gültigen Themes. Manuelle Prüfung: kompletter Testlauf und Secret-Scan BESTANDEN; `main_menu.tscn` headless gestartet ohne ERROR/WARNING, ThemeManager lädt "Standard".
 
 ### T33 – Test-Theme "Herbst" und Groß-/Kleinschreibung
 - **Ziel:** Zweites Theme zur Prüfung der automatischen Einbindung.
