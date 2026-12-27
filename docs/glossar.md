@@ -44,6 +44,16 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   werden sie seit T12 mit `LayoutLoader` (`scripts/logic/layout_loader.gd`).
 - **Theme:** Ein Satz Startgrafiken (Ordner `Themes/<Name>/`), der aussieht,
   wie die Steine, Symbole und der Hintergrund dargestellt werden.
+- **ThemeInfo:** Das Datenobjekt für ein Theme
+  (`scripts/themes/theme_info.gd`, seit T30): `id` (Ordnername), `path`,
+  `display_name`, `problems` (Liste der gefundenen Probleme) und
+  `is_valid`. Reine Daten, keine Funktion.
+- **ThemeScanner:** Die Klasse, die Theme-Ordner findet und prüft
+  (`scripts/themes/theme_scanner.gd`, seit T30): `get_themes_root()`
+  bestimmt die Theme-Wurzel (Ordner neben der Executable oder
+  `res://Themes/`), `scan()` listet alle Themes alphabetisch auf,
+  `check_theme()` prüft, ob alle 42 Stein-PNGs exakt richtig
+  geschrieben vorliegen.
 - **Zug-Verlauf (MoveHistory):** Der Stapel aller abgeräumten
   Steinpaare, seit T16 in `scripts/logic/move_history.gd`. Er merkt
   sich jeden Zug als `[Stein a, Stein b]` und liefert den letzten

@@ -75,9 +75,16 @@ func test_bilder_haben_richtige_groesse_und_transparente_ecken() -> void:
 			# Der Datei-Test oben meldet das schon; hier überspringen.
 			continue
 
-		var bild: Image = Image.load_from_file(pfad)
-		assert_true(bild != null, "Bild konnte nicht geladen werden: " + pfad)
-		if bild == null:
+		# Laden ueber Byte-Puffer statt Image.load_from_file(): Liegen neben
+		# den PNG-Dateien .import-Dateien (der Editor erzeugt sie automatisch),
+		# leitet load_from_file() den Weg ueber den ResourceLoader ein, was in
+		# headless-Betrieb mit einer Warnung und einem Absturz endet. Bytes
+		# lesen + aus Puffer dekodieren funktioniert dagegen ueberall: im
+		# Editor, in den Tests und im spaeteren exportierten Spiel.
+		var bild := Image.new()
+		var fehler: int = bild.load_png_from_buffer(FileAccess.get_file_as_bytes(pfad))
+		assert_eq(fehler, OK, "Bild konnte nicht dekodiert werden: " + pfad)
+		if fehler != OK:
 			continue
 
 		assert_eq(bild.get_width(), ERWARTETE_BREITE,

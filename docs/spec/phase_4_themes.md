@@ -19,7 +19,7 @@ Gilt für alle Aufgaben: AK-STD. Regeln zu Pfaden und Groß-/Kleinschreibung sie
 - **Schritte:** 1. Tests mit temporären Ordnern unter `user://test_themes/`. 2. Umsetzung.
 - **Akzeptanzkriterien:** Vollständiges Theme gültig. Fehlende Datei: ungültig mit Dateiname im Problem. Datei `Circle_1.png` (falsche Schreibweise) wird als Problem erkannt, auch unter Windows. Leere und fremde Dateien stören nicht. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `ThemeScanner` in `scripts/themes/theme_scanner.gd` umgesetzt (`get_themes_root()`, `scan()`, `check_theme()`); die Prüfung vergleicht die ECHTE Dateiliste (`DirAccess.get_files()`) gegen die 42 erwarteten Namen aus `TileKinds.all_kinds()`, damit falsch geschriebene Dateien (z. B. `Circle_1.png`) auch unter Windows erkannt werden. Tests in `tests/test_theme_scanner.gd` nutzen eigene Ordner unter `user://test_themes/`. Kompletter Testlauf und Secret-Scan BESTANDEN. Handbuch: neuer Abschnitt in `docs/handbuch/04_phase_4_themes.md`; Glossar- und Änderungsleitfaden-Einträge ergänzt. Nachtrag: Der Editor legt neben den Theme-PNGs `.import`-Dateien an; wenn diese existieren, leitet `Image.load_from_file()` den Weg über den ResourceLoader ein und endet headless mit Warnung und Crash. `tests/test_standard_theme.gd` dekodiert die PNGs deshalb über `FileAccess.get_file_as_bytes()` + `Image.load_png_from_buffer()` – diese Lademethode gilt auch für T31 (ThemeLoader). Die `.import`-Dateien sind im Repo eingecheckt.
 
 ### T31 – ThemeLoader (Bilder zur Laufzeit)
 - **Ziel:** Texturen aus einem Theme-Ordner laden.
