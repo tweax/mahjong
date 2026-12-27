@@ -29,7 +29,7 @@ Gilt für alle Aufgaben: AK-STD. Regeln zu Pfaden und Groß-/Kleinschreibung sie
 - **Schritte:** 1. Test mit Standard-Theme. 2. Umsetzung.
 - **Akzeptanzkriterien:** 42 Texturen für "Standard". Defektes Bild führt zu leerem Ergebnis plus Warnung, kein Absturz. AK-STD.
 - **Teststrategie:** Automatisch.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: `ThemeLoader` in `scripts/themes/theme_loader.gd` umgesetzt (`load_textures(info)`: Dictionary `StringName` → `Texture2D`, leer bei Fehler). Bilder werden wie in T30 festgelegt über `FileAccess.get_file_as_bytes()` + `Image.load_png_from_buffer()` dekodiert (RGBA8, `generate_mipmaps()`, `ImageTexture.create_from_image`), weil `Image.load_from_file()` mit den `.import`-Dateien headless crasht. Warnung bei >5 % abweichendem Seitenverhältnis (Laden läuft trotzdem). Tests in `tests/test_theme_loader.gd`: Standard-Theme vollständig, defektes/fehlendes Bild => leer + Warnung ohne Absturz, falsches Seitenverhältnis => nur Warnung. Kompletter Testlauf und Secret-Scan BESTANDEN. Handbuch: Abschnitt T31 in `docs/handbuch/04_phase_4_themes.md`; Glossar- und Änderungsleitfaden-Einträge ergänzt.
 
 ### T32 – ThemeManager (Autoload)
 - **Ziel:** Themes beim Start einbinden und umschalten.

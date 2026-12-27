@@ -48,6 +48,11 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   (`scripts/themes/theme_info.gd`, seit T30): `id` (Ordnername), `path`,
   `display_name`, `problems` (Liste der gefundenen Probleme) und
   `is_valid`. Reine Daten, keine Funktion.
+- **ThemeLoader:** Die Klasse, die aus den PNGs eines Theme-Ordners
+  Texturen macht (`scripts/themes/theme_loader.gd`, seit T31):
+  `load_textures(info)` liefert alle 42 Steinarten als Dictionary
+  (`StringName` → `Texture2D`) oder ein leeres Dictionary plus Warnung,
+  wenn ein Bild fehlt oder defekt ist.
 - **ThemeScanner:** Die Klasse, die Theme-Ordner findet und prüft
   (`scripts/themes/theme_scanner.gd`, seit T30): `get_themes_root()`
   bestimmt die Theme-Wurzel (Ordner neben der Executable oder

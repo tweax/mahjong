@@ -85,3 +85,64 @@ Aufgaben (ThemeLoader T31, ThemeManager T32) darauf aufbauen.
 - **ThemeScanner:** Statische Klasse ohne Zustand, die Theme-Ordner
   findet (`scan()`) und prüft (`check_theme()`). Ohne Nodes, ohne
   Autoloads – nur `TileKinds` für die 42 erwarteten Dateinamen.
+
+## T31 – ThemeLoader: Bilder zur Laufzeit laden
+
+### Was wurde gebaut
+
+- `scripts/themes/theme_loader.gd`: Die Klasse `ThemeLoader` mit einer
+  öffentlichen Funktion: `load_textures(info)` liest alle 42 Stein-Bilder
+  aus einem Theme-Ordner und liefert sie als Dictionary zurück
+  (`StringName` der Steinart → `Texture2D`).
+- `tests/test_theme_loader.gd`: Automatische Tests. Sie laden das echte
+  Standard-Theme und legen für die Fehlerfälle eigene, temporäre Ordner
+  unter `user://test_themes/` an.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Rezept:** `load_textures(info)` geht die 42 Steinarten aus
+   `TileKinds.all_kinds()` der Reihe nach ab und dekodiert pro Art das
+   Bild `<art>.png` aus `info.path`.
+2. **Dekodieren (`_lade_bild()`):** Gelesen wird über
+   `FileAccess.get_file_as_bytes()` + `Image.load_png_from_buffer()` –
+   NICHT über `Image.load_from_file()`, weil der sonst den Weg über den
+   ResourceLoader einleitet und die `.import`-Dateien des Editors zum
+   Problem werden (siehe T30-Hinweis oben). Das Bild wird auf RGBA8
+   gebracht (`convert`), Mipmaps erzeugt (`generate_mipmaps()`) und mit
+   `ImageTexture.create_from_image()` in eine Textur verwandelt.
+3. **Seitenverhältnis prüfen (`_pruefe_seitenverhaeltnis()`):** Weicht das
+   Bild-Seitenverhältnis mehr als 5 % vom Verhältnis von
+   `GameConfig.TILE_SIZE` ab, gibt es eine Warnung mit dem Ist-Verhältnis.
+   Geladen wird trotzdem – die Warnung ist Hinweis, kein Abbruch.
+4. **Fehlerfall:** Klappt ein Bild nicht (Datei fehlt, defekt, leeres
+   Verzeichnis), verwirft `load_textures()` das HALBE Dictionary und gibt
+   ein LEERES Dictionary plus Warnung zurück. So bekommt der Aufrufer
+   (später der ThemeManager T32) nie eine halbe Grafik-Ausstattung,
+   sondern nur „ganzes Theme" oder „nichts".
+
+### Wo ändere ich was?
+
+- **Laderegel ändern** (z. B. andere Bildprüfung): zuerst eine `test_`-Funktion
+  in `tests/test_theme_loader.gd` schreiben, dann `_lade_bild()` bzw.
+  `load_textures()` in `scripts/themes/theme_loader.gd` anpassen.
+- **Welche Steinarten es gibt:** nie hier, sondern in
+  `scripts/logic/tile_kinds.gd` – der Loader leitet die 42 Namen
+  automatisch daraus ab.
+
+### Typische Fehler und wie man sie findet
+
+- **„Theme ... unvollständig oder unlesbar" im Log:** Ein Bild fehlt oder
+  ist defekt. Mit dem Generator neu erzeugen (siehe T30-Abschnitt).
+- **Warnung „abweichendes Seitenverhältnis":** Das Bild hat ein anderes
+  Format als `GameConfig.TILE_SIZE` (256x352) und könnte verzerrt wirken.
+  Im Test `test_abweichendes_seitenverhaeltnis_...` ist das bewusst so.
+- **Größen-Vergleich im Test:** `Texture2D.get_size()` liefert `Vector2`
+  (Fluss), nicht `Vector2i` – Vergleiche deshalb mit `Vector2(...)`
+  schreiben, sonst gibt es „Invalid operands" im Log.
+
+### Begriffe
+
+- **ThemeLoader:** Statische Klasse ohne Zustand, die aus den PNGs eines
+  Theme-Ordners Texturen macht (`load_textures()`). Ohne Nodes, ohne
+  Autoloads – nur `TileKinds` für die 42 Steinnamen und `GameConfig`
+  für das Soll-Seitenverhältnis.
