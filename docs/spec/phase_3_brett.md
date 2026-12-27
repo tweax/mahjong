@@ -127,6 +127,7 @@ mit Expand, Knöpfe rechts in einer Reihe). Höhe fest über
   - **Stand:** Es gibt keine uncommitteten T27-Dateien (kein Stash nötig). Teilweise Arbeit liegt bereits committet in Commit `d1d39bf` (dort irrtümlich als "T53" beschriftet): der `[input]`-Abschnitt in `project.godot` mit den Aktionen `undo`, `hint`, `pause` und `menu` (alte Spec, enthält das nicht mehr vorgesehene `menu`) sowie `tests/test_input_actions.gd`. `scripts/view/board_cursor.gd` und `tests/test_board_cursor.gd` existieren (noch) nicht.
   - `tests/test_input_actions.gd` prüfte die alte Spec und war im Test-Runner fehlerhaft; es wurde mit `git mv` nach `tests/zurueckgestellt/test_input_actions.gd` verschoben (der Runner liest nur Dateien direkt in `tests/`) und wird mit T27 neu geschrieben und zurück verschoben.
   - **Bei der Wiederaufnahme:** Die Tastenbelegung richtet sich nach der korrigierten Spec in `docs/spec/04_datenmodelle.md` ("Eingabeaktionen"): kein WASD, keine Aktion `menu`, `show_all_pairs` auf `A`, `Strg+Z` mit `keycode`. Der committete `[input]`-Abschnitt in `project.godot` muss entsprechend korrigiert werden.
+  - **Hinweis zu Commit `d1d39bf`:** Der Commit `d1d39bf` trägt irrtümlich das Label T53, er gehört zu T27 (Eingabeaktionen). Er trägt die alte Belegung (u. a. `menu`) in `project.godot` ein, die mit T27 durch die Tabelle in `docs/spec/04_datenmodelle.md` ersetzt wird.
 
 ### T28 – Skalierungstest Phase 3
 - **Ziel:** Brett, HUD und Hintergrund in allen Seitenverhältnissen prüfen und beheben.

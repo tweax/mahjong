@@ -7,6 +7,8 @@ Diese Datei sammelt Korrekturaufgaben (K), die aus Prüfungen abgeschlossener Au
 - **Ablauf:** wie bei normalen Aufgaben (siehe `SPEC.md`, Arbeitsanweisung): offene Korrekturaufgaben haben Vorrang, eine pro Durchlauf, Tests, Handbuch, Status hier UND in der SPEC.md-Tabelle, Commit `Kxx: ...`, Push.
 - **AK-STD** gilt wie überall (`03_konventionen.md`).
 
+> **Hinweis:** K27 und K28 wurden nicht vergeben. (Geprüft per `git log -S "K27"` bzw. `-S "K28"` auf diese Datei: keine Treffer in der Historie.)
+
 ## Korrekturaufgaben
 
 ### K01 – Überschrift für den T20-Abschnitt in der Phasendatei ergänzen
