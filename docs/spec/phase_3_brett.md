@@ -32,7 +32,7 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Akzeptanzkriterien:** Test: Für Fenster 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) ist der GameFrame gleich groß (1920x1080) und `compute` liefert identische Werte, das Spielfeld ist also in jedem breiten Fenster gleich groß. Für 1280x720 und 1920x1200 (16:10) passt das Brett komplett in den GameFrame, ist zentriert, Skala x gleich Skala y. AK-STD.
 - **Teststrategie:** Automatisch für `compute`, manuell für das Control.
 - **Status:** `[x]`
-- **Erledigt (Hinweise):** `BoardFit.compute()` liefert `{"scale": float, "offset": Vector2}`: einheitliche Skalierung (kleinere der beiden Achsen-Skalen gewinnt, multiplikativ `fill_ratio` über `GameConfig.BOARD_FILL_RATIO = 0.95`), zentrierter Versatz, bei ungültigen Größen sicher `{0.0, (0,0)}`. `BoardArea` füllt per `PRESET_FULL_RECT` den GameFrame, lauscht auf das `resized`-Signal der eigenen Fläche (eigene Größe = GameFrame-Größe, nie Fenstergröße) und wendet Position + Skalierung auf die `BoardView` an; `set_board()`/`get_board_view()` bereiten T24/T25 vor. Der Akzeptanzkriterium-Test vergleicht `compute` über `FrameCalculator.compute_frame_rect()` für 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) – identisches Ergebnis – sowie 1280x720 und 1920x1200 (16:10) auf Passen, Zentrierung und unverzerrt. Hinweis: Nach Anlegen neuer `class_name`-Dateien muss einmal `--headless --import` laufen, sonst findet der Test-Runner die globale Klasse nicht. 5 neue Tests in `tests/test_board_fit.gd`, alle 118 Tests grün, Secret-Scan bestanden. Doku: neuer Abschnitt T23 in `docs/handbuch/03_phase_3_darstellung.md`. Korrektur K25 (HUD links): Seit K25 füllt die `BoardArea` den GameFrame nicht mehr per `PRESET_FULL_RECT`, sondern liegt als rechte Hälfte des `HBoxContainer`s „Inhalt" im GameFrame (links daneben die HUD-Spalte); Größe und Position verwaltet der Container. `compute()` bekommt als `frame_size` seither die eigene Größe der `BoardArea` (der Platz rechts neben dem HUD im GameFrame), nie die Fenster- oder GameFrame-Gesamtgröße. Die Rechenregel selbst (einheitlich, zentriert) ist unverändert; Handbuch-Abschnitt T23 entsprechend aktualisiert.
+- **Erledigt (Hinweise):** `BoardFit.compute()` liefert `{"scale": float, "offset": Vector2}`: einheitliche Skalierung (kleinere der beiden Achsen-Skalen gewinnt, multiplikativ `fill_ratio` über `GameConfig.BOARD_FILL_RATIO = 0.95`), zentrierter Versatz, bei ungültigen Größen sicher `{0.0, (0,0)}`. `BoardArea` füllt per `PRESET_FULL_RECT` den GameFrame, lauscht auf das `resized`-Signal der eigenen Fläche (eigene Größe = GameFrame-Größe, nie Fenstergröße) und wendet Position + Skalierung auf die `BoardView` an; `set_board()`/`get_board_view()` bereiten T24/T25 vor. Der Akzeptanzkriterium-Test vergleicht `compute` über `FrameCalculator.compute_frame_rect()` für 1920x1080, 2520x1080 (21:9) und 3840x1080 (32:9) – identisches Ergebnis – sowie 1280x720 und 1920x1200 (16:10) auf Passen, Zentrierung und unverzerrt. Hinweis: Nach Anlegen neuer `class_name`-Dateien muss einmal `--headless --import` laufen, sonst findet der Test-Runner die globale Klasse nicht. 5 neue Tests in `tests/test_board_fit.gd`, alle 118 Tests grün, Secret-Scan bestanden. Doku: neuer Abschnitt T23 in `docs/handbuch/03_phase_3_darstellung.md`. Korrekturen K25/K29 (HUD-Anordnung): Seit K25 füllt die `BoardArea` den GameFrame nicht mehr per `PRESET_FULL_RECT`, sondern liegt im `VBoxContainer` „Inhalt" im GameFrame unter der HUD-Leiste (Anordnung seit K29; K25 hatte das HUD noch als linke Spalte in einem HBoxContainer); Größe und Position verwaltet der Container. `compute()` bekommt als `frame_size` seither die eigene Größe der `BoardArea` (der Platz unter der HUD-Leiste im GameFrame), nie die Fenster- oder GameFrame-Gesamtgröße. Die Rechenregel selbst (einheitlich, zentriert) ist unverändert; Handbuch-Abschnitt T23 entsprechend aktualisiert.
 
 ### T24 – TilePicker: Stein unter einem Brett-Punkt finden (reine Rechnung)
 - **Ziel:** Reine Berechnung: den obersten, nicht entfernten Stein finden, der an einem gegebenen Brett-Punkt liegt. Keine Nodes, keine Eingabe – die Umrechnung der Mausposition mit Skala und Offset in Brettkoordinaten ist Aufgabe K20 (siehe `docs/spec/korrekturen.md`).
@@ -71,14 +71,17 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
 - **Akzeptanzkriterien:** Buttons groß und klar (Mindesthöhe 64 px bei 1080p), bei 21:9 genau wie bei 16:9 im Spielbereich (nicht am Fensterrand), Zeit läuft. AK-STD.
 - **Teststrategie:** Manuell, 1920x1080 und 3440x1440.
 - **Status:** `[x]` – erledigt. Notiz: `scenes/hud.tscn` (Wurzel `Hud`,
-  `mouse_filter = IGNORE`) enthält `Rand → Spalte` mit `InfoLeiste`
-  (`ZeitLabel`, `SteineLabel`) und `KnopfLeiste` (sechs Buttons,
-  Mindesthöhe 64 px). `scripts/ui/hud.gd` (`Hud`) bietet die sechs
+  seit K29 ein `HBoxContainer` mit `mouse_filter = IGNORE`) enthält
+  `ZeitLabel`, `SteineLabel`, ein Füllelement (`Abstand`, Expand) und
+  die `KnopfLeiste` (sechs Buttons in einer Reihe, Mindesthöhe 64 px,
+  ohne Expand). `scripts/ui/hud.gd` (`Hud`) bietet die sechs
   Signale `menu_pressed` … `pause_pressed`, `update_time(seconds)`
   (mm:ss), `update_remaining(count)` und `set_button_enabled(name,
   enabled)`; Texte als `tr("HUD_...")`-Schlüssel bis T42. Die Szene
-  ist in `scenes/game.tscn` als Kind von `GameFrame` eingehängt
-  (über dem `BoardArea`, das temporäre `StatusLabel` entfernt); der
+  ist in `scenes/game.tscn` als oberstes Kind des `VBoxContainer`s
+  `Inhalt` im `GameFrame` eingehängt (darunter die `BoardArea`; das
+  temporäre `StatusLabel` entfernt); seit K29 setzt `hud.gd::_ready()`
+  die Mindesthöhe auf `GameConfig.HUD_BAR_HEIGHT`; der
   `GameController` verbindet die Signale in `_ready()` (Menü →
   SceneRouter, Neu → neue Partie, Hinweis/Undo/Mischen → Session,
   Pause → Umschalter `_on_pause_gedrueckt`) und versorgt `update_time`
@@ -96,11 +99,20 @@ Gilt für alle Aufgaben: AK-STD. UI-Regeln: Anker/Container, keine festen Pixelp
   VBoxContainer, HBoxContainer) standen defaultmäßig auf
   `MOUSE_FILTER_STOP` und haben die Klicks über der Brettfläche
   geschluckt; dazu lag das HUD als Vollflächen-Overlay über dem
-  `BoardArea`. Fix: Die HUD ist seitdem die linke Spalte im
+  `BoardArea`. Fix (damals): Die HUD wurde daraufhin die linke Spalte im
   `HBoxContainer` „Inhalt" (`scenes/game.tscn`) neben dem `BoardArea`,
   alle anzeigenden Knoten stehen auf `MOUSE_FILTER_IGNORE`, nur die
   Buttons auf `STOP`; der GameController findet sie unter
   `$GameFrame/Inhalt/Hud`. Details: K25 in `docs/spec/korrekturen.md`.
+
+Korrektur K29 (HUD-Leiste oben): Das HUD steht seit K29 nicht mehr als
+Spalte links, sondern als Leiste oben im Spielbereich: `Inhalt`
+(`scenes/game.tscn`) ist ein `VBoxContainer` mit der HUD-Leiste oben
+und der `BoardArea` darunter (Expand + Fill in beide Richtungen); die
+Leiste selbst ist ein `HBoxContainer` (Zeit/Steine links, Füllelement
+mit Expand, Knöpfe rechts in einer Reihe). Höhe fest über
+`GameConfig.HUD_BAR_HEIGHT` (96 px) vorgegeben. Details: K29 in
+`docs/spec/korrekturen.md`.
 
 ### T27 – Tastatur- und Gamepad-Steuerung
 - **Ziel:** Spielbar ohne Maus.

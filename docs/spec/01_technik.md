@@ -30,6 +30,7 @@
 | Stretch Mode | `canvas_items` | Scharfe 2D-Darstellung in jeder Auflösung |
 | Stretch Aspect | `expand` | Keine schwarzen Balken, das sichtbare Fenster darf wachsen |
 | Spielbereich (`GameFrame`) | größtes 16:9-Rechteck im Fenster, verkleinert um `GameConfig.FRAME_FILL_RATIO` (0.85), zentriert | Brett, HUD, Menüs und Dialoge sind unabhängig vom Seitenverhältnis; der Hintergrund bleibt rundherum sichtbar (K26) |
+| HUD-Leiste | feste Höhe `GameConfig.HUD_BAR_HEIGHT` (96 px), Leiste oben im GameFrame, Brett darunter (K29) | Zeit, Rest-Steine und Aktions-Buttons immer am oberen Rand des Spielbereichs, unabhängig vom Seitenverhältnis |
 | Hintergrund (`BackgroundView`) | füllt immer das ganze Fenster ("Cover") | 21:9/32:9 zeigen mehr Hintergrund links/rechts, 16:10 oben/unten |
 | Mindestfenster | 1280x720 (per `get_window().min_size`) | Menüs bleiben bedienbar |
 | Renderer | Compatibility | Läuft auf alter und neuer Hardware, reicht für 2D, Steam-Overlay funktioniert damit auch im Editor |
