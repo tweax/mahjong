@@ -148,6 +148,12 @@ func restore_tile_view(Stein: Tile) -> void:
 	if not view.is_inside_tree():
 		add_child(view)
 
+	# T36 (Undo): Der Stein kann mitten im Fade-out zurückgekommen sein –
+	# der Controller bricht den Tween ab, damit er nicht hinterherläuft.
+	# Hier wird die Transparenz (und eine alte Paar-Färbung aus T35)
+	# zurückgesetzt, damit der Stein wieder voll sichtbar ist.
+	view.modulate = Color.WHITE
+
 	refresh_free_states()
 
 

@@ -175,3 +175,76 @@ Dialoge.
   man die Gruppen unterscheiden kann.
 - **Zyklische Palette:** Bei mehr als 6 Paaren beginnen die Farben von
   vorn (`index % FARB_PALETTE_ALLE_PAARE.size()`).
+
+## T36 – Undo/Mischen-Knöpfe sperren + Misch-Animation
+
+### Was wurde gebaut
+
+- `scripts/game/game_controller.gd`:
+  - Neue Merke `_fade_tweens` (Dictionary Stein -> Tween) für die
+    laufenden Fade-out-Tweens entfernter Paare.
+  - Neue Funktion `_aktualisiere_knoepfe()`, die jeden Frame aus
+    `_process()` aufgerufen wird: Der Undo-Knopf ist gesperrt, solange
+    der Zug-Verlauf der Session leer ist (`_session.verlauf.is_empty()`);
+    der Misch-Knopf ist gesperrt, wenn höchstens 2 Steine liegen
+    (`board.remaining_count() > 2` erst dann freigeben).
+  - `_on_undo_zurueck()` bricht vor dem Wiedereinhängen der Views alle
+    laufenden Fade-Tweens der beiden Steine ab (neue Helfer-Funktion
+    `_fade_abbrechen()`), damit ein fertig werdender Tween die zurückge-
+    brachte View nicht sofort wieder aushängt.
+  - `_nach_fade_beenden()` räumt den fertigen Tween aus der Merke aus;
+    `_starte_neues_spiel()` und `_on_brett_gemischt()` leeren die ganze
+    Merke, weil `build()`/`set_board()` alle alten Views wegwirft.
+  - Nach dem Mischen blendet das neu aufgebaute Brett sich über
+    `GameConfig.ANIMATION_DURATION` Sekunden ein (kurzer Tween auf
+    `modulate.a` des BoardView).
+- `scripts/view/board_view.gd`: `restore_tile_view()` setzt
+  `view.modulate = Color.WHITE` zurück. Ein Stein kann nämlich mitten im
+  Fade-out per Undo zurückkommen; dann muss die Transparenz verschwinden.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Knöpfe sperren/freigeben:** `_process()` ruft jeden Frame
+   `_aktualisiere_knoepfe()` auf. Das HUD-Knopf-Setzen ist billig, weil
+   Godot nur ändert, was sich unterscheidet – ein eigener Signal-
+   Anschluss wäre also nur Aufwand.
+2. **Pair entfernt:** `_fade_starten()` merkt den Tween jedes Steins
+   in `_fade_tweens[stein]`. Läuft der Tween normal durch, hängt
+   `_nach_fade_beenden()` die View aus und löscht die Merke.
+3. **Undo mitten im Fade:** `session.undo()` sendet `undo_done(a, b)`.
+   Der Controller ruft `_fade_abbrechen()` für beide Steine auf:
+   `tween.kill()` stoppt den Tween sofort OHNE das `finished`-Signal,
+   danach hängt `restore_tile_view()` die View wieder ein und setzt
+   `modulate` auf Weiß zurück.
+4. **Mischen:** `_on_brett_gemischt()` leert die Tween-Merke (die alten
+   Views sind weg), baut das Brett neu auf und startet dann den kurzen
+   Einblend-Tween – Sichtbarkeit: „frisch gemischt“.
+5. **Neue Partie:** `_starte_neues_spiel()` leert die Merke, bevor das
+   Layout neu geladen wird; alte Tweens dürfen nichts mehr auslösen.
+
+### Wo ändere ich was?
+
+- **Sperren-Regeln:** `_aktualisiere_knoepfe()` in
+  `scripts/game/game_controller.gd`.
+- **Dauer der Fade-/Einblend-Animation:** `GameConfig.ANIMATION_DURATION`
+  in `scripts/config/game_config.gd`.
+- **Rücksetzen der Transparenz:** `restore_tile_view()` in
+  `scripts/view/board_view.gd`.
+
+### Typische Änderungen
+
+- **Undo auch in anderen Zuständen erlauben:** In `_aktualisiere_knoepfe()`
+   die Bedingung erweitern (der Session-Code `undo()` bleibt trotzdem
+   die einzige Wahrheitsquelle – er tut im falschen Zustand nichts).
+- **Misch-Animation anders (z. B. Kurzzittern statt Einblenden):** In
+  `_on_brett_gemischt()` den Tween durch einen anderen ersetzen, z. B.
+  `tween_property(brett_ansicht, "position:x", ...)` mit
+  `Tween.EASING bounce`.
+
+### Begriffe
+
+- **Fade-out-Tween:** Der kurze Verblass-Effekt (Tween auf `modulate.a`
+  von 1 auf 0), wenn ein Paar entfernt wird.
+- **Tween abbrechen (`kill()`):** Stoppt einen laufenden Tween sofort;
+  das `finished`-Signal feuert dann nicht mehr. Genau das braucht Undo,
+  damit der zurückgebrachte Stein nicht wieder verschwindet.

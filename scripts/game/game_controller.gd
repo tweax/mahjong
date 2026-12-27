@@ -93,6 +93,8 @@ const FARB_PALETTE_ALLE_PAARE: Array[Color] = [
 ## keine Paare eingefärbt sind. Beim Beenden werden alle wieder auf
 ## Weiß zurückgesetzt.
 var _gefaerbte_steine: Array[Tile] = []
+## Laufende Fade-Tweens entfernter Paare (T36): Stein -> Tween.
+var _fade_tweens: Dictionary[Tile, Tween] = {}
 
 
 ## Wird einmal beim Start aufgerufen: Brett-Fläche und Session mit-
@@ -148,6 +150,10 @@ func _starte_neues_spiel() -> void:
 	# Partie durchschlagen.
 	_hinweis_beenden()
 	_alle_paare_beenden()
+	# T36: set_board() wirft die alten Views weg; deren laufende Fade-
+	# Tweens sind gegenstandslos. Die Merke leeren, damit kein alter
+	# Tween mehr nachgeschaut wird.
+	_fade_tweens.clear()
 
 	# Schritt 1: Das Layout aus der JSON-Datei laden. Bei einem Fehler
 	# (Datei fehlt/kaputt) wird gemeldet und abgebrochen - ein Spiel
@@ -184,6 +190,22 @@ func _process(delta: float) -> void:
 	_hud.update_time(_session.zaehler.elapsed_seconds)
 	if _session.board != null:
 		_hud.update_remaining(_session.board.remaining_count())
+		# Undo-/Misch-Knöpfe je nach Spielstand sperren oder freigeben (T36).
+		_aktualisiere_knoepfe()
+
+
+## Sperrt oder gibt die Knöpfe Undo und Mischen frei, wenn sich der
+## Spielstand ändert (T36, Schritt 2). Wird jeden Frame von _process()
+## aufgerufen; das Setzen ist billig, weil Godot nur etwas ändert, wenn
+## es sich unterscheidet.
+## Regeln (passend zur Session, T19/T20):
+##   - Undo: nur möglich, solange der Zug-Verlauf der Session nicht leer
+##     ist (sonst gäbe es nichts zurückzudrehen).
+##   - Mischen: erst möglich, wenn mehr als 2 Steine liegen; bei 2 oder
+##     weniger Steinen wäre das Mischen sinnlos.
+func _aktualisiere_knoepfe() -> void:
+	_hud.set_button_enabled(&"undo", not _session.verlauf.is_empty())
+	_hud.set_button_enabled(&"shuffle", _session.board.remaining_count() > 2)
 
 
 ## Handler der Session: Ein freier Stein wurde gewählt und soll als
@@ -239,13 +261,33 @@ func _on_paar_entfernt(stein_a: Tile, stein_b: Tile) -> void:
 ## Handler der Session (Undo): Ein Paar ist zurück auf das Brett. Die
 ## Views hängen wieder ein; restore_tile_view() aktualisiert die
 ## Frei/Blockiert-Zustände aller Steine selbst.
+## T36: Läuft für einen der Steine noch ein Fade-out-Tween (das Paar war
+## gerade beim Verblassen), wird der Tween zuerst abgebrochen - sonst
+## würde der fertige Tween die View gleich wieder aushängen und der
+## Rückgängig-Schritt wäre ungeschehen.
 ## [param stein_a] Der erste zurückgekommene Stein.
 ## [param stein_b] Der zweite zurückgekommene Stein.
 func _on_undo_zurueck(stein_a: Tile, stein_b: Tile) -> void:
 	_gewaehlter_stein = null
+	_fade_abbrechen(stein_a)
+	_fade_abbrechen(stein_b)
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.restore_tile_view(stein_a)
 	brett_ansicht.restore_tile_view(stein_b)
+
+
+## Bricht einen laufenden Fade-out-Tween für den Stein ab (T36). Ist kein
+## Tween gemerkt (der Stein wurde nie entfernt oder der Fade ist schon
+## durch), passiert nichts. [param Stein] Der betroffene Stein.
+func _fade_abbrechen(Stein: Tile) -> void:
+	# Sonderfall zuerst (Guard Clause): Kein laufender Fade -> nichts zu tun.
+	if not _fade_tweens.has(Stein):
+		return
+	var tween: Tween = _fade_tweens[Stein]
+	# kill() stoppt den Tween SOFORT, ohne das finished-Signal; damit kann
+	# _nach_fade_beenden() nicht mehr hinterherlaufen.
+	tween.kill()
+	_fade_tweens.erase(Stein)
 
 
 ## Handler der Session: Das Brett wurde neu gemischt. Die Steine haben
@@ -257,8 +299,17 @@ func _on_brett_gemischt() -> void:
 	# Partie nicht mehr betreffen.
 	_hinweis_beenden()
 	_alle_paare_beenden()
+	# T36: build() wirft alle alten Views weg; laufende Fade-Tweens sind
+	# gegenstandslos und werden verworfen.
+	_fade_tweens.clear()
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.build(_session.board)
+	# T36 (Schritt 3): Kurze Animation - das neu aufgebaute Brett blendet
+	# sich über GameConfig.ANIMATION_DURATION Sekunden ein, damit der
+	# Spieler sofort sieht: frisch gemischt.
+	brett_ansicht.modulate.a = 0.0
+	var misch_fade: Tween = brett_ansicht.create_tween()
+	misch_fade.tween_property(brett_ansicht, "modulate:a", 1.0, GameConfig.ANIMATION_DURATION)
 
 
 ## Handler des HUD-Knopfs Pause (T26): Ein Umschalter. Läuft die Partie,
@@ -298,6 +349,8 @@ func _fade_starten(stein: Tile) -> void:
 	# Lambda-Verbot der Projektregeln gilt nicht für Godot-Signale,
 	# deshalb stattdessen eine benannte Funktion mit Callable.bind).
 	fade.finished.connect(_nach_fade_beenden.bind(stein))
+	# Merken (T36), damit Undo genau diesen Tween abbrechen kann.
+	_fade_tweens[stein] = fade
 
 
 ## Handler: Der Fade eines Steins ist zu Ende. Die View wird ausgehängt
@@ -305,6 +358,8 @@ func _fade_starten(stein: Tile) -> void:
 ## Frei/Blockiert-Zustände der übrigen Steine werden aktualisiert.
 ## [param stein] Der Stein, dessen Fade vorbei ist.
 func _nach_fade_beenden(stein: Tile) -> void:
+	# Der Tween ist durchgelaufen; die Merke dafür ist nicht mehr nötig.
+	_fade_tweens.erase(stein)
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.remove_tile_view(stein)
 	brett_ansicht.refresh_free_states()

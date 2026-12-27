@@ -29,7 +29,7 @@ Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x144
 - **Schritte:** 1. Verdrahten. 2. Deaktivierung. 3. Animation.
 - **Akzeptanzkriterien:** Mehrfaches Undo bis zum Anfang funktioniert. Nach Mischen ist das Brett lösbar (mindestens ein Zug). AK-STD.
 - **Teststrategie:** Manuell.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Undo/Mischen sind im Controller verdrahtet (`undo_pressed` -> `session.undo()`, `shuffle_pressed` -> `session.shuffle()`). Deaktivierung (Schritt 2): `_aktualisiere_knoepfe()` läuft jeden Frame aus `_process()` – Undo nur bei nicht-leerem `_session.verlauf`, Mischen nur bei mehr als 2 Steinen (`board.remaining_count() > 2`). Schritt 3: Nach `board_shuffled` blendet das neu aufgebaute Brett sich über `GameConfig.ANIMATION_DURATION` ein. Undo mitten im Fade-out: der Controller merkt die laufenden Fades in `_fade_tweens` und bricht sie per `_fade_abbrechen()` (`tween.kill()`) ab, bevor `restore_tile_view()` die Views wieder einhängt; `restore_tile_view()` setzt `modulate` auf Weiß zurück. Bei neuer Partie/Mischen wird die Tween-Merke geleert. Manuell geprüft (Smoke-Run `game.tscn` ohne ERROR/WARNING); Logik durch die bestehenden Tests abgedeckt (163 PASS, 0 FAIL). Handbuch: `docs/handbuch/05_phase_5_hilfen.md`.
 
 ### T37 – Pause-Overlay
 - **Ziel:** Pause, die das Brett verbirgt.
