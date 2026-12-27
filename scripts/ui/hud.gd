@@ -1,19 +1,19 @@
 ## hud.gd
 ##
-## Zweck: Das HUD (Informations- und Knopfleiste) der Spiel-Szene. Oben in
-##        der Spalte zeigt es die Laufzeit und die Anzahl der restlichen
-##        Steine, darunter stehen die sechs Knöpfe Menü, Neu, Hinweis, Undo,
-##        Mischen und Pause untereinander.
-## Zusammenspiel: Das HUD liegt seit K25 als linke Spalte im
-##        HBoxContainer "Inhalt" des GameFrames der Szene scenes/game.tscn
-##        (Szene: scenes/hud.tscn); rechts daneben liegt die BoardArea, das
-##        HUD überdeckt das Brett nicht. Der GameController
+## Zweck: Das HUD (Informations- und Knopfleiste) der Spiel-Szene. Als
+##        Leiste am oberen Rand des GameFrames zeigt es links die Laufzeit
+##        und die Anzahl der restlichen Steine, rechts stehen die sechs
+##        Knöpfe Menü, Neu, Hinweis, Undo, Mischen und Pause nebeneinander.
+## Zusammenspiel: Das HUD liegt seit K29 als obere Leiste im
+##        VBoxContainer "Inhalt" des GameFrames der Szene scenes/game.tscn
+##        (Szene: scenes/hud.tscn); unter der Leiste liegt die BoardArea,
+##        das HUD überdeckt das Brett nicht. Der GameController
 ##        (scripts/game/game_controller.gd) verbindet die sechs Signale mit
 ##        den echten Aktionen und versorgt die Anzeige mit update_time() und
 ##        update_remaining(). Das HUD selbst weiß nichts über das Spiel.
 ## Wo ändere ich was?:
 ##   - Knöpfe, Texte oder Anordnung: scenes/hud.tscn.
-##   - Die Breite der HUD-Spalte: GameConfig.HUD_SPALTE_BREITE in
+##   - Die Höhe der HUD-Leiste: GameConfig.HUD_BAR_HEIGHT in
 ##     scripts/config/game_config.gd.
 ##   - Die Knopf-Texte sind Übersetzungsschlüssel ("HUD_..."). Es gibt noch
 ##     keine Übersetzungen (die kommen mit T42), deshalb erscheinen bis dahin
@@ -38,21 +38,22 @@ signal undo_pressed
 signal shuffle_pressed
 signal pause_pressed
 
-@onready var _zeit_label: Label = $Rand/Spalte/InfoLeiste/ZeitLabel
-@onready var _steine_label: Label = $Rand/Spalte/InfoLeiste/SteineLabel
-@onready var _menu_button: Button = $Rand/Spalte/KnopfLeiste/MenuButton
-@onready var _neu_button: Button = $Rand/Spalte/KnopfLeiste/NeuButton
-@onready var _hinweis_button: Button = $Rand/Spalte/KnopfLeiste/HinweisButton
-@onready var _undo_button: Button = $Rand/Spalte/KnopfLeiste/UndoButton
-@onready var _misch_button: Button = $Rand/Spalte/KnopfLeiste/MischButton
-@onready var _pause_button: Button = $Rand/Spalte/KnopfLeiste/PauseButton
+@onready var _zeit_label: Label = $ZeitLabel
+@onready var _steine_label: Label = $SteineLabel
+@onready var _menu_button: Button = $KnopfLeiste/MenuButton
+@onready var _neu_button: Button = $KnopfLeiste/NeuButton
+@onready var _hinweis_button: Button = $KnopfLeiste/HinweisButton
+@onready var _undo_button: Button = $KnopfLeiste/UndoButton
+@onready var _misch_button: Button = $KnopfLeiste/MischButton
+@onready var _pause_button: Button = $KnopfLeiste/PauseButton
 
 
-## Godot-Handler: Die Szene wurde geladen. Setzt die Mindestbreite der
-## HUD-Spalte aus GameConfig (K25), damit der HBoxContainer in scenes/game.tscn
-## der Spalte genug Platz neben dem Brett lässt.
+## Godot-Handler: Die Szene wurde geladen. Setzt die Mindesthöhe der
+## HUD-Leiste aus GameConfig (K29), damit der VBoxContainer in
+## scenes/game.tscn der Leiste oben genug Platz lässt und das Brett
+## darunter den restlichen Raum bekommt.
 func _ready() -> void:
-	custom_minimum_size.x = GameConfig.HUD_SPALTE_BREITE
+	custom_minimum_size.y = GameConfig.HUD_BAR_HEIGHT
 
 
 ## Zeigt die vergangene Zeit als Minuten:Sekunden (mm:ss). Ruft der

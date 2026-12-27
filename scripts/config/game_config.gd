@@ -15,7 +15,7 @@
 ##   - Größe des Spielbereichs im Fenster: FRAME_FILL_RATIO (0.5 bis 1.0)
 ##   - Dauer der Animationen: ANIMATION_DURATION
 ##   - Mindest-Fenstergröße: MIN_WINDOW_SIZE
-##   - Breite der HUD-Spalte im Spielbild: HUD_SPALTE_BREITE
+##   - Höhe der HUD-Leiste im Spielbild: HUD_BAR_HEIGHT
 ## Lernhinweise:
 ##   - `const` ist eine Konstante: Ein fester Wert, den das Spiel zur
 ##     Laufzeit nicht ändern kann. Änderungen macht man hier im Code.
@@ -76,8 +76,10 @@ const LAYER_OFFSET: Vector2 = Vector2(-8, -8)
 # gerücktes) Brett, kleinerer Wert = mehr Luft am Rand.
 const BOARD_FILL_RATIO: float = 0.95
 
-# Die Mindestbreite der HUD-Spalte am linken Rand des GameFrames in Pixeln.
-const HUD_SPALTE_BREITE: float = 220.0
+# Die feste Höhe der HUD-Leiste am oberen Rand des GameFrames in Pixeln.
+# Wirkung bei Änderung: Die Leiste über dem Brett wird höher oder
+# niedriger; die BoardArea darunter bekommt den restlichen Platz.
+const HUD_BAR_HEIGHT: float = 96.0
 
 # Wie viele Sekunden ein Hinweis (markierte Paare) sichtbar bleibt.
 # Wirkung bei Änderung: Längerer Wert = Hinweis bleibt länger stehen.

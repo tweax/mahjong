@@ -19,7 +19,7 @@ script = ExtResource("1_controller")
 layout_mode = 1
 script = ExtResource("2")
 
-[node name="Inhalt" type="HBoxContainer" parent="GameFrame"]
+[node name="Inhalt" type="VBoxContainer" parent="GameFrame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +30,6 @@ mouse_filter = 2
 
 [node name="Hud" parent="GameFrame/Inhalt" instance=ExtResource("4_hud")]
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="BoardArea" type="Control" parent="GameFrame/Inhalt"]
 layout_mode = 2
