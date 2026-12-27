@@ -40,6 +40,7 @@ signal pause_pressed
 
 @onready var _zeit_label: Label = $ZeitLabel
 @onready var _steine_label: Label = $SteineLabel
+@onready var _meldung_label: Label = $MeldungLabel
 @onready var _menu_button: Button = $KnopfLeiste/MenuButton
 @onready var _neu_button: Button = $KnopfLeiste/NeuButton
 @onready var _hinweis_button: Button = $KnopfLeiste/HinweisButton
@@ -47,13 +48,23 @@ signal pause_pressed
 @onready var _misch_button: Button = $KnopfLeiste/MischButton
 @onready var _pause_button: Button = $KnopfLeiste/PauseButton
 
+## Der Einmal-Timer, der eine gezeigte Meldung nach GameConfig.HINT_DURATION
+## Sekunden wieder ausblendet (T34). null, bis er in _ready() angelegt wird.
+var _meldung_timer: Timer = null
+
 
 ## Godot-Handler: Die Szene wurde geladen. Setzt die Mindesthöhe der
 ## HUD-Leiste aus GameConfig (K29), damit der VBoxContainer in
 ## scenes/game.tscn der Leiste oben genug Platz lässt und das Brett
-## darunter den restlichen Raum bekommt.
+## darunter den restlichen Raum bekommt. Legt außerdem den Timer für
+## die vorübergehende Meldung an (T34).
 func _ready() -> void:
 	custom_minimum_size.y = GameConfig.HUD_BAR_HEIGHT
+	_meldung_timer = Timer.new()
+	_meldung_timer.one_shot = true
+	_meldung_timer.wait_time = GameConfig.HINT_DURATION
+	_meldung_timer.timeout.connect(_meldung_ausblenden)
+	add_child(_meldung_timer)
 
 
 ## Zeigt die vergangene Zeit als Minuten:Sekunden (mm:ss). Ruft der
@@ -69,6 +80,24 @@ func update_time(seconds: float) -> void:
 ## jeden Frame auf.
 func update_remaining(count: int) -> void:
 	_steine_label.text = tr("HUD_STEINE") + ": " + str(count)
+
+
+## Zeigt eine vorübergehende Meldung (z. B. "Kein Zug mehr möglich", T34)
+## in der HUD-Leiste und blendet sie nach GameConfig.HINT_DURATION
+## Sekunden wieder aus. Eine ältere Meldung wird dabei ersetzt.
+## [param text] Der anzuzeigende Text.
+func show_message(text: String) -> void:
+	_meldung_label.text = text
+	_meldung_label.visible = true
+	# Den Timer (neu) starten. Läuft er schon, beginnt die Anzeigedauer
+	# von vorn, damit die Meldung nicht früher verschwindet als erwartet.
+	_meldung_timer.start()
+
+
+## Handler: Die Anzeigedauer der Meldung ist abgelaufen; sie wird
+## ausgeblendet (T34).
+func _meldung_ausblenden() -> void:
+	_meldung_label.visible = false
 
 
 ## Aktiviert (enabled = true) oder deaktiviert einen Knopf bei seinem Namen.

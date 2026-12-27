@@ -61,6 +61,12 @@ const SKALA_HINWEIS_GROSS: float = 1.10
 # Wie lange EIN Puls-Schritt (klein -> groß bzw. groß -> klein) dauert.
 const DAUER_HINWEIS_PULS: float = 0.5
 
+# HINT im Stil "outline" (T34): Die Farbe des statischen Rahmens um den
+# Hinweis-Stein, wenn GameConfig.HINT_STYLE auf "outline" steht.
+# Kräftiges Gelb-Orange, damit es sich von der blassen Auswahl-
+# Markierung (SELECTED) deutlich unterscheidet.
+const FARB_HINWEIS: Color = Color(1.0, 0.72, 0.1)
+
 # Die Ecken des Platzhalter-Hintergrunds leicht abrunden.
 const ECKEN_RADIUS: float = 8.0
 
@@ -73,6 +79,12 @@ var _state: VisualState = VisualState.FREE
 
 # Die laufende Puls-Animation des HINT-Zustands (null, wenn keiner läuft).
 var _hint_tween: Tween = null
+
+# Der Rahmen-Stil aus der Szene, der beim ersten Hinweis im Stil
+# "outline" vertauscht wurde. Wird in _reset_to_base() zurückgelegt,
+# damit SELECTED danach wieder den hellen Rahmen zeigt.
+# null = nichts vertauscht.
+var _rahmen_stil_original: StyleBox = null
 
 @onready var _background: Panel = $Hintergrund
 @onready var _image: TextureRect = $Bild
@@ -132,7 +144,13 @@ func set_visual_state(new_state: VisualState) -> void:
 			_frame.visible = true
 			_set_scale(SKALA_GEWAHLT)
 		VisualState.HINT:
-			_start_hint_pulse()
+			# Zwei Stile, einstellbar über GameConfig.HINT_STYLE (T34):
+			# "pulse" = der Stein pulsiert; "outline" = ein statischer,
+			# farbiger Rahmen um den Stein.
+			if GameConfig.HINT_STYLE == "outline":
+				_zeige_hint_rahmen()
+			else:
+				_start_hint_pulse()
 
 
 ## Setzt alle Zustands-Effekte zurück: keine Dunkelfärbung, keine Skala,
@@ -142,6 +160,12 @@ func _reset_to_base() -> void:
 	modulate = Color.WHITE
 	_set_scale(1.0)
 	_frame.visible = false
+	# War der Hinweis-Rahmen (Stil "outline") aktiv, wird der Original-
+	# Stil aus der Szene zurückgelegt. Sonst behiele der nächste Zustand
+	# (z. B. SELECTED) die Hinweis-Farbe.
+	if _rahmen_stil_original != null:
+		_frame.add_theme_stylebox_override("panel", _rahmen_stil_original)
+		_rahmen_stil_original = null
 
 
 ## Skaliert die View gleichmäßig in alle Richtungen.
@@ -179,6 +203,31 @@ func _stop_hint_tween() -> void:
 	if _hint_tween != null:
 		_hint_tween.kill()
 		_hint_tween = null
+
+
+## Zeigt den statischen Hinweis-Rahmen im Stil "outline" (T34): Ein
+## farbiger Rahmen um den Stein, ohne Bewegung. Der Stil wird als
+## eigene Instanz angelegt (wie der Platzhalter-Hintergrund), damit
+## nicht alle Steine einen gemeinsamen, geteilten Stil nutzen. Der
+## bisherige Stil aus der Szene wird gemerkt und in _reset_to_base()
+## zurückgelegt, damit SELECTED seinen hellen Rahmen behält.
+func _zeige_hint_rahmen() -> void:
+	# Schritt 1: Den bisherigen Stil (aus der Szene) einmalig merken.
+	if _rahmen_stil_original == null:
+		_rahmen_stil_original = _frame.get_theme_stylebox("panel")
+
+	# Schritt 2: Eigenen, farbigen Stil anlegen: transparenter Innen-
+	# grund, dicker farbiger Rand, leicht abgerundete Ecken.
+	var stil: StyleBoxFlat = StyleBoxFlat.new()
+	stil.bg_color = Color(0, 0, 0, 0)
+	stil.border_color = FARB_HINWEIS
+	stil.set_border_width_all(6)
+	stil.set_corner_radius_all(8)
+
+	# Schritt 3: Auf DIESEN Stein anwenden und den Rahmen sichtbar
+	# schalten (im Grundzustand ist er ausgeblendet).
+	_frame.add_theme_stylebox_override("panel", stil)
+	_frame.visible = true
 
 
 ## Erstellt den Platzhalter-Hintergrund in der Farbe der Steinart.

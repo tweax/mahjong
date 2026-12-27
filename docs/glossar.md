@@ -316,3 +316,15 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   neben der `BoardArea` im `HBoxContainer` „Inhalt" des GameFrames und
   überdeckt das Brett nicht mehr; anzeigende Knoten sind
   `MOUSE_FILTER_IGNORE`, nur die Buttons fangen Klicks (`STOP`).
+- **Hinweis-Markierung (T34):** Die Sichtbarmachung eines gefundenen
+  Paares. Der `GameController` verbindet den HUD-Knopf „Hinweis“ mit
+  `session.request_hint()`; das Signal `hint_shown(a, b)` setzt beide
+  `TileView`s in den Zustand `HINT`. Zwei Stile, einstellbar über
+  `GameConfig.HINT_STYLE`: `"pulse"` (der Stein pulsiert) und
+  `"outline"` (statischer, farbiger Rahmen, Konstante `FARB_HINWEIS`).
+  Die Markierung endet nach `GameConfig.HINT_DURATION` Sekunden
+  (Einmal-Timer im Controller) oder beim nächsten Brett-Klick.
+- **HUD-Meldung (`show_message`, T34):** Vorübergehende Textmeldung in
+  der HUD-Leiste (`MeldungLabel` in `scenes/hud.tscn`), z. B.
+  „Kein Zug mehr möglich“ bei `no_move_available`. Sie blendet sich
+  nach `GameConfig.HINT_DURATION` Sekunden selbst wieder aus.

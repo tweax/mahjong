@@ -9,7 +9,7 @@ Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x144
 - **Schritte:** 1. Verdrahten. 2. Stile. 3. Timer.
 - **Akzeptanzkriterien:** Hinweis markiert immer zwei freie, passende Steine. Zähler `hints` steigt. AK-STD.
 - **Teststrategie:** Manuell plus bestehende Logik-Tests.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Hinweis-Knopf verdrahtet (`GameController` verbindet `hint_pressed` mit `session.request_hint()`); `hint_shown` markiert beide Views als HINT, Endetimer (`HINT_DURATION`) oder nächster Brett-Klick beendet die Markierung. Zwei Stile über `GameConfig.HINT_STYLE`: `"pulse"` (Tween) und `"outline"` (StyleBox-Rahmen, `FARB_HINWEIS`). HUD-Meldung `show_message()` für `no_move_available` („Kein Zug mehr möglich“, Schlüssel `HUD_KEIN_ZUG`, Texte mit T42). Handbuch: `docs/handbuch/05_phase_5_hilfen.md`.
 
 ### T35 – Alle freien Paare anzeigen
 - **Ziel:** Option, alle möglichen Paare farblich gruppiert zu zeigen.

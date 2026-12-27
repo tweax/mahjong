@@ -64,13 +64,26 @@ var _zufalls_generator := RandomNumberGenerator.new()
 ## zurückgesetzt werden muss, wenn ein neuer Stein gewählt wird.
 var _gewaehlter_stein: Tile = null
 
+## Die beiden Steine, die gerade als Hinweis markiert sind (T34).
+## Leer, wenn kein Hinweis aktiv ist.
+var _hinweis_steine: Array[Tile] = []
+
+## Der Einmal-Timer, der einen aktiven Hinweis nach GameConfig.HINT_DURATION
+## Sekunden automatisch beendet (T34). null, bis er beim ersten Hinweis
+## in _on_hinweis_gezeigt() angelegt wird.
+var _hinweis_timer: Timer = null
+
 
 ## Wird einmal beim Start aufgerufen: Brett-Fläche und Session mit-
 ##einander verbinden und das erste Spiel starten.
 func _ready() -> void:
-	# Schritt 1: Auf Klicks der Brett-Fläche lauschen und sie direkt an
-	# die Session weitergeben. Die Regeln (frei/blockiert, Paare) stehen
-	# in GameSession.on_tile_clicked(); hier passiert nichts selbst.
+	# Schritt 1: Auf Klicks der Brett-Fläche lauschen. Zuerst wird ein
+	# aktiver Hinweis beendet (T34), DANN geht der Klick an die Session.
+	# Die Reihenfolge ist wichtig: Godot führt mehrere Empfänger eines
+	# Signals in Verbindungs-Reihenfolge aus, sonst würde der Klick erst
+	# verarbeitet und der Hinweis danach gelöscht. Die Regeln selbst
+	# (frei/blockiert, Paare) stehen in GameSession.on_tile_clicked().
+	_brett_flaeche.tile_clicked.connect(_hinweis_beenden)
 	_brett_flaeche.tile_clicked.connect(_session.on_tile_clicked)
 
 	# Schritt 2: Auf alle Signale der Session lauschen, die die
@@ -82,6 +95,9 @@ func _ready() -> void:
 	_session.undo_done.connect(_on_undo_zurueck)
 	_session.board_shuffled.connect(_on_brett_gemischt)
 	_session.game_finished.connect(_on_spiel_beendet)
+	# T34: Hinweis-Markierung und "kein Zug mehr möglich"-Meldung.
+	_session.hint_shown.connect(_on_hinweis_gezeigt)
+	_session.no_move_available.connect(_on_kein_zug_moeglich)
 
 	# Schritt 3: Die sechs Knöpfe des HUDs mit den echten Aktionen
 	# verbinden (T26). Das HUD weiß nichts über das Spiel; hier steht
@@ -100,6 +116,10 @@ func _ready() -> void:
 ## Startet eine neue Partie: Layout laden, Zufalls-Seed ziehen, Session
 ## starten, Brett aufbauen und das Spielereignis game_started senden.
 func _starte_neues_spiel() -> void:
+	# Schritt 0: Einen alten Hinweis (falls noch einer läuft) beenden,
+	# damit Timer und Markierung nicht auf die neue Partie durchschlagen.
+	_hinweis_beenden()
+
 	# Schritt 1: Das Layout aus der JSON-Datei laden. Bei einem Fehler
 	# (Datei fehlt/kaputt) wird gemeldet und abgebrochen - ein Spiel
 	# ohne Layout ist nicht möglich.
@@ -204,6 +224,8 @@ func _on_undo_zurueck(stein_a: Tile, stein_b: Tile) -> void:
 ## Antwort ist ein kompletter Neuaufbau der Views.
 func _on_brett_gemischt() -> void:
 	_gewaehlter_stein = null
+	# Ein aktiver Hinweis darf die gemischte Partie nicht mehr betreffen.
+	_hinweis_beenden()
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
 	brett_ansicht.build(_session.board)
 
@@ -261,3 +283,64 @@ func _nach_fade_beenden(stein: Tile) -> void:
 ## [param stein] Der Stein, dessen View gesucht wird.
 func _view_von(stein: Tile) -> TileView:
 	return _brett_flaeche.get_board_view().get_view(stein)
+
+
+## Handler des Session-Signals hint_shown (T34): Die Session hat zwei
+## freie, passende Steine gefunden. Beide Views gehen in den Zustand
+## HINT (Stil je nach GameConfig.HINT_STYLE: pulsierend oder Rahmen),
+## und ein Einmal-Timer beendet die Markierung nach HINT_DURATION
+## Sekunden automatisch.
+## [param stein_a] Der erste Hinweis-Stein.
+## [param stein_b] Der zweite Hinweis-Stein.
+func _on_hinweis_gezeigt(stein_a: Tile, stein_b: Tile) -> void:
+	# Erst einen alten Hinweis verwerfen (Timer + Markierung), dann die
+	# neuen Steine markieren.
+	_hinweis_beenden()
+
+	var paar: Array[Tile] = [stein_a, stein_b]
+	for stein: Tile in paar:
+		var view: TileView = _view_von(stein)
+		if view != null:
+			view.set_visual_state(TileView.VisualState.HINT)
+	_hinweis_steine = paar
+
+	# Den Einmal-Timer anlegen (nur beim ersten Hinweis) und starten.
+	if _hinweis_timer == null:
+		_hinweis_timer = Timer.new()
+		_hinweis_timer.one_shot = true
+		_hinweis_timer.wait_time = GameConfig.HINT_DURATION
+		_hinweis_timer.timeout.connect(_hinweis_abgelaufen)
+		add_child(_hinweis_timer)
+	_hinweis_timer.start()
+
+
+## Handler: Der Hinweis-Timer ist abgelaufen; die Markierung verschwindet.
+func _hinweis_abgelaufen() -> void:
+	_hinweis_beenden()
+
+
+## Beendet einen aktiven Hinweis (T34): Timer stoppen und beide Views
+## wieder auf FREE setzen. Aufruf beim nächsten Brett-Klick, nach
+## HINT_DURATION Sekunden sowie bei neuer Partie und Mischen.
+func _hinweis_beenden() -> void:
+	if _hinweis_timer != null:
+		_hinweis_timer.stop()
+	for stein: Tile in _hinweis_steine:
+		# Der gewählte Stein behält seine SELECTED-Markierung, denn die
+		# Session kennt die Auswahl weiterhin.
+		if stein == _gewaehlter_stein:
+			continue
+		var view: TileView = _view_von(stein)
+		if view != null:
+			view.set_visual_state(TileView.VisualState.FREE)
+	_hinweis_steine = []
+
+
+## Handler des Session-Signals no_move_available (T34): Es liegen noch
+## Steine auf dem Brett, aber kein freies Paar passt mehr zusammen. Das
+## HUD zeigt eine vorübergehende Meldung; Undo oder Mischen lösen die
+## Lage. Der Text ist ein Übersetzungsschlüssel ("HUD_KEIN_ZUG"); bis
+## die Übersetzungen kommen (T42), erscheint der Schlüssel selbst -
+## genau wie bei allen anderen HUD-Texten auch.
+func _on_kein_zug_moeglich() -> void:
+	_hud.show_message(tr("HUD_KEIN_ZUG"))

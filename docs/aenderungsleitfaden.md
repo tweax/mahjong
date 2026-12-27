@@ -9,7 +9,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
 |---|---|---|---|
 | Die Steine größer oder kleiner machen | `scripts/config/game_config.gd` | `TILE_SIZE` **und** `CELL_SIZE` | Beide zusammen ändern: `CELL_SIZE` muss die Hälfte von `TILE_SIZE` sein |
-| Den Hinweis länger/kürzer leuchten lassen | `scripts/config/game_config.gd` | `HINT_DURATION` | Wert in Sekunden |
+| Den Hinweis länger/kürzer leuchten lassen | `scripts/config/game_config.gd` | `HINT_DURATION` | Wert in Sekunden; gilt auch für die Anzeigedauer der HUD-Meldung (T34) |
+| Den Hinweis-Stil umstellen (pulsierend oder Rahmen) | `scripts/config/game_config.gd` | `HINT_STYLE` | Seit T34: `"pulse"` oder `"outline"`; ausgewertet in `set_visual_state()` von `tile_view.gd` |
 | Das Spielfeld größer/rechnerisch anpassen | `scripts/config/game_config.gd` | `REFERENCE_SIZE` | Passend auch `project.godot` prüfen |
 | Das Brett mehr/weniger Spielbereich nutzen | `scripts/config/game_config.gd` | `BOARD_FILL_RATIO` | Wert zwischen 0 und 1 |
 | Animationen schneller/langsamer machen | `scripts/config/game_config.gd` | `ANIMATION_DURATION` | Wert in Sekunden |
@@ -52,6 +53,8 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Den HUD-Buttons neue Aktionen geben (neuer Button) | `scenes/hud.tscn` + `scripts/ui/hud.gd` | neuer Button + neues Signal (`..._angefordert`) | Seit T26; Muster: `ButtonHinweis`. Der Controller verbindet das Signal mit der Session; Sperren: `set_aktion_aktiv()` |
 | Wann HUD-Buttons gesperrt werden (z. B. Undo ohne Zug) | `scripts/game/game_controller.gd` | Aufrufe von `hud.set_aktion_aktiv(...)` | Vorbereitung seit T26; die eigentliche Regel (welche Aktion wann erlaubt ist) kommt mit T28 |
 | Die Höhe der HUD-Leiste ändern | `scripts/config/game_config.gd` | `HUD_BAR_HEIGHT` | Seit K29; feste Höhe der HUD-Leiste am oberen Rand des GameFrames in Pixeln |
+| Die Hinweis-Markierung ändern (wie zwei Steine gezeigt werden, wann sie endet) | `scripts/game/game_controller.gd` + `scripts/view/tile_view.gd` | `_on_hinweis_gezeigt()`, `_hinweis_beenden()`; `set_visual_state()` mit `VisualState.HINT` | Seit T34; Paar-Suche: `session.request_hint()`, Endetimer nutzt `HINT_DURATION`. Stil-Umschalter: `GameConfig.HINT_STYLE` |
+| Eine vorübergehende HUD-Meldung zeigen (z. B. bei Festfahren) | `scripts/ui/hud.gd` | `show_message(text)` + Label „MeldungLabel“ in `scenes/hud.tscn` | Seit T34; blendet sich nach `HINT_DURATION` Sekunden aus. Aufrufer im Controller: `_on_kein_zug_moeglich()` |
 
 ## Log und Ereignisse (Autoloads)
 

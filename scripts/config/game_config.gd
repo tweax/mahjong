@@ -85,6 +85,13 @@ const HUD_BAR_HEIGHT: float = 96.0
 # Wirkung bei Änderung: Längerer Wert = Hinweis bleibt länger stehen.
 const HINT_DURATION: float = 3.0
 
+# Der Stil der Hinweis-Markierung (T34): "pulse" = die beiden Steine
+# pulsieren, "outline" = ein statischer farbiger Rahmen um die Steine.
+# Später kann diese Einstellung aus dem Einstellungs-Menü kommen (T39).
+# Wirkung bei Änderung: Der Hinweis sieht anders aus; TileView wertet
+# den Wert beim Markieren aus (scripts/view/tile_view.gd).
+const HINT_STYLE: String = "pulse"
+
 # Wie oft der Brett-Generator versucht, ein lösbares Brett zu verteilen.
 # Bei jedem Versuch wird geprüft, ob das Brett wirklich vollständig
 # leerzuräumen ist. Nach dieser Zahl Versuchen gibt das Programm auf.
