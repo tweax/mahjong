@@ -49,4 +49,13 @@ Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x144
 - **Schritte:** 1. Dialog. 2. Verdrahten mit `state_changed`.
 - **Akzeptanzkriterien:** Bei Sieg erscheint der Dialog mit korrekten Werten. Bei präpariertem Brett ohne Zug erscheint der STUCK-Dialog und alle drei Wege führen zurück ins Spiel. AK-STD.
 - **Teststrategie:** Manuell (STUCK per Debug-Taste erzwingen).
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Dialog-Szene `scenes/end_dialog.tscn` 
+(`scripts/ui/end_dialog.gd`) mit zwei Ansichten: `show_win(result)` zeigt Zeit (MM:SS), Hinweise und Undos plus die 
+Knöpfe „Neues Spiel“ und „Hauptmenü“, `show_stuck()` die drei Rettungs-Knöpfe „Mischen“, „Zug zurück“ und „Neues 
+Spiel“. Der Dialog sendet ein Signal pro Knopf (`new_game_pressed`, `menu_pressed`, `shuffle_pressed`, 
+`undo_pressed`) und weiß nichts vom Spiel. Der Controller (`scripts/game/game_controller.gd`) verbindet die Signale 
+in `_ready()` (`session.shuffle()`, `session.undo()`, `_starte_neues_spiel()`, `SceneRouter.go_to_main_menu()`), 
+blendet bei Sieg über `game_finished` den Sieg-Dialog ein und bei `STUCK` über `state_changed` den 
+Festfahren-Dialog ein; in allen anderen Zuständen verschwindet der Dialog. Manuell geprüft (vorübergehendes Prüfskript für beide 
+Ansichten, Smoke-Run `game.tscn` ohne ERROR/WARNING); Logik (`STUCK`-Erkennung, Ergebnis-Dictionary) durch die 
+bestehenden Tests abgedeckt (164 PASS, 0 FAIL). Handbuch: `docs/handbuch/05_phase_5_hilfen.md`.

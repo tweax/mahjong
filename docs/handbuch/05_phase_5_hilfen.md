@@ -345,4 +345,102 @@ weiterleiten), ähnlich wie das HUD. Die dahinterliegende Regel („Pause hält
 die Zeit an, Fortsetzen stellt den Zustand wieder her“) steckt in der
 `GameSession` und ist durch `tests/test_game_session_end.gd` abgedeckt.
 Die Szene wurde per Headless-Smoke-Run geprüft (`game.tscn`, 30 Frames,
+Die Szene wurde per Headless-Smoke-Run geprüft (`game.tscn`, 30 Frames,
+ohne ERROR/WARNING).
+
+## T38 – Spielende-Dialog (Sieg und Festfahren)
+
+### Was wurde gebaut
+
+- `scenes/end_dialog.tscn` + `scripts/ui/end_dialog.gd`: Neue Szene mit
+  einem dunklen, halbtransparenten Panel (`Mitte/Inhalt`) und zwei
+  Gesichter. Bei Sieg zeigt `show_win(result)` die Ergebnis-Werte Zeit
+  (als „MM:SS“, Beispiel: 125 Sekunden -> „02:05“), Hinweise und Undos
+  plus die Knöpfe „Neues Spiel“ und „Hauptmenü“. Bei Festfahren zeigt
+  `show_stuck()` keine Ergebnis-Werte, dafür die drei Rettungs-Knöpfe
+  „Mischen“, „Zug zurück“ und „Neues Spiel“. Der Dialog hat vier eigene
+  Signale (`new_game_pressed`, `menu_pressed`, `shuffle_pressed`,
+  `undo_pressed`) und weiß bewusst nichts vom Spiel – er leitet nur
+  Knopf-Klicks weiter (gleiche Denkweise wie HUD und Pause-Overlay).
+- `scenes/game.tscn`: Der Dialog wird als Kind des `GameFrame`
+  eingereiht (`EndDialog`, Vollrektangel über der Spielfläche) und
+  startet unsichtbar.
+- `scripts/game/game_controller.gd`:
+  - `_ready()` verbindet die vier Dialog-Signale: „Mischen“ ->
+    `session.shuffle()`, „Zug zurück“ -> `session.undo()`,
+    „Neues Spiel“ -> `_starte_neues_spiel()`, „Hauptmenü“ ->
+    `SceneRouter.go_to_main_menu()`.
+  - `_on_spiel_beendet()` (hängt an `game_finished`): blendet den
+    Sieg-Dialog mit dem Ergebnis-Dictionary ein.
+  - `_on_zustand_geaendert()` (hängt an `state_changed`): Bei `STUCK`
+    wird der Festfahren-Dialog eingeblendet, in allen anderen Zuständen
+    verschwindet der Dialog wieder.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Sieg:** Die Session erkennt das leere Brett und sendet
+   `game_finished(result)` mit dem Ergebnis-Dictionary
+   ({ won, seconds, hints, undos, shuffles, ... } aus Dokument 04).
+   Der Controller ruft `show_win(result)` auf; der Dialog rechnet die
+   Sekunden in „MM:SS“ um und trägt die Zähler ein.
+2. **Festfahren:** Die Session wechselt in den Zustand `STUCK` (es gibt
+   keine Paare mehr, die man entfernen könnte). Der Controller ruft bei
+   diesem Zustand `show_stuck()` auf.
+3. **Zurück ins Spiel:** „Mischen“ und „Zug zurück“ rufen direkt
+   `session.shuffle()` bzw. `session.undo()` auf. Danach kommt ein
+   neues `state_changed(PLAYING)` und der Dialog verschwindet über
+   `_on_zustand_geaendert()` – alle drei Wege führen also zurück ins
+   Spiel, ohne die Szene zu verlassen.
+4. **Neues Spiel / Hauptmenü:** „Neues Spiel“ zieht einen frischen Seed
+   (`_starte_neues_spiel()`, der Dialog verschwindet über den
+   neuen Zustand), „Hauptmenü“ wechselt die Szene
+   (`SceneRouter.go_to_main_menu()`).
+5. **Kein Spiel-Know-how im Dialog:** Der Dialog kennt weder die Session
+   noch das Brett. Er setzt nur `visible` und die Knopf-Sichtbarkeiten
+   und sendet Signale – testbar bleibt damit nur die Session-Logik
+   dahinter (abgedeckt in `tests/test_game_session_end.gd`).
+
+### Wo ändere ich was?
+
+- **Knöpfe/Texte/Anordnung des Dialogs:** `scenes/end_dialog.tscn`
+  (`MischenButton`, `NeuButton` usw.).
+- **Was bei einem Signal passiert:** Signal-Verbindungen in `_ready()`
+  von `scripts/game/game_controller.gd`.
+- **Wann der Dialog erscheint:** `_on_spiel_beendet()` und
+  `_on_zustand_geaendert()` in `scripts/game/game_controller.gd`.
+- **Zeit-Format („MM:SS“):** `_formatiere_zeit()` in
+  `scripts/ui/end_dialog.gd`.
+
+### Typische Änderungen
+
+- **Weiteren Wert im Sieg-Dialog zeigen** (z. B. Mischungen): Zeile in
+  der Ergebnis-Box (`Ergebnis`) in `end_dialog.tscn` anlegen, im Skript
+  per `@onready` holen und in `show_win()` befüllen.
+- **Dialog auch bei `GAVE_UP` zeigen:** Die Bedingung in
+  `_on_zustand_geaendert()` um den Zustand erweitern und eine passende
+  Ansicht (wie `show_stuck()`) aufrufen.
+- **Feste Knopf-Texte übersetzen:** Die Texte sind Übersetzungsschlüssel
+  („ENDE_...“). Es gibt noch keine Übersetzungen (die kommen mit T42),
+  deshalb erscheinen bis dahin die Schlüssel.
+
+### Begriffe
+
+- **Sieg-Dialog:** Die Ansicht von `show_win()` mit den Ergebnis-Werten
+  (Zeit, Hinweise, Undos) und den Knöpfen „Neues Spiel“/„Hauptmenü“.
+- **Festfahren-Dialog:** Die Ansicht von `show_stuck()` mit den drei
+  Wegen zurück ins Spiel („Mischen“, „Zug zurück“, „Neues Spiel“).
+- **Ergebnis-Dictionary:** Das Paket `{ won, seconds, hints, undos,
+  shuffles, layout_id, theme_id }`, das die Session bei Spielende
+  liefert (Dokument 04).
+
+### Warum gibt es keine automatischen Tests dafür?
+
+Der Dialog ist reines UI-Binde-Blatt (Sichtbarkeit umschalten, Werte
+eintragen, Signale weiterleiten), ähnlich wie HUD und Pause-Overlay.
+Die dahinterliegende Logik („Wann ist Sieg/Festfahren?, was steht im
+Ergebnis-Dictionary?“) steckt in der `GameSession` und ist durch
+`tests/test_game_session_end.gd` abgedeckt. Beide Ansichten wurden mit
+einem temporären Prüfskript verifiziert (Sichtbarkeiten, Werte,
+„MM:SS“-Format), die Szene per Headless-Smoke-Run geprüft
+(`game.tscn`, 30 Frames, ohne ERROR/WARNING).
 ohne ERROR/WARNING).

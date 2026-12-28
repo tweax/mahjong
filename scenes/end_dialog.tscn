@@ -1,0 +1,117 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/end_dialog.gd" id="1_ende"]
+
+[node name="EndDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+script = ExtResource("1_ende")
+
+[node name="Hintergrund" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Mitte" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Inhalt" type="VBoxContainer" parent="Mitte"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitelLabel" type="Label" parent="Mitte/Inhalt"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "ENDE_TITEL"
+
+[node name="Ergebnis" type="VBoxContainer" parent="Mitte/Inhalt"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ZeitZeile" type="HBoxContainer" parent="Mitte/Inhalt/Ergebnis"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ZeitBeschriftung" type="Label" parent="Mitte/Inhalt/Ergebnis/ZeitZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ENDE_ZEIT"
+
+[node name="ZeitWert" type="Label" parent="Mitte/Inhalt/Ergebnis/ZeitZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "00:00"
+
+[node name="HinweiseZeile" type="HBoxContainer" parent="Mitte/Inhalt/Ergebnis"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HinweiseBeschriftung" type="Label" parent="Mitte/Inhalt/Ergebnis/HinweiseZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ENDE_HINWEISE"
+
+[node name="HinweiseWert" type="Label" parent="Mitte/Inhalt/Ergebnis/HinweiseZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "0"
+
+[node name="UndosZeile" type="HBoxContainer" parent="Mitte/Inhalt/Ergebnis"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="UndosBeschriftung" type="Label" parent="Mitte/Inhalt/Ergebnis/UndosZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ENDE_UNDOS"
+
+[node name="UndosWert" type="Label" parent="Mitte/Inhalt/Ergebnis/UndosZeile"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text = "0"
+
+[node name="MischenButton" type="Button" parent="Mitte/Inhalt"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(320, 64)
+text = "ENDE_MISCHEN"
+
+[node name="ZugZurueckButton" type="Button" parent="Mitte/Inhalt"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(320, 64)
+text = "ENDE_ZURUECK"
+
+[node name="NeuButton" type="Button" parent="Mitte/Inhalt"]
+layout_mode = 2
+custom_minimum_size = Vector2(320, 64)
+text = "ENDE_NEUES_SPIEL"
+
+[node name="MenuButton" type="Button" parent="Mitte/Inhalt"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(320, 64)
+text = "ENDE_HAUPTMENUE"
+
+[connection signal="pressed" from="Mitte/Inhalt/MischenButton" to="." method="_on_mischen_button_pressed"]
+[connection signal="pressed" from="Mitte/Inhalt/ZugZurueckButton" to="." method="_on_zurueck_button_pressed"]
+[connection signal="pressed" from="Mitte/Inhalt/NeuButton" to="." method="_on_neu_button_pressed"]
+[connection signal="pressed" from="Mitte/Inhalt/MenuButton" to="." method="_on_menu_button_pressed"]

@@ -25,6 +25,9 @@
 ##     Ein-/Ausblenden und die automatische Pause bei Fokusverlust.
 ##   - Die Farben für "alle Paare zeigen" (T35): die Konstante
 ##     FARB_PALETTE_ALLE_PAARE oben in dieser Datei.
+##   - Der Spielende-Dialog (T38): scenes/end_dialog.tscn für Knöpfe
+##     und Texte; _on_zustand_geaendert() und _on_spiel_beendet() unten
+##     für das Einblenden bei Sieg und Festfahren.
 ## Lernhinweise:
 ##   - Ein Tween ist eine Animation über die Zeit. Hier wird er für den
 ##     Fade-Effekt genutzt: modulate.a (die Deckkraft) eines Stein-Views
@@ -61,6 +64,11 @@ var _session: GameSession = GameSession.new()
 ## Das Pause-Overlay (T37): liegt über dem ganzen GameFrame, wird im
 ## Zustand PAUSED eingeblendet. Die drei Knöpfe sind hier verdrahtet.
 @onready var _pause_overlay: PauseOverlay = $GameFrame/PauseOverlay
+
+## Der Spielende-Dialog (T38): liegt über dem ganzen GameFrame und wird
+## bei Sieg (aus game_finished) oder Festfahren (Zustand STUCK)
+## eingeblendet. Die vier Knöpfe sind hier verdrahtet.
+@onready var _end_dialog: EndDialog = $GameFrame/EndDialog
 
 ## Der Zufalls-Generator für den Start-Seed. Time.get_unix_time_from_system()
 ## liefert zu jedem Startzeitpunkt eine andere Zahl - so bekommt jede
@@ -156,6 +164,16 @@ func _ready() -> void:
 	_pause_overlay.resume_pressed.connect(_session.resume)
 	_pause_overlay.new_game_pressed.connect(_starte_neues_spiel)
 	_pause_overlay.menu_pressed.connect(SceneRouter.go_to_main_menu)
+
+	# Schritt 3c: Die vier Knöpfe des Spielende-Dialogs (T38) verbinden.
+	# - Mischen / Zug zurück: nur im Festfahren-Dialog sichtbar; beide
+	#   führt die Session aus STUCK wieder nach PLAYING zurück.
+	# - Neues Spiel: eine frische Partie starten.
+	# - Hauptmenü: nur im Sieg-Dialog sichtbar.
+	_end_dialog.shuffle_pressed.connect(_session.shuffle)
+	_end_dialog.undo_pressed.connect(_session.undo)
+	_end_dialog.new_game_pressed.connect(_starte_neues_spiel)
+	_end_dialog.menu_pressed.connect(SceneRouter.go_to_main_menu)
 
 	# Schritt 4: Das erste Spiel starten.
 	_starte_neues_spiel()
@@ -360,6 +378,16 @@ func _on_zustand_geaendert(neuer_zustand: int) -> void:
 	else:
 		_pause_overlay.visible = false
 		_brett_flaeche.visible = true
+	# T38: Spielende-Dialoge. Bei STUCK erscheint sofort der
+	# Festfahren-Dialog (Mischen, Zug zurück, Neues Spiel). Beim Sieg
+	# passiert hier nichts: Der Sieg-Dialog kommt aus _on_spiel_beendet,
+	# weil dort das Ergebnis-Dictionary (Zeit, Hinweise, Undos) ankommt.
+	# In allen anderen Zuständen (z. B. zurück nach PLAYING per Undo)
+	# verschwindet der Dialog.
+	if neuer_zustand == GameSession.State.STUCK:
+		_end_dialog.show_stuck()
+	elif neuer_zustand != GameSession.State.WON:
+		_end_dialog.visible = false
 
 
 ## Godot-Handler: Benachrichtigungen des Knotens (T37). Godot schickt hier
@@ -374,10 +402,15 @@ func _notification(was: int) -> void:
 
 
 ## Handler des Session-Signals game_finished: Das Spielereignis für den
-## Rest des Spiels (Statistik, später Steam) weiterleiten.
+## Rest des Spiels (Statistik, später Steam) weiterleiten. T38: Bei Sieg
+## erscheint zusätzlich der Spielende-Dialog mit den Ergebnis-Werten;
+## das Dictionary kommt hierher, weil die Session erst NACH dem
+## Zustandswechsel WON das Signal game_finished sendet.
 ## [param ergebnis] Das Ergebnis-Dictionary aus Dokument 04.
 func _on_spiel_beendet(ergebnis: Dictionary) -> void:
 	GameEvents.game_finished.emit(ergebnis)
+	if bool(ergebnis["won"]):
+		_end_dialog.show_win(ergebnis)
 
 
 ## Lässt die View eines Steins kurz verblassen und hängt sie danach aus.

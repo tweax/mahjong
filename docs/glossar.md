@@ -128,6 +128,14 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   (z. B. nach Alt-Tab oder Klick auf ein anderes Programm). Godot meldet das mit
   der Benachrichtigung `NOTIFICATION_APPLICATION_FOCUS_OUT`; das Spiel pausiert
   dann automatisch (seit T37, `_notification()` im GameController).
+- **Sieg-Dialog:** Die Ansicht von `show_win()` im Spielende-Dialog: zeigt die
+  Ergebnis-Werte der Partie (Zeit als „MM:SS“, Hinweise, Undos) und die Knöpfe
+  „Neues Spiel“ und „Hauptmenü“. Erscheint, wenn die Session `game_finished`
+  sendet (seit T38, `scenes/end_dialog.tscn`).
+- **Festfahren-Dialog:** Die Ansicht von `show_stuck()` im Spielende-Dialog:
+  bietet die drei Wege zurück ins Spiel („Mischen“, „Zug zurück“,
+  „Neues Spiel“), ohne die Szene zu verlassen. Erscheint im Zustand `STUCK`
+  (seit T38).
 - **Node (Knoten):** Ein Baustein einer Szene, z. B. ein Sprite (Bild),
   ein Button oder eine Fläche. Nodes werden zu Bäumen zusammengesetzt.
 - **Control:** Eine Art von Node für die Oberfläche (Buttons, Labels,
