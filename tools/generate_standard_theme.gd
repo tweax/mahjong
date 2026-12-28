@@ -2,7 +2,8 @@
 ##
 ## Zweck: Erzeugt das Standard-Theme (Aufgabe T29): 42 Platzhalter-Stein-
 ##        Bilder (je Steinart eine PNG, 256x352 Pixel, abgerundete Ecken,
-##        transparenter Hintergrund) plus theme.json mit dem Anzeigenamen.
+##        transparenter Hintergrund) plus theme.json mit dem Anzeigenamen und
+##        den Hintergrundfarben des Spieltisch-Gruens (K32).
 ##        Die Bilder sind bewusst einfach: elfenbeinfarbige Platte mit
 ##        Rahmen, dazu ein Gruppensymbol (Ziffer + Buchstabe, Wind-Buchstabe,
 ##        Raute, Kreis oder Dreieck). Sie dienen nur als Platzhalter, bis
@@ -79,7 +80,7 @@ func _init() -> void:
 			print("FEHLER: " + pfad + " liess sich nicht speichern (Fehler " + str(speicher_fehler) + ")")
 			fehler_anzahl += 1
 
-	# Schritt 3: theme.json mit dem Anzeigenamen schreiben.
+	# Schritt 3: theme.json mit Anzeigename und Hintergrundfarben schreiben.
 	var json_fehler: Error = _schreibe_theme_json()
 	if json_fehler != OK:
 		print("FEHLER: theme.json liesse sich nicht schreiben (Fehler " + str(json_fehler) + ")")
@@ -105,9 +106,15 @@ func _sichere_ordner() -> Error:
 	return root.make_dir_recursive(AUSGABE_ORDNER.trim_prefix("res://"))
 
 
-## Schreibt Themes/Standard/theme.json mit dem Anzeigenamen des Themes.
+## Schreibt Themes/Standard/theme.json mit Anzeigename und den
+## Hintergrundfarben des Spieltisch-Gruens (K32): senkrechter Verlauf von
+## "#1f4d2e" (oben) nach "#0f2a19" (unten).
 func _schreibe_theme_json() -> Error:
-	var inhalt: Dictionary = {"display_name": "Standard"}
+	var inhalt: Dictionary = {
+		"display_name": "Standard",
+		"background_color": "#1f4d2e",
+		"background_color_bottom": "#0f2a19",
+	}
 	var datei := FileAccess.open(AUSGABE_ORDNER + "theme.json", FileAccess.WRITE)
 	if datei == null:
 		return FileAccess.get_open_error()

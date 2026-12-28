@@ -14,6 +14,9 @@
 ##   - Ein Theme hinzufügen/entfernen: nur den Ordner unter Themes/ anlegen
 ##     oder löschen (siehe Handbuch Phase 4); an diesem Skript ändert sich
 ##     nichts, der nächste Scan findet es automatisch.
+##   - Hintergrund eines Themes ändern: Datei background.png im Theme-Ordner
+##     oder "background_color"/"background_color_bottom" in der theme.json
+##     (K32); auch hier ist an diesem Skript nichts zu ändern.
 ## Lernhinweise:
 ##   - Autoload-Skripte erben von Node und werden VOR allen Szenen an die
 ##     Spiel-Wurzel gehängt. Darum läuft _ready() hier, bevor die game.tscn
@@ -42,6 +45,15 @@ var _infos: Array[ThemeInfo] = []
 ## Texturen des aktiven Themes: StringName Steinart -> Texture2D.
 ## Leer, solange kein Theme erfolgreich geladen wurde.
 var _texturen: Dictionary = {}
+
+## Hintergrund-Bild des aktiven Themes (K32); null, wenn das Theme kein
+## background.png hat oder es nicht geladen werden konnte.
+var _hintergrund_textur: Texture2D = null
+
+## Hintergrund-Farben des aktiven Themes (K32): leer, eine Farbe (einfarbige
+## Flaeche) oder zwei Farben (senkrechter Verlauf von oben nach unten).
+## Relevant nur, wenn es kein Hintergrund-Bild gibt.
+var _hintergrund_farben: Array[Color] = []
 
 ## id des aktiven Themes; "" bedeutet "bisher nichts geladen".
 var _aktuelle_id: String = ""
@@ -104,6 +116,21 @@ func get_texture(art: StringName) -> Texture2D:
 	return _texturen[art] as Texture2D
 
 
+## Hintergrund-Bild des aktiven Themes (K32); null, wenn das Theme kein
+## background.png hat oder es nicht geladen werden konnte. Erst danach
+## kommen die Farben aus get_background_colors() zum Zug.
+func get_background_texture() -> Texture2D:
+	return _hintergrund_textur
+
+
+## Hintergrund-Farben des aktiven Themes (K32): leer, eine Farbe (einfarbige
+## Flaeche) oder zwei Farben (senkrechter Verlauf von oben nach unten).
+## Relevant nur, wenn get_background_texture() null ist. Wird eine KOPIE
+## zurueckgegeben, damit Aufrufer die Liste des Managers nicht veraendern.
+func get_background_colors() -> Array[Color]:
+	return _hintergrund_farben.duplicate()
+
+
 ## Wechselt auf das Theme mit der uebergebenen id. Unbekannte oder defekte
 ## Themes fuehren zu einer Warnung; statt ihnen wird "Standard" geladen
 ## (Vorgabe aus T32). Koennte auch "Standard" nicht geladen werden, bleibt
@@ -137,6 +164,24 @@ func set_current_theme(theme_id: String) -> void:
 	# Alles gut: neuen Stand uebernehmen und die Welt darueber informieren.
 	_aktuelle_id = info.id
 	_texturen = texturen
+
+	# Hintergrund-Daten (K32): werden bei jedem echten Wechsel neu bestimmt;
+	# beim Fallback auf "Standard" steht info schon auf Standard, dann gilt
+	# dessen Hintergrund. Das Bild wird nur geladen, wenn das Theme ueber-
+	# haupt eines hat – sonst wuerde ThemeLoader.load_background() über
+	# eine fehlende (aber erlaubte) Datei warnen.
+	_hintergrund_textur = null
+	_hintergrund_farben = []
+	if info.has_background_image:
+		_hintergrund_textur = ThemeLoader.load_background(info)
+	if info.has_background_color:
+		if info.background_color_bottom == info.background_color:
+			# Nur eine gueltige Farbe: einfaechrige Flaeche.
+			_hintergrund_farben = [info.background_color]
+		else:
+			# Zwei Farben: senkrechter Verlauf von oben nach unten.
+			_hintergrund_farben = [info.background_color, info.background_color_bottom]
+
 	GameLog.info("Theme gewechselt: " + info.display_name)
 	theme_changed.emit(_aktuelle_id)
 

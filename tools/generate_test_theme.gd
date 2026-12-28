@@ -6,7 +6,10 @@
 ##        der 42 Steinarten wird das Standard-PNG geladen, jeder sichtbare
 ##        Pixel bekommt einen neuen Farbton aus dem Herbst-Bereich
 ##        (rot-orange bis gelb-braun), Saettigung und Helligkeit bleiben
-##        erhalten. Dazu eine theme.json mit dem Anzeigenamen "Herbst".
+##        erhalten. Dazu eine theme.json mit dem Anzeigenamen "Herbst" und
+##        der Rueckfall-Farbe, sowie das Hintergrund-Bild background.png
+##        (K32): 3840x1620 Pixel, senkrechter Verlauf von Dunkelbraun nach
+##        Orangebraun mit leichter Abdunklung zu den Raendern.
 ##        Damit laesst sich der Theme-Wechsel (T32) ueber die Debug-Taste T
 ##        probar, ohne dass jemand 42 Bilder malt.
 ## Zusammenspiel: Laeuft mit "godot --headless --path . -s
@@ -48,6 +51,14 @@ const ZIEL_ORDNER := "res://Themes/Herbst/"
 const HERBST_TON_UNTEN := 0.03
 const HERBST_TON_OBEN := 0.11
 
+## Groesse und Farben des Hintergrund-Bildes background.png (K32).
+const HINTERGRUND_BREITE := 3840
+const HINTERGRUND_HOEHE := 1620
+## Dunkelbraun oben (gleich der Rueckfall-Farbe in theme.json) bis
+## Orangebraun unten.
+const HINTERGRUND_OBEN := Color8(59, 36, 18)
+const HINTERGRUND_UNTEN := Color8(158, 92, 40)
+
 
 ## Startpunkt: wird von Godot automatisch aufgerufen (siehe Kopfkommentar).
 func _init() -> void:
@@ -72,19 +83,25 @@ func _init() -> void:
 			print("FEHLER: " + String(art) + " fehlgeschlagen (Fehler " + str(fehler) + ")")
 			fehler_anzahl += 1
 
-	# Schritt 3: theme.json mit dem Anzeigenamen schreiben.
+	# Schritt 3: Das Hintergrund-Bild background.png erzeugen (K32).
+	var bg_fehler: Error = _erzeuge_hintergrund_bild()
+	if bg_fehler != OK:
+		print("FEHLER: background.png liesse sich nicht erzeugen (Fehler " + str(bg_fehler) + ")")
+		fehler_anzahl += 1
+
+	# Schritt 4: theme.json mit Anzeigename und Rueckfall-Farbe schreiben.
 	var json_fehler: Error = _schreibe_theme_json()
 	if json_fehler != OK:
 		print("FEHLER: theme.json liesse sich nicht schreiben (Fehler " + str(json_fehler) + ")")
 		fehler_anzahl += 1
 
-	# Schritt 4: Ergebnis melden und mit passendem Exit-Code beenden.
+	# Schritt 5: Ergebnis melden und mit passendem Exit-Code beenden.
 	var anzahl: int = TileKinds.all_kinds().size()
 	if fehler_anzahl > 0:
-		print("FERTIG MIT FEHLERN: " + str(fehler_anzahl) + " von " + str(anzahl + 1) + " Schritten fehlgeschlagen")
+		print("FERTIG MIT FEHLERN: " + str(fehler_anzahl) + " von " + str(anzahl + 2) + " Schritten fehlgeschlagen")
 		quit(1)
 		return
-	print("Test-Theme Herbst erzeugt: " + str(anzahl) + " Steinbilder + theme.json in " + ZIEL_ORDNER)
+	print("Test-Theme Herbst erzeugt: " + str(anzahl) + " Steinbilder + background.png + theme.json in " + ZIEL_ORDNER)
 	quit(0)
 
 
@@ -169,9 +186,46 @@ func _rgb_zu_hsv(farbe: Color) -> Vector3:
 	return Vector3(ton, saettigung, wert)
 
 
-## Schreibt Themes/Herbst/theme.json mit dem Anzeigenamen des Themes.
+## Erzeugt das Hintergrund-Bild des Herbst-Themes (K32): 3840x1620 Pixel,
+## senkrechter Verlauf von Dunkelbraun (oben) nach Orangebraun (unten), mit
+## leichter Abdunklung zu den Raendern (Vignette, maximal 25 %).
+## Rueckgabe: OK, wenn das Bild gespeichert wurde.
+func _erzeuge_hintergrund_bild() -> Error:
+	var bild := Image.create(HINTERGRUND_BREITE, HINTERGRUND_HOEHE, false, Image.FORMAT_RGBA8)
+	# Ueber die Rohdaten-Bytes arbeiten: 3840x1620 Pixel sind zu viel fuer
+	# sehr viele einzelne set_pixel-Aufrufe.
+	var daten: PackedByteArray = bild.get_data()
+	var mitte_x: float = HINTERGRUND_BREITE / 2.0
+	var mitte_y: float = HINTERGRUND_HOEHE / 2.0
+	# Maximale Distanz (Ecke zum Mittelpunkt) normiert die Vignette.
+	var max_abstand: float = sqrt(mitte_x * mitte_x + mitte_y * mitte_y)
+	for y: int in range(HINTERGRUND_HOEHE):
+		# Basisfarbe dieser Zeile: linear von oben nach unten.
+		var fortschritt: float = float(y) / float(HINTERGRUND_HOEHE - 1)
+		var basis: Color = HINTERGRUND_OBEN.lerp(HINTERGRUND_UNTEN, fortschritt)
+		for x: int in range(HINTERGRUND_BREITE):
+			# Vignette: je weiter vom Mittelpunkt entfernt, desto dunkler.
+			var dx: float = x - mitte_x
+			var dy: float = y - mitte_y
+			var distanz: float = sqrt(dx * dx + dy * dy) / max_abstand
+			var absenkung: float = lerpf(1.0, 0.75, distanz)
+			var index: int = (y * HINTERGRUND_BREITE + x) * 4
+			daten[index] = int(basis.r * absenkung * 255.0)
+			daten[index + 1] = int(basis.g * absenkung * 255.0)
+			daten[index + 2] = int(basis.b * absenkung * 255.0)
+			daten[index + 3] = 255
+	bild.set_data(HINTERGRUND_BREITE, HINTERGRUND_HOEHE, false, Image.FORMAT_RGBA8, daten)
+	return bild.save_png(ZIEL_ORDNER + "background.png")
+
+
+## Schreibt Themes/Herbst/theme.json mit Anzeigename und Rueckfall-Farbe.
+## Der Hintergrund selbst kommt aus background.png (K32); die Farbe greift
+## nur, falls das Bild fehlt oder nicht geladen werden kann.
 func _schreibe_theme_json() -> Error:
-	var inhalt: Dictionary = {"display_name": "Herbst"}
+	var inhalt: Dictionary = {
+		"display_name": "Herbst",
+		"background_color": "#3b2412",
+	}
 	var datei := FileAccess.open(ZIEL_ORDNER + "theme.json", FileAccess.WRITE)
 	if datei == null:
 		return FileAccess.get_open_error()

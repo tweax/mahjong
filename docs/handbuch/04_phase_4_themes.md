@@ -244,4 +244,48 @@ Aufgaben (ThemeLoader T31, ThemeManager T32) darauf aufbauen.
   links bzw. oben), Dateiname komplett kleingeschrieben.
 - `load_background()` dekodiert wie `load_textures()` über Bytes +
   `load_png_from_buffer()` (nicht `Image.load_from_file()`, siehe T30).
-  und verwaltet das aktive Theme samt Signal `theme_changed`.
+
+## K32 – Theme-Hintergrund: Anzeige und Beispiel-Themes (Teil 2 von 2)
+
+### Was wurde gebaut
+
+- `autoload/theme_manager.gd`: Neu `get_background_texture() -> Texture2D`
+  (kann `null` sein) und `get_background_colors() -> Array[Color]` (leer,
+  eine oder zwei Farben). Bei jedem echten Wechsel in
+  `set_current_theme()` werden die Hintergrund-Daten neu bestimmt: das Bild
+  nur, wenn das Theme eines hat (`has_background_image`), damit der Loader
+  nicht über fehlende Dateien warnt; sonst die `ThemeInfo`-Farben. Danach
+  kommt wie bisher `theme_changed`. Beim Fallback auf „Standard“ gilt der
+  Hintergrund von „Standard“.
+- `scripts/ui/background_view.gd`: Hört auf `theme_changed` und wendet beim
+  Start den aktuellen Stand an. Auswahl-Reihenfolge: Theme-Textur, sonst
+  Farben (eine Farbe = Fläche, zwei Farben = senkrechter Verlauf per
+  `GradientTexture2D`), sonst der bisherige Pfad
+  `res://assets/backgrounds/background.png`, sonst der Standardverlauf.
+  Das Bild füllt das ganze Fenster im Modus Cover. Da die `BackgroundView`
+  auf einer eigenen CanvasLayer im `SceneRouter` liegt, ändert sich der
+  Hintergrund in Menüs und im Spiel und übersteht Szenenwechsel.
+- `tools/generate_standard_theme.gd`: Schreibt
+  `"background_color": "#1f4d2e"` und `"background_color_bottom": "#0f2a19"`
+  (Spieltisch-Grün) in `Themes/Standard/theme.json`.
+- `tools/generate_test_theme.gd`: Erzeugt für „Herbst“
+  `Themes/Herbst/background.png` (3840x1620, senkrechter Verlauf von
+  Dunkelbraun nach Orangebraun mit leichter Abdunklung zu den Rändern) und
+  schreibt `"background_color": "#3b2412"` in `theme.json` als Rückfall.
+
+### Hintergrund eines Themes ändern
+
+- **Bild:** Datei `background.png` (komplett kleingeschrieben) in den
+  Theme-Ordner legen; empfohlen 3840x1620 px, Motiv in die Bildmitte.
+- **Farben:** `"background_color"` (und optional
+  `"background_color_bottom"`) in der `theme.json` als Hex-Text setzen, z. B.
+  `"#3b2412"`. Eine Farbe ergibt eine Fläche, zwei Farben einen senkrechten
+  Verlauf.
+- Das Bild geht vor den Farben; ein Theme ohne beides fällt auf den alten
+  Pfad bzw. den Standardverlauf zurück.
+
+### Wichtig zu wissen
+
+- Die Generatoren schreiben die Stein-PNGs deterministisch mit identischem
+  Inhalt – bestehende Steingrafiken verändern sich nicht (über git
+  bestätigt).
