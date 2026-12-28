@@ -193,11 +193,13 @@ Dialoge.
     `_fade_abbrechen()`), damit ein fertig werdender Tween die zurückge-
     brachte View nicht sofort wieder aushängt.
   - `_nach_fade_beenden()` räumt den fertigen Tween aus der Merke aus;
-    `_starte_neues_spiel()` und `_on_brett_gemischt()` leeren die ganze
-    Merke, weil `build()`/`set_board()` alle alten Views wegwirft.
-  - Nach dem Mischen blendet das neu aufgebaute Brett sich über
-    `GameConfig.ANIMATION_DURATION` Sekunden ein (kurzer Tween auf
-    `modulate.a` des BoardView).
+    `_starte_neues_spiel()` leert die ganze Merke, weil `set_board()`
+    alle alten Views wegwirft. (K30: `_on_brett_gemischt()` leert sie
+    NICHT mehr – beim Mischen bleiben die Views stehen.)
+  - Nach dem Mischen werden über `refresh_textures()` (K30) nur die
+    Texturen der liegenden Steine aktualisiert und das Brett anschließend
+    über `GameConfig.ANIMATION_DURATION` Sekunden eingeblendet (kurzer
+    Tween auf `modulate.a` des BoardView).
 - `scripts/view/board_view.gd`: `restore_tile_view()` setzt
   `view.modulate = Color.WHITE` zurück. Ein Stein kann nämlich mitten im
   Fade-out per Undo zurückkommen; dann muss die Transparenz verschwinden.
@@ -216,9 +218,12 @@ Dialoge.
    `tween.kill()` stoppt den Tween sofort OHNE das `finished`-Signal,
    danach hängt `restore_tile_view()` die View wieder ein und setzt
    `modulate` auf Weiß zurück.
-4. **Mischen:** `_on_brett_gemischt()` leert die Tween-Merke (die alten
-   Views sind weg), baut das Brett neu auf und startet dann den kurzen
-   Einblend-Tween – Sichtbarkeit: „frisch gemischt“.
+4. **Mischen:** `_on_brett_gemischt()` ruft über `refresh_textures()`
+   (K30) nur die neuen Texturen der liegenden Steine auf – die Views
+   bleiben stehen, damit laufende Fade-outs zu Ende laufen können – und
+   startet dann den kurzen Einblend-Tween. Sichtbarkeit: „frisch
+   gemischt“. (Früher wurde das Brett komplett neu aufgebaut; dabei
+   tauchten entfernte Steine wieder auf – der K30-Fehler.)
 5. **Neue Partie:** `_starte_neues_spiel()` leert die Merke, bevor das
    Layout neu geladen wird; alte Tweens dürfen nichts mehr auslösen.
 

@@ -11,7 +11,7 @@
 ##        BoardGeometry rechnet die Pixelposition. Später bindet der
 ##        GameController (T25) hierher an: remove_tile_view beim Entfernen
 ##        eines Paares, restore_tile_view bei Undo, refresh_free_states
-##        nach jedem Zug.
+##        nach jedem Zug und refresh_textures nach dem Mischen (K30).
 ## Wo ändere ich was?:
 ##   - Wie ein einzelner Stein aussieht: scripts/view/tile_view.gd.
 ##   - Wo ein Stein liegt: scripts/view/board_geometry.gd und
@@ -110,6 +110,41 @@ func refresh_free_states() -> void:
 			view.set_visual_state(TileView.VisualState.FREE)
 		else:
 			view.set_visual_state(TileView.VisualState.BLOCKED)
+
+
+## Setzt die Textur jedes nicht entfernten Steins neu (K30): Der Shuffler
+## (T18) ändert beim Mischen nur die Steinarten, nie die Positionen. Die
+## bestehenden Views können also bleiben; es wird nur das Bild der neuen
+## Steinart aufgeladen. Am Ende werden die Frei/Blockiert-Zustände wie
+## nach jedem Zug neu gesetzt.
+func refresh_textures() -> void:
+	# Sonderfall (Guard Clause): Ohne Brett oder ohne ThemeManager gibt es
+	# keine Texturen, die wir setzen könnten (Test-Modus ohne Autoloads).
+	var manager: Node = _theme_manager()
+	if _brett == null or manager == null:
+		return
+
+	# Für jeden gemerkten Eintrag (Stein und seine View) prüfen ...
+	for tile: Tile in _views.keys():
+		# ... die View holen. (Es ist immer eine da: build() legt sie an.)
+		var view: TileView = _views[tile]
+
+		# Entfernte Steine haben keine Ansicht mehr im Raum; überspringen.
+		if tile.removed:
+			continue
+
+		# Dieselbe Textur-Quelle wie beim Erzeugen der View (siehe
+		# _view_fuer_stein_erzeugen): Liefert der Manager für die neue
+		# Steinart kein Bild, bleibt das bisherige Bild stehen.
+		var textur: Texture2D = manager.get_texture(tile.kind)
+		if textur != null:
+			view.set_texture(textur)
+
+	# Frei/Blockiert-Zustände neu setzen: Durch das Entfernen vor dem
+	# Mischen können sich die Nachbarn der Steine geändert haben.
+	refresh_free_states()
+
+
 ## Liefert die Ansicht (TileView) eines Steins, oder null, wenn es keine
 ## View für diesen Stein gibt (z. B. vor build()).
 ## [param Stein] Der Stein, dessen Ansicht gesucht wird.

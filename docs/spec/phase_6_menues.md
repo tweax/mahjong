@@ -79,6 +79,7 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Schritte:** 1. Test (Roundtrip mit Arten, entfernten Steinen, Verlauf, Zählern). 2. Codec. 3. Manager. 4. Wiederherstellung in der Session.
 - **Akzeptanzkriterien:** Nach Neustart geht es exakt weiter, auch Undo funktioniert über den gespeicherten Verlauf. Defekte Datei wird ignoriert. AK-STD.
 - **Teststrategie:** Automatisch für Codec, manuell für den Ablauf.
+- **Notiz (K30):** BoardView.build muss für bereits entfernte Steine losgelöste Views anlegen (nicht im Baum), damit Undo nach dem Fortsetzen funktioniert.
 - **Status:** `[ ]`
 
 ### T47 – StatsStore und StatsManager

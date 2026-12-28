@@ -290,20 +290,22 @@ func _fade_abbrechen(Stein: Tile) -> void:
 	_fade_tweens.erase(Stein)
 
 
-## Handler der Session: Das Brett wurde neu gemischt. Die Steine haben
-## neue Positionen und Klassen-Zuordnungen; die einfachste und richtige
-## Antwort ist ein kompletter Neuaufbau der Views.
+## Handler der Session: Das Brett wurde neu gemischt. Der Shuffler (T18)
+## ändert nur die Steinarten, nie die Positionen - deshalb bleiben die
+## bestehenden Views stehen und bekommen über refresh_textures() (K30)
+## einfach ihre neuen Texturen.
 func _on_brett_gemischt() -> void:
 	_gewaehlter_stein = null
 	# Ein aktiver Hinweis und eine alte Färbung dürfen die gemischte
 	# Partie nicht mehr betreffen.
 	_hinweis_beenden()
 	_alle_paare_beenden()
-	# T36: build() wirft alle alten Views weg; laufende Fade-Tweens sind
-	# gegenstandslos und werden verworfen.
-	_fade_tweens.clear()
+	# K30: Die laufenden Fade-Tweens bleiben stehen. build() wirft die
+	# Views hier nicht mehr weg; ein Stein, der gerade beim Verblassen
+	# ist, darf seinen Fade zu Ende laufen (_nach_fade_beenden hängt
+	# seine View dann ganz normal aus).
 	var brett_ansicht: BoardView = _brett_flaeche.get_board_view()
-	brett_ansicht.build(_session.board)
+	brett_ansicht.refresh_textures()
 	# T36 (Schritt 3): Kurze Animation - das neu aufgebaute Brett blendet
 	# sich über GameConfig.ANIMATION_DURATION Sekunden ein, damit der
 	# Spieler sofort sieht: frisch gemischt.

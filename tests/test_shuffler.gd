@@ -128,6 +128,27 @@ func test_mischen_aendert_entfernte_steine_nicht() -> void:
 		assert_eq(String(tile.kind), art, "Entfernte Steine duerfen ihre Art nicht aendern")
 
 
+## Das Mischen darf nur die Steinarten verteilen, nie die Positionen
+## veraendern: Jeder Stein muss nach shuffle() noch an exakt derselben
+## Rasterstelle (x, y, z) liegen. Sonst wuerde die Darstellung (die die
+## Positionen der Steine fuer die Pixelposition benutzt) nicht mehr zum
+## Logik-Brett passen. Pruefung mit einem Midgame-Brett: Vorher jede
+## Position merken, mischen, danach dieselbe Position nachrechnen.
+func test_mischen_laesst_positionen_unveraendert() -> void:
+	var board := _erzeuge_midgame_brett(13, 45)
+	# Vorher: Jeder Stein merkt sich seine Rasterposition als String.
+	var positionen_vorher: Array = []
+	for tile: Tile in board.tiles:
+		positionen_vorher.append([tile, str(tile.position_key())])
+	var misch_rng := RandomNumberGenerator.new()
+	misch_rng.seed = 4712
+	assert_true(Shuffler.shuffle(board, misch_rng), "Mischen sollte gelingen")
+	for eintrag: Array in positionen_vorher:
+		var tile: Tile = eintrag[0]
+		var position: String = eintrag[1]
+		assert_eq(str(tile.position_key()), position, "Jeder Stein muss seine Position behalten")
+
+
 ## Sonderfall Blumen und Jahreszeiten: Diese Arten pairen sich frei
 ## innerhalb ihrer Gruppe (jede Blume zu jeder Blume). Der Mischer muss
 ## auch dann korrekt arbeiten, wenn nur noch Sonder-Arten uebrig sind.
