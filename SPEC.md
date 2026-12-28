@@ -159,6 +159,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K30 | Mischen zeigt entfernte Steine nicht mehr (refresh_textures statt build) | Spieltest des Entwicklers, Schwere "kritisch" |
 | `[x]` | K31 | Theme-Hintergrund: Daten und Loader (Teil 1 von 2) | Wunsch des Entwicklers, Schwere "sollte behoben werden", Abhängigkeit Theme-Loader/ThemeManager |
 | `[x]` | K32 | Theme-Hintergrund: Anzeige und Beispiel-Themes (Teil 2 von 2) | Wunsch des Entwicklers, Schwere "sollte behoben werden", Abhängigkeit K31 |
+| `[x]` | K33 | Platzhalterfarbe nur ohne Steinbild sichtbar (set_texture schaltet um) | Rekonstruktion halbfertiger Änderungen im Arbeitsverzeichnis (kein Spec-Eintrag vorhanden), Abhängigkeit T21/T32 |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.

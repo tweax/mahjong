@@ -158,7 +158,9 @@ Aufgaben (ThemeLoader T31, ThemeManager T32) darauf aufbauen.
   eingetragen (`ThemeManager="*res://autoload/theme_manager.gd"`).
 - `scripts/view/board_view.gd`: Jeder erzeugte Stein bekommt jetzt die
   Textur aus dem aktiven Theme (`TileView.set_texture()`). Beim Signal
-  `theme_changed` werden alle sichtbaren Steine umgefärbt.
+  `theme_changed` werden alle sichtbaren Steine umgefärbt. Seit K33 wird
+  die Textur bedingungslos gesetzt: Liefert ein Theme für eine Steinart
+  kein Bild, blendet die Platzhalterfarbe wieder durch.
 
 ### So funktioniert es (Schritt für Schritt)
 

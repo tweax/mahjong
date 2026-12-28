@@ -15,6 +15,8 @@
 ##   - Wie schnell der Hinweis pulsiert: DAUER_HINWEIS_PULS.
 ##   - Kräftigung der Platzhalterfarben: PLATZHALTER_SAETTIGUNG und
 ##     PLATZHALTER_HELLHEIT.
+##   - Wann die Platzhalterfarbe sichtbar ist: nur die Funktion
+##     _update_placeholder_visibility() (K33).
 ##   - Der Aufbau (Kinder, Rahmen-Optik): scenes/tile_view.tscn.
 ## Lernhinweise:
 ##   - Ein enum ist eine Liste benannter Zahlenwerte (hier: die vier
@@ -117,11 +119,25 @@ func setup(new_tile: Tile) -> void:
 	_apply_placeholder_background()
 
 
-## Setzt das Steinbild (z. B. aus einem Theme). Solange kein Bild gesetzt
-## ist, zeigt die View nur die Platzhalterfarbe.
+## Setzt das Steinbild (z. B. aus einem Theme). Mit dem Bild schaltet die
+## View auch die Platzhalterfarbe um (K33), siehe
+## _update_placeholder_visibility().
 ## [param texture] Das Bild des Steins oder null für nur Platzhalterfarbe.
 func set_texture(texture: Texture2D) -> void:
 	_image.texture = texture
+	_update_placeholder_visibility()
+
+
+## Einzige Stelle, die über die Sichtbarkeit der Platzhalterfarbe ent-
+## scheidet (K33): Sie ist nur sichtbar, solange KEIN gültiges Bild
+## gesetzt ist. Mit einer Textur wird sie ausgeblendet, mit null (oder
+## fehlendem Bild) wieder eingeblendet. Die Zustands-Effekte (Abdunkeln,
+## Rahmen, Pulsieren) bleiben unberührt: umgeschaltet wird nur die
+## Fläche "Hintergrund".
+func _update_placeholder_visibility() -> void:
+	if _background == null:
+		return
+	_background.visible = _image == null or _image.texture == null
 
 
 ## Schaltet den Zustand der View um: FREE, BLOCKED, SELECTED oder HINT.

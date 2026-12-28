@@ -48,6 +48,12 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
    (`bamboo_3` ... ) wird ein Farbton berechnet. Wichtig: Jeder Stein
    bekommt einen EIGENEN Stil, sonst würde eine Farbänderung alle
    Steine färben.
+   Seit K33 entscheidet nur `_update_placeholder_visibility()` über die
+   Sichtbarkeit: Sobald ein gültiges Bild gesetzt ist
+   (`set_texture(textur)`), wird die Platzhalterfläche ausgeblendet;
+   `set_texture(null)` (z. B. Theme ohne Bild für diese Steinart)
+   blendet sie wieder ein. Die Zustands-Effekte (Abdunkeln, Rahmen,
+   Pulsieren) bleiben davon unberührt.
 
 ### Manuell testen
 
@@ -68,6 +74,7 @@ fester Pixelpositionen; UI-Tests mit 1920x1080 und 3440x1440.
 | Die Positions-Rechnung | `scripts/view/board_geometry.gd` (`tile_position()`); ZUERST den Test `tests/test_board_geometry.gd` anpassen! |
 | Der Aufbau der Szene (Kinder) | `scenes/tile_view.tscn` |
 | Die Platzhalterfarben-Regel | `scripts/view/tile_view.gd` (`_placeholder_color()`, Konstanten `PLATZHALTER_SAETTIGUNG`, `PLATZHALTER_HELLHEIT`) |
+| Wann die Platzhalterfarbe sichtbar ist (K33) | `scripts/view/tile_view.gd` (`_update_placeholder_visibility()`); Tests: `tests/test_tile_view_platzhalter.gd` |
 
 ### Typische Änderungen
 

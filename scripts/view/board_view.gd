@@ -134,11 +134,11 @@ func refresh_textures() -> void:
 			continue
 
 		# Dieselbe Textur-Quelle wie beim Erzeugen der View (siehe
-		# _view_fuer_stein_erzeugen): Liefert der Manager für die neue
-		# Steinart kein Bild, bleibt das bisherige Bild stehen.
+		# _view_fuer_stein_erzeugen). Das Setzen ist bewusst bedingungslos
+		# (K33): Liefert der Manager für die neue Steinart kein Bild,
+		# blendet set_texture(null) die Platzhalterfarbe wieder ein.
 		var textur: Texture2D = manager.get_texture(tile.kind)
-		if textur != null:
-			view.set_texture(textur)
+		view.set_texture(textur)
 
 	# Frei/Blockiert-Zustände neu setzen: Durch das Entfernen vor dem
 	# Mischen können sich die Nachbarn der Steine geändert haben.
@@ -248,13 +248,14 @@ func _view_fuer_stein_erzeugen(Stein: Tile) -> void:
 	view.setup(Stein)
 
 	# Schritt 5: Die Grafik aus dem aktiven Theme auflegen (T32). Gibt es
-	# keinen ThemeManager (Test-Modus ohne Autoloads) oder liefert er für
-	# die Steinart kein Bild, bleibt die Platzhalterfarbe aus setup() stehen.
+	# keinen ThemeManager (Test-Modus ohne Autoloads), bleibt die
+	# Platzhalterfarbe aus setup() stehen. Liefert der Manager für die
+	# Steinart kein Bild, blendet set_texture(null) sie wieder ein (K33);
+	# über die Sichtbarkeit entscheidet allein TileView.
 	var manager: Node = _theme_manager()
 	if manager != null:
 		var textur: Texture2D = manager.get_texture(Stein.kind)
-		if textur != null:
-			view.set_texture(textur)
+		view.set_texture(textur)
 
 
 ## Liefert die Steine des Bretts sortiert nach Ebene (niedrig zuerst).
@@ -290,9 +291,11 @@ func _theme_gewaechselt(_theme_id: String) -> void:
 		return
 	for Stein: Tile in _views.keys():
 		var view: TileView = _views[Stein]
+		# Bedingungslos setzen (K33): Fehlt dem neuen Theme ein Bild für
+		# die Steinart, blendet set_texture(null) die Platzhalterfarbe
+		# wieder ein, statt das alte Bild stehen zu lassen.
 		var textur: Texture2D = manager.get_texture(Stein.kind)
-		if textur != null:
-			view.set_texture(textur)
+		view.set_texture(textur)
 
 
 ## Wirft ALLE Views weg und vergisst das Brett. Wird am Anfang von build()
