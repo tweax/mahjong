@@ -9,7 +9,7 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Schritte:** 1. Test (Roundtrip, fehlende Datei, Standardwerte; inkl. Test für Standardwert und Speichern von `dim_blocked_tiles`). 2. Store. 3. Manager.
 - **Akzeptanzkriterien:** Werte überleben einen Neustart. Defekte Datei führt zu Standardwerten. AK-STD.
 - **Teststrategie:** Automatisch für den Store, manuell für Anzeige.
-- **Status:** `[ ]`
+- **Status:** `[x]`
 
 ### T40 – AudioManager und Busse
 - **Ziel:** Sounds abspielen, Lautstärke steuern.

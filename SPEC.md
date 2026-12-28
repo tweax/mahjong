@@ -91,7 +91,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 ### Phase 6 – Menüs, Einstellungen, Speichern, Lokalisierung, Audio
 | Status | ID | Titel | Datei |
 |---|---|---|---|
-| `[ ]` | T39 | SettingsStore und SettingsManager | `docs/spec/phase_6_menues.md` |
+| `[x]` | T39 | SettingsStore und SettingsManager | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T40 | AudioManager und Busse | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T41 | Platzhalter-Sounds erzeugen | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T42 | Lokalisierung DE/EN | `docs/spec/phase_6_menues.md` |

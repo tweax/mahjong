@@ -20,6 +20,15 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Exemplar-Zahl einer normalen Steinart ändern | `scripts/config/game_config.gd` | `COPIES_OF_NORMAL_KIND` | Achtung: Brett-Generator rechnet mit 144 Steinen |
 | Die Exemplar-Zahl von Blumen/Jahreszeiten ändern | `scripts/config/game_config.gd` | `COPIES_OF_SINGLE_KIND` | Meist 1 lassen |
 
+## Einstellungen-Datei (settings.cfg, seit T39)
+
+| Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
+|---|---|---|---|
+| Den Standardwert einer Einstellung ändern | `scripts/logic/settings_store.gd` | `_standard_werte()` | Seit T39; ZUERST Tests in `tests/test_settings_store.gd` anpassen. Die Liste ist die einzige Quelle dafür, welche Einstellungen es gibt |
+| Eine neue Einstellung ergänzen | `scripts/logic/settings_store.gd` + `autoload/settings_manager.gd` | `_standard_werte()`, neue `get_`-/`set_`-Funktion | Zuerst Test! Dateiformat (INI) und Schlüssel-Liste: `docs/spec/04_datenmodelle.md`. Prüfung von Werten gehört in den Manager, nicht in den Store |
+| Den Pfad der Einstellungsdatei ändern | `autoload/settings_manager.gd` | `EINSTELLUNGS_PFAD` | Standard `user://settings.cfg` (beschreibbares Benutzerverzeichnis) |
+| Das Fensterverhalten ändern (Modi, Größen, Mindestgröße) | `autoload/settings_manager.gd` | `apply_display()`, `set_window_*()` | Mindestgröße kommt aus `GameConfig.MIN_WINDOW_SIZE`; wirksam ab dem nächsten Start bzw. sofort bei set_-Aufruf |
+
 ## Startfenster und Darstellung
 
 | Ich möchte ... | Datei | Konstante / Funktion | Hinweis |
