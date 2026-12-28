@@ -5,8 +5,8 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Ziel:** Einstellungen laden, speichern, anwenden.
 - **Abhängigkeiten:** T06
 - **Dateien:** `scripts/logic/settings_store.gd`, `autoload/settings_manager.gd`, `tests/test_settings_store.gd`
-- **Schnittstelle:** `SettingsStore` (RefCounted): `load_from(path: String) -> void`, `save_to(path: String) -> void`, `get_value(section: String, key: String)`, `set_value(section, key, value)`, Standardwerte laut `04`. `SettingsManager`: `signal setting_changed(key: StringName, value: Variant)`, Getter/Setter je Einstellung, `apply_display() -> void` (Vollbild, Fenstermodus, Größe, `min_size` 1280x720).
-- **Schritte:** 1. Test (Roundtrip, fehlende Datei, Standardwerte). 2. Store. 3. Manager.
+- **Schnittstelle:** `SettingsStore` (RefCounted): `load_from(path: String) -> void`, `save_to(path: String) -> void`, `get_value(section: String, key: String)`, `set_value(section, key, value)`, Standardwerte laut `04` (u. a. `[game] dim_blocked_tiles = true`). `SettingsManager`: `signal setting_changed(key: StringName, value: Variant)` (auch `setting_changed(&"dim_blocked_tiles", wert)`), Getter/Setter je Einstellung, `apply_display() -> void` (Vollbild, Fenstermodus, Größe, `min_size` 1280x720).
+- **Schritte:** 1. Test (Roundtrip, fehlende Datei, Standardwerte; inkl. Test für Standardwert und Speichern von `dim_blocked_tiles`). 2. Store. 3. Manager.
 - **Akzeptanzkriterien:** Werte überleben einen Neustart. Defekte Datei führt zu Standardwerten. AK-STD.
 - **Teststrategie:** Automatisch für den Store, manuell für Anzeige.
 - **Status:** `[ ]`
@@ -55,7 +55,7 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Ziel:** Alle Einstellungen bedienbar.
 - **Abhängigkeiten:** T39, T40, T32, T42
 - **Dateien:** `scenes/settings_menu.tscn`, `scripts/ui/settings_menu.gd`
-- **Schnittstelle:** Regler Master/Musik/Effekte, Theme-Auswahl (aus `ThemeManager`), Vollbild, Fenstermodus und Auflösung (nur Größen, die auf den Bildschirm passen), Hinweisstil, Sprache, Zurück. Änderungen wirken sofort und werden gespeichert.
+- **Schnittstelle:** Regler Master/Musik/Effekte, Theme-Auswahl (aus `ThemeManager`), Vollbild, Fenstermodus und Auflösung (nur Größen, die auf den Bildschirm passen), Hinweisstil, Schalter „Einfacher Modus: blockierte Steine abdunkeln“ (`dim_blocked_tiles`, wirkt sofort und wird gespeichert), Sprache, Zurück. Änderungen wirken sofort und werden gespeichert.
 - **Schritte:** 1. Szene. 2. Verdrahten.
 - **Akzeptanzkriterien:** Jede Einstellung wirkt und bleibt nach Neustart erhalten. AK-STD.
 - **Teststrategie:** Manuell, inkl. Neustart.

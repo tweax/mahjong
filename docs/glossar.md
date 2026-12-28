@@ -344,3 +344,12 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   der HUD-Leiste (`MeldungLabel` in `scenes/hud.tscn`), z. B.
   „Kein Zug mehr möglich“ bei `no_move_available`. Sie blendet sich
   nach `GameConfig.HINT_DURATION` Sekunden selbst wieder aus.
+- **Einfacher Modus:** Die Einstellung `dim_blocked_tiles` (Abschnitt
+  `[game]` in `user://settings.cfg`, Standard `true`), schaltbar per
+  Schalter „Einfacher Modus: blockierte Steine abdunkeln“ im
+  Einstellungsmenü (T44). Ist sie aus, werden blockierte Steine nicht
+  mehr abgedunkelt; der Zustand `BLOCKED` bleibt logisch bestehen und
+  der Klick darauf weiterhin nicht wählbar (mit Feedback: Schütteln
+  und Ton). Auswahlrahmen und Hinweis bleiben immer sichtbar. Das
+  Aussehen der Abdunklung bestimmt die Farbkonstante `FARB_BLOCKIERT`
+  in `scripts/view/tile_view.gd`.

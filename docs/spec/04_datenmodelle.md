@@ -84,7 +84,7 @@ Ebene 1: x = 8..18, y = 2..12 (2er-Schritte), 6x6 = 36. Ebene 2: x = 10..16, y =
 `{ "version": 1, "games_started": 0, "wins": 0, "best_time_seconds": -1, "themes_played": [], "layouts_won": [] }`
 
 ## Einstellungen (`user://settings.cfg`, ConfigFile)
-`[audio] master, music, sfx` (0.0-1.0) · `[display] fullscreen, window_mode, width, height` · `[game] theme_id, hint_style (pulse|outline), last_layout_id` · `[ui] language (de|en)`.
+`[audio] master, music, sfx` (0.0-1.0) · `[display] fullscreen, window_mode, width, height` · `[game] theme_id, hint_style (pulse|outline), last_layout_id, dim_blocked_tiles (bool, Standard true)` · `[ui] language (de|en)`.
 
 ## Ergebnis einer Partie (Dictionary, Signal `game_finished`)
 `{ won: bool, seconds: float, hints: int, undos: int, shuffles: int, layout_id: String, theme_id: String }`
