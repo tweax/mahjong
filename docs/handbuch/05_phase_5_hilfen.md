@@ -253,3 +253,96 @@ Dialoge.
 - **Tween abbrechen (`kill()`):** Stoppt einen laufenden Tween sofort;
   das `finished`-Signal feuert dann nicht mehr. Genau das braucht Undo,
   damit der zurückgebrachte Stein nicht wieder verschwindet.
+
+## T37 – Pause-Overlay (verbirgt das Brett in der Pause)
+
+### Was wurde gebaut
+
+- `scenes/pause_overlay.tscn` + `scripts/ui/pause_overlay.gd`: Neue Szene
+  mit einem dunklen, halbtransparenten Panel (`PausePanel`) und drei
+  Knöpfen: „Fortsetzen“, „Neues Spiel“ und „Hauptmenü“. Das Overlay hat
+  drei eigene Signale (`resume_pressed`, `new_game_pressed`,
+  `menu_pressed`) und weiß bewusst nichts vom Spiel – es leitet nur
+  Knopf-Klicks weiter (gleiche Denkweise wie das HUD).
+- `scenes/game.tscn`: Das Overlay wird als Kind des `GameFrame`
+  eingereiht (`PauseOverlay`, Vollrektangel über die Spielfläche). Als
+  letztes Kind liegt es über dem Brett.
+- `scripts/game/game_controller.gd`:
+  - `_on_zustand_geaendert()` (hängt an `state_changed`): Bei `PAUSED`
+    wird das Overlay eingeblendet und das Brett (`BoardArea`)
+    unsichtbar geschaltet – die Steine sind also wirklich nicht
+    erkennbar. Bei jedem anderen Zustand verschwindet das Overlay und
+    das Brett kommt zurück.
+  - `_ready()` verbindet die drei Overlay-Signale: „Fortsetzen“ ->
+    `session.resume()`, „Neues Spiel“ -> `_starte_neues_spiel()`,
+    „Hauptmenü“ -> `SceneRouter.go_to_main_menu()`.
+  - `_notification()` behandelt den Fenster-Fokusverlust: Verliert das
+    Anwendungsfenster den Fokus (`NOTIFICATION_APPLICATION_FOCUS_OUT`)
+    und läuft gerade eine Partie (`PLAYING`), pausiert das Spiel
+    automatisch. Beim Zurückholen des Fokus wird NICHT automatisch
+    weitergespielt – das macht der Spieler über „Fortsetzen“.
+
+### So funktioniert es (Schritt für Schritt)
+
+1. **Pause auslösen:** Der Zustand kommt immer von der Session
+   (`session.pause()` per Debug-Taste `P` oder der automatische
+   Fokusverlust). Die Session sendet `state_changed(PAUSED)`.
+2. **Brett verdecken:** `_on_zustand_geaendert()` setzt
+   `brett_area.visible = false` und blendet das Overlay ein. Damit ist
+   erfüllt, dass in der Pause keine Steine erkennbar sind.
+3. **Zeit steht:** `GameSession.tick()` tut im Zustand `PAUSED` nichts;
+   die Anzeigeseite (`_process()` -> `_aktualisiere_zeit_anzeige()`)
+   läuft zwar weiter, zeigt aber denselben (eingefrorenen) Wert.
+4. **Fortsetzen:** „Fortsetzen“ -> `session.resume()` ->
+   `state_changed(PLAYING)` -> Overlay aus, Brett wieder sichtbar.
+   Brett, Auswahl und Zug-Verlauf sind unverändert – der Zustand wird
+   exakt wiederhergestellt, weil die Pause nichts am Spielstand ändert.
+5. **Neues Spiel:** „Neues Spiel“ -> `_starte_neues_spiel()` zieht einen
+   frischen Seed und startet eine neue Partie; die Session geht zurück
+   nach `PLAYING`, das Overlay verschwindet über `state_changed`.
+6. **Hauptmenü:** „Hauptmenü“ -> `SceneRouter.go_to_main_menu()`; beim
+   Verlassen der Szene wird alles verworfen, ein Reset der Session ist
+   nicht nötig (neue Partie zieht ohnehin einen frischen Seed).
+
+### Wo ändere ich was?
+
+- **Knöpfe/Texte/Anordnung des Overlays:** `scenes/pause_overlay.tscn`
+  (`PausePanel`, `FortsetzenButton` usw.).
+- **Was die Knöpfe tun:** Signal-Verbindungen in `_ready()` von
+  `scripts/game/game_controller.gd`.
+- **Ein-/Ausblenden und Brett verdecken:** `_on_zustand_geaendert()` in
+  `scripts/game/game_controller.gd`.
+- **Automatische Pause bei Fokusverlust:** `_notification()` in
+  `scripts/game/game_controller.gd`.
+
+### Typische Änderungen
+
+- **Neuen Knopf im Overlay ergänzen** (z. B. „Optionen“): `Button`-Knoten
+  in `pause_overlay.tscn` anlegen, im Skript ein neues Signal senden und
+  in `_ready()` des Controllers verbinden.
+- **Overlay auch bei Spielende zeigen:** Die Bedingung in
+  `_on_zustand_geaendert()` erweitern (z. B. `WON`/`STUCK`); für die
+  End-Dialoge ist aber T38 zuständig.
+- **Tasten-Kürzel für die Knöpfe:** Sobald die Eingabeaktionen im Editor
+  angelegt sind, können sie über die `action`-Eigenschaft der Buttons
+  ausgelöst werden (gleiche Regel wie der Hotkey `A` bei T35).
+
+### Begriffe
+
+- **Pause-Overlay:** Das Panel über dem Spiel, das in `PAUSED` eingeblendet
+  wird und das Brett verdeckt. Es kennt keine Spielregeln, nur drei Signale.
+- **Fokusverlust:** Das Anwendungsfenster ist nicht mehr das aktive
+  Fenster (Alt-Tab o. Ä.). Godot meldet das über `_notification()`; das
+  Spiel pausiert dann automatisch.
+- **Verdecktes Brett:** `BoardArea.visible = false`. Unsichtbare Knoten
+  empfangen auch keine Klicks – in der Pause lässt sich also nichts am
+  Brett auswählen.
+
+### Warum gibt es keine automatischen Tests dafür?
+
+Das Overlay ist reines UI-Binde-Blatt (Sichtbarkeit umschalten, Signale
+weiterleiten), ähnlich wie das HUD. Die dahinterliegende Regel („Pause hält
+die Zeit an, Fortsetzen stellt den Zustand wieder her“) steckt in der
+`GameSession` und ist durch `tests/test_game_session_end.gd` abgedeckt.
+Die Szene wurde per Headless-Smoke-Run geprüft (`game.tscn`, 30 Frames,
+ohne ERROR/WARNING).

@@ -20,6 +20,9 @@
 ##     GameConfig.ANIMATION_DURATION in scripts/config/game_config.gd.
 ##   - Was bei einem Spielereignis passiert: die _on_...-Handler unten.
 ##   - Die Klick-Regeln selbst: scripts/logic/game_session.gd (nicht hier).
+##   - Das Pause-Overlay (T37): scenes/pause_overlay.tscn für Knöpfe und
+##     Texte, _on_zustand_geaendert() und _notification() unten für das
+##     Ein-/Ausblenden und die automatische Pause bei Fokusverlust.
 ##   - Die Farben für "alle Paare zeigen" (T35): die Konstante
 ##     FARB_PALETTE_ALLE_PAARE oben in dieser Datei.
 ## Lernhinweise:
@@ -54,6 +57,10 @@ var _session: GameSession = GameSession.new()
 ## Das HUD der Szene (T26): Zeit, Rest-Steine und die sieben Knöpfe.
 ## Der Controller schickt ihm die Werte und führt seine Signale aus.
 @onready var _hud: Hud = $GameFrame/Inhalt/Hud
+
+## Das Pause-Overlay (T37): liegt über dem ganzen GameFrame, wird im
+## Zustand PAUSED eingeblendet. Die drei Knöpfe sind hier verdrahtet.
+@onready var _pause_overlay: PauseOverlay = $GameFrame/PauseOverlay
 
 ## Der Zufalls-Generator für den Start-Seed. Time.get_unix_time_from_system()
 ## liefert zu jedem Startzeitpunkt eine andere Zahl - so bekommt jede
@@ -125,6 +132,9 @@ func _ready() -> void:
 	_session.no_move_available.connect(_on_kein_zug_moeglich)
 	# T35: Alle Paare auf einmal einfärben (Signal hints_shown der Session).
 	_session.hints_shown.connect(_on_alle_paare_gezeigt)
+	# T37: Wechselt der Spielzustand (z. B. PLAYING -> PAUSED), blendet
+	# _on_zustand_geaendert das Pause-Overlay ein oder aus.
+	_session.state_changed.connect(_on_zustand_geaendert)
 
 	# Schritt 3: Die sieben Knöpfe des HUDs mit den echten Aktionen
 	# verbinden (T26, Alle-Paare-Knopf T35). Das HUD weiß nichts über
@@ -137,6 +147,15 @@ func _ready() -> void:
 	_hud.undo_pressed.connect(_session.undo)
 	_hud.shuffle_pressed.connect(_session.shuffle)
 	_hud.pause_pressed.connect(_on_pause_gedrueckt)
+
+	# Schritt 3b: Die drei Knöpfe des Pause-Overlays (T37) verbinden.
+	# - Fortsetzen: die Session fortsetzen (State PAUSED -> PLAYING).
+	# - Neues Spiel: einfach eine neue Partie starten; der Zustandswechsel
+	#   auf PLAYING blendet das Overlay über _on_zustand_geaendert wieder aus.
+	# - Hauptmenü: zur SceneRouter-Seite "Hauptmenü" wechseln.
+	_pause_overlay.resume_pressed.connect(_session.resume)
+	_pause_overlay.new_game_pressed.connect(_starte_neues_spiel)
+	_pause_overlay.menu_pressed.connect(SceneRouter.go_to_main_menu)
 
 	# Schritt 4: Das erste Spiel starten.
 	_starte_neues_spiel()
@@ -317,11 +336,41 @@ func _on_brett_gemischt() -> void:
 ## Handler des HUD-Knopfs Pause (T26): Ein Umschalter. Läuft die Partie,
 ## wird sie pausiert; ist sie pausiert, wird sie fortgesetzt. In allen
 ## anderen Zuständen (Sieg, Festfahren vor dem Aufgeben) passiert nichts.
+## Seit T37 blendet der Zustandswechsel das Pause-Overlay ein; "Fortsetzen"
+## läuft deshalb meist über den Knopf im Overlay, nicht über diesen hier.
 func _on_pause_gedrueckt() -> void:
 	if _session.zustand == GameSession.State.PLAYING:
 		_session.pause()
 	elif _session.zustand == GameSession.State.PAUSED:
 		_session.resume()
+
+
+## Handler des Session-Signals state_changed (T37): Reagiert auf jeden
+## Zustandswechsel. Im Zustand PAUSED wird das Pause-Overlay über das
+## ganze GameFrame geblendet UND das Brett ausgeblendet (Akzeptanzkriterium:
+## die Steine dürfen in der Pause nicht erkennbar sein). In allen anderen
+## Zuständen verschwindet das Overlay und das Brett ist wieder sichtbar.
+## Der Zustand selbst wird hier NICHT geändert - die Session bleibt die
+## einzige Wahrheitsquelle; "Fortsetzen" im Overlay ruft session.resume().
+## [param neuer_zustand] Ein Wert aus dem State-Enum der Session.
+func _on_zustand_geaendert(neuer_zustand: int) -> void:
+	if neuer_zustand == GameSession.State.PAUSED:
+		_pause_overlay.visible = true
+		_brett_flaeche.visible = false
+	else:
+		_pause_overlay.visible = false
+		_brett_flaeche.visible = true
+
+
+## Godot-Handler: Benachrichtigungen des Knotens (T37). Godot schickt hier
+## viele Meldungen hinein; interessiert uns nur die Fenster-Fokus-Meldung:
+## Verliert das Anwendungsfenster den Fokus (z. B. Alt-Tab, anderer
+## Fenster davor), wird das Spiel automatisch pausiert. session.pause()
+## wirkt nur im Zustand PLAYING - in allen anderen passiert nichts.
+## [param was] Die Godot-Benachrichtigungs-Nummer (Node-Konstante).
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_session.pause()
 
 
 ## Handler des Session-Signals game_finished: Das Spielereignis für den

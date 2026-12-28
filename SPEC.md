@@ -85,7 +85,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | T34 | Hinweis-Button | `docs/spec/phase_5_hilfen.md` |
 | `[x]` | T35 | Alle freien Paare anzeigen | `docs/spec/phase_5_hilfen.md` |
 | `[x]` | T36 | Undo- und Mischen-Button | `docs/spec/phase_5_hilfen.md` |
-| `[ ]` | T37 | Pause-Overlay | `docs/spec/phase_5_hilfen.md` |
+| `[x]` | T37 | Pause-Overlay | `docs/spec/phase_5_hilfen.md` |
 | `[ ]` | T38 | Spielende-Dialoge | `docs/spec/phase_5_hilfen.md` |
 
 ### Phase 6 – Menüs, Einstellungen, Speichern, Lokalisierung, Audio

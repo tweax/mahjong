@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://mahjong_game"]
+[gd_scene load_steps=8 format=3 uid="uid://mahjong_game"]
 
 [ext_resource type="Script" path="res://scripts/game/game_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/ui/game_frame.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/view/board_area.gd" id="3_boardarea"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/debug/resolution_tester.gd" id="5_tester"]
+[ext_resource type="PackedScene" path="res://scenes/pause_overlay.tscn" id="6_pause"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -36,6 +37,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("3_boardarea")
+
+[node name="PauseOverlay" parent="GameFrame" instance=ExtResource("6_pause")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="ResolutionTester" type="Node" parent="."]
 script = ExtResource("5_tester")

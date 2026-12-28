@@ -120,6 +120,14 @@ mit jedem Schritt. Begriffe in alphabetischer Reihenfolge.
   Aufbau einer Szene passieren (Godot würde das mit einem Fehler ablehnen).
 - **`_ready()`:** Eine Godot-Funktion, die einmal aufgerufen wird, wenn ein
   Knoten und alle seine Kinder bereit sind (Szene vollständig geladen).
+- **Pause-Overlay:** Eine dunkle, halbtransparente Fläche über dem Spiel, die im
+  Zustand PAUSED eingeblendet wird und das Brett verdeckt, damit die Steine in der
+  Pause nicht erkennbar sind. Im Projekt: `scenes/pause_overlay.tscn` mit den
+  Knöpfen Fortsetzen, Neues Spiel und Hauptmenü (seit T37).
+- **Fokusverlust:** Das Anwendungsfenster ist nicht mehr das aktive Fenster
+  (z. B. nach Alt-Tab oder Klick auf ein anderes Programm). Godot meldet das mit
+  der Benachrichtigung `NOTIFICATION_APPLICATION_FOCUS_OUT`; das Spiel pausiert
+  dann automatisch (seit T37, `_notification()` im GameController).
 - **Node (Knoten):** Ein Baustein einer Szene, z. B. ein Sprite (Bild),
   ein Button oder eine Fläche. Nodes werden zu Bäumen zusammengesetzt.
 - **Control:** Eine Art von Node für die Oberfläche (Buttons, Labels,

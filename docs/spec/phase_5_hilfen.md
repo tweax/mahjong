@@ -39,7 +39,7 @@ Gilt für alle Aufgaben: AK-STD. Teststrategie bei UI mit 1920x1080 und 3440x144
 - **Schritte:** 1. Overlay. 2. Verdrahten. 3. Fokus-Event.
 - **Akzeptanzkriterien:** Zeit läuft in Pause nicht, Steine sind nicht erkennbar, Fortsetzen stellt exakt den Zustand wieder her. AK-STD.
 - **Teststrategie:** Manuell.
-- **Status:** `[ ]`
+- **Status:** `[x]` – erledigt. Notiz: Overlay-Szene `scenes/pause_overlay.tscn` (`scripts/ui/pause_overlay.gd`) mit drei Knöpfen und den Signalen `resume_pressed`, `new_game_pressed`, `menu_pressed`; das Overlay selbst weiß nichts vom Spiel. Der Controller blendet es bei `state_changed` ein (PAUSED: Overlay sichtbar, `BoardArea` unsichtbar) und aus (sonst), verbindet die Knöpfe in `_ready()` (`session.resume()`, `_starte_neues_spiel()`, `SceneRouter.go_to_main_menu()`) und pausiert bei Fenster-Fokusverlust automatisch über `_notification()` (`NOTIFICATION_APPLICATION_FOCUS_OUT`, nur aus dem Zustand PLAYING). Die Zeit steht, weil `tick()` in PAUSED nichts tut. Manuell geprüft (Smoke-Run `game.tscn` ohne ERROR/WARNING); Logik durch die bestehenden Tests abgedeckt (164 PASS, 0 FAIL). Handbuch: `docs/handbuch/05_phase_5_hilfen.md`.
 
 ### T38 – Spielende-Dialoge
 - **Ziel:** Sieg- und Keine-Züge-Dialog.

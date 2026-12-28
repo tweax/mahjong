@@ -55,6 +55,7 @@ an einem Ort: `scripts/config/game_config.gd`.
 | Die Höhe der HUD-Leiste ändern | `scripts/config/game_config.gd` | `HUD_BAR_HEIGHT` | Seit K29; feste Höhe der HUD-Leiste am oberen Rand des GameFrames in Pixeln |
 | Die Hinweis-Markierung ändern (wie zwei Steine gezeigt werden, wann sie endet) | `scripts/game/game_controller.gd` + `scripts/view/tile_view.gd` | `_on_hinweis_gezeigt()`, `_hinweis_beenden()`; `set_visual_state()` mit `VisualState.HINT` | Seit T34; Paar-Suche: `session.request_hint()`, Endetimer nutzt `HINT_DURATION`. Stil-Umschalter: `GameConfig.HINT_STYLE` |
 | Eine vorübergehende HUD-Meldung zeigen (z. B. bei Festfahren) | `scripts/ui/hud.gd` | `show_message(text)` + Label „MeldungLabel“ in `scenes/hud.tscn` | Seit T34; blendet sich nach `HINT_DURATION` Sekunden aus. Aufrufer im Controller: `_on_kein_zug_moeglich()` |
+| Das Pause-Overlay ändern (Knöpfe, Texte, Anordnung) | `scenes/pause_overlay.tscn` + `scripts/ui/pause_overlay.gd` | Knopf-Knoten und ihre Texte; die drei Signale `resume_pressed`, `new_game_pressed`, `menu_pressed` | Seit T37; das Overlay weiß nichts vom Spiel. Wer reagiert: `_on_zustand_geaendert()` und die Signal-Verbindungen in `_ready()` von `scripts/game/game_controller.gd`. Automatische Pause bei Fenster-Fokusverlust: `_notification()` im Controller |
 
 ## Log und Ereignisse (Autoloads)
 
