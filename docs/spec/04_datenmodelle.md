@@ -65,6 +65,8 @@ Ebene 1: x = 8..18, y = 2..12 (2er-Schritte), 6x6 = 36. Ebene 2: x = 10..16, y =
 - Pflichtdateien: 42 PNGs, Name = `<kind_id>.png`, **komplett kleingeschrieben** (z. B. `bamboo_3.png`, `wind_east.png`, `flower_2.png`).
 - Format: PNG, RGBA, empfohlen 256x352 px (Seitenverhältnis 8:11), Stein füllt das Bild bis zum Rand, transparenter Hintergrund. Andere Größen werden mit gleichem Seitenverhältnis skaliert, bei abweichendem Seitenverhältnis Warnung.
 - Optional `theme.json`: `{ "display_name": "Herbst", "author": "Name" }`. Ohne Datei gilt der Ordnername als Anzeigename. Kein Chinesisch in Metadaten.
+- Optionaler Hintergrund (K31, Teil 1 von 2 – nur Daten/Loader, keine Anzeige): Der Theme-Ordner darf `background.png` enthalten (Dateiname **komplett kleingeschrieben**), empfohlen **3840x1620 px**, Motiv in der Bildmitte (das HUD liegt links bzw. oben). Zusätzlich sind in `theme.json` die Felder `"background_color"` und `"background_color_bottom"` als Hex-Text erlaubt. Auswahl-Reihenfolge: Bild, sonst Farbe oder senkrechter Verlauf aus zwei Farben, sonst Standardverlauf. Alles optional – ein Theme ohne diese Angaben bleibt gültig; `background.png` wird nicht als fremde Datei beanstandet.
+  Beispiel `theme.json`: `{ "display_name": "Herbst", "author": "Name", "background_color": "#2d4a2b", "background_color_bottom": "#1a2e18" }`.
 - Prüfung gegen die **tatsächliche Dateiliste** (`DirAccess.get_files()`), nicht per `file_exists`, damit Fehler in der Groß-/Kleinschreibung auch unter Windows auffallen.
 
 ## Spielstand (`user://savegame.json`)

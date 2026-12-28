@@ -212,3 +212,36 @@ Aufgaben (ThemeLoader T31, ThemeManager T32) darauf aufbauen.
 - **ThemeManager:** Der Autoload aus T32. Er kennt alle Themes
   (`ThemeScanner.scan()`), lädt die Texturen (`ThemeLoader.load_textures()`)
   und verwaltet das aktive Theme samt Signal `theme_changed`.
+
+## K31 – Theme-Hintergrund: Daten und Loader (Teil 1 von 2)
+
+### Was wurde gebaut
+
+- `scripts/themes/theme_info.gd`: `ThemeInfo` hat jetzt die Felder
+  `background_color`, `background_color_bottom` (beide `Color`) und die
+  Flags `has_background_color` / `has_background_image`.
+- `scripts/themes/theme_scanner.gd`: Liest die optionalen Felder
+  `"background_color"` und `"background_color_bottom"` aus `theme.json`
+  (Hex-Text wie `"#2d4a2b"`) und setzt `has_background_image`, wenn der
+  Ordner eine kleingeschriebene `background.png` enthält. Ungültige
+  Hex-Werte: Warnung, das Theme bleibt gültig.
+- `scripts/themes/theme_loader.gd`: Neu `load_background(info)` (liefert
+  die Textur von `background.png` oder `null` plus Warnung – nie ein
+  Absturz) und `create_gradient_texture(color_top, color_bottom)`
+  (senkrechter Verlauf aus zwei Farben).
+- `tests/test_theme_scanner.gd` / `tests/test_theme_loader.gd`: Tests für
+  Farbfelder, ungültige Hex-Werte, optionales `background.png` und die
+  Fehlerfälle des Ladens.
+
+### Wichtig zu wissen
+
+- Alles ist **optional**: Ein Theme ohne `background.png` und ohne die
+  Farbfelder bleibt gültig; `background.png` wird vom Scanner nicht als
+  fremde Datei beanstandet.
+- Spätere Auswahl-Reihenfolge (Teil 2, Anzeige): Bild, sonst Farbe oder
+  Verlauf aus zwei Farben, sonst Standardverlauf.
+- Bildempfehlung: **3840x1620 px**, Motiv in die Bildmitte (das HUD liegt
+  links bzw. oben), Dateiname komplett kleingeschrieben.
+- `load_background()` dekodiert wie `load_textures()` über Bytes +
+  `load_png_from_buffer()` (nicht `Image.load_from_file()`, siehe T30).
+  und verwaltet das aktive Theme samt Signal `theme_changed`.

@@ -126,32 +126,81 @@ static func _erzeuge_info(theme_pfad: String, theme_id: String) -> ThemeInfo:
 	info.id = theme_id
 	# Pfad mit abschliessendem Slash, damit path_join ueberall funktioniert.
 	info.path = _mit_schraegstrich(theme_pfad)
-	# Anzeigename aus theme.json; fehlt die Datei oder ist der Name leer,
-	# gilt der Ordner-Name als Anzeigename.
-	info.display_name = _lese_display_name(info.path, theme_id)
+	# theme.json nur EINMAL lesen: Anzeigename und Hintergrund (K31) kommen
+	# aus derselben geparsten Datei.
+	var parsed := _parse_theme_json(info.path)
+	info.display_name = _read_display_name(parsed, theme_id)
+	_apply_background_data(info, parsed)
 	info.problems = check_theme(info.path)
 	info.is_valid = info.problems.is_empty()
 	return info
 
 
-## Liest "display_name" aus der theme.json des Themes. Gibt fallback
-## zurueck, wenn die Datei fehlt, das JSON kaputt ist oder der Name leer ist.
-static func _lese_display_name(theme_pfad: String, fallback: String) -> String:
+## Liest die theme.json eines Themes ein und liefert ihr Dictionary.
+## Leeres Dictionary, wenn die Datei fehlt oder das JSON kaputt ist; beides
+## ist erlaubt, denn theme.json ist optional (T30, K31).
+static func _parse_theme_json(theme_pfad: String) -> Dictionary:
 	var datei := FileAccess.open(theme_pfad.path_join("theme.json"), FileAccess.READ)
 	if datei == null:
-		return fallback
+		return {}
 	var roh_text := datei.get_as_text()
 	datei.close()
-
 	var parsed: Variant = JSON.parse_string(roh_text)
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return fallback
+		return {}
+	return parsed as Dictionary
 
-	var display_name: Variant = (parsed as Dictionary).get("display_name", "")
+
+## Liefert den Anzeigennamen aus der geparsten theme.json. Gibt fallback
+## zurueck, wenn der Name fehlt oder leer ist (dann gilt der Ordner-Name).
+static func _read_display_name(parsed: Dictionary, fallback: String) -> String:
+	var display_name: Variant = parsed.get("display_name", "")
 	if typeof(display_name) != TYPE_STRING \
 			or String(display_name).strip_edges().is_empty():
 		return fallback
 	return String(display_name)
+
+
+## Trägt die optionalen Hintergrund-Angaben in die ThemeInfo ein (K31).
+## Beides ist OPTIONAL: Ein Theme ohne background.png und ohne die
+## Farbfelder bleibt vollwertig gueltig. background.png wird bewusst nie
+## als fremde oder fehlerhafte Datei beanstandet.
+static func _apply_background_data(info: ThemeInfo, parsed: Dictionary) -> void:
+	# Schritt 1: Bild-Flag aus der ECHTEN Dateiliste (wie bei den Stein-
+	# PNGs): Nur der kleingeschriebene Name "background.png" zaehlt.
+	info.has_background_image = _echte_dateinamen(info.path).has("background.png")
+
+	# Schritt 2: Obere Farbe lesen. Fehlt das Feld oder ist der Wert
+	# ungueltig, gibt es gar keine Hintergrundfarbe (Warnung kommt aus
+	# _read_hex_color); das Theme bleibt dadurch gültig.
+	var oben: Dictionary = {"ok": false, "color": Color.BLACK}
+	if parsed.has("background_color"):
+		oben = _read_hex_color(parsed["background_color"], "background_color", info.id)
+	info.has_background_color = oben["ok"]
+	if not oben["ok"]:
+		return
+
+	# Schritt 3: Untere Farbe. Fehlt sie oder ist sie ungueltig, faellt
+	# der spaetere Verlauf auf die obere Farbe zurueck (einfarbig).
+	info.background_color = oben["color"]
+	info.background_color_bottom = info.background_color
+	if parsed.has("background_color_bottom"):
+		var unten: Dictionary = _read_hex_color( \
+				parsed["background_color_bottom"], "background_color_bottom", info.id)
+		if unten["ok"]:
+			info.background_color_bottom = unten["color"]
+
+
+## Liest einen optionalem Hex-Farbwert aus der theme.json (z. B. "#2d4a2b").
+## Liefert {"ok": true, "color": ...} fuer einen gueltigen Wert, sonst
+## {"ok": false, "color": Color.BLACK} plus Warnung. Ein ungueltiger Wert
+## macht ein Theme NIE ungueltig – er wird nur ignoriert (K31).
+static func _read_hex_color(wert: Variant, feld_name: String, theme_id: String) -> Dictionary:
+	if typeof(wert) != TYPE_STRING or not Color.html_is_valid(String(wert)):
+		push_warning("Theme '" + theme_id + "': '" + feld_name \
+				+ "' ist keine gueltige Hex-Farbe (z. B. '#2d4a2b') und wird ignoriert.")
+		return {"ok": false, "color": Color.BLACK}
+	return {"ok": true, "color": Color.from_string(String(wert), Color.BLACK)}
 
 
 ## Liefert die ECHTEN Namen aller Dateien (ohne Unterordner) in einem Ordner.

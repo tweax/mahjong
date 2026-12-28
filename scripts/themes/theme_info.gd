@@ -35,3 +35,22 @@ var is_valid: bool = false
 
 ## Fehlermeldungen für Menschen: fehlende oder unerwartete Dateien.
 var problems: Array[String] = []
+
+## Hintergrund des Spielfelds, an das Theme gekoppelt (K31, Teil 1 von 2).
+## Auswahl-Reihenfolge (ausgewertet wird sie erst in Teil 2, der Anzeige):
+## background.png, sonst background_color[_bottom], sonst Standardverlauf.
+## Alle vier Felder sind optional; ein Theme ohne Angaben bleibt gültig.
+
+## Obere Hintergrundfarbe aus theme.json ("background_color", z. B. "#2d4a2b").
+## Nur sinnvoll, wenn has_background_color true ist.
+var background_color: Color = Color.BLACK
+
+## Untere Farbe für den senkrechten Verlauf ("background_color_bottom").
+## Fehlt sie oder ist sie ungültig, gilt die obere Farbe (einfarbig).
+var background_color_bottom: Color = Color.BLACK
+
+## True, wenn theme.json einen gültigen Hex-Wert für "background_color" enthält.
+var has_background_color: bool = false
+
+## True, wenn im Theme-Ordner die Datei "background.png" (kleingeschrieben) liegt.
+var has_background_image: bool = false

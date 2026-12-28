@@ -144,6 +144,103 @@ func test_get_themes_root_zeigt_auf_themes_ordner() -> void:
 			"Wurzelpfad endet auf 'Themes/': " + wurzel)
 
 
+func test_hintergrundfarben_werden_gelesen() -> void:
+	# Geprueft: Gueltige Hex-Werte aus theme.json (K31) landen als Color in
+	# der ThemeInfo. Warum: Der Spaeteren Anzeige (Teil 2) muss die Farbe
+	# exakt vorliegen; "2d4a2b" als Color ist der Kern der Farbkopplung.
+	_test_wurzel_leeren()
+	_theme_anlegen("Farben", "", {"background_color": "#2d4a2b", \
+			"background_color_bottom": "#1a2e18"})
+
+	var infos := ThemeScanner.scan(TEST_WURZEL)
+	assert_eq(infos.size(), 1, "Ein Theme-Ordner erwartet")
+	if infos.is_empty():
+		return
+	var info := infos[0]
+	assert_true(info.has_background_color, \
+			"Gültiger Hex-Wert => has_background_color true")
+	assert_eq(info.background_color, Color("#2d4a2b"), \
+			"Obere Farbe muss dem Hex-Wert entsprechen")
+	assert_eq(info.background_color_bottom, Color("#1a2e18"), \
+			"Untere Farbe muss dem Hex-Wert entsprechen (zwei Farben = Verlauf)")
+
+
+func test_hintergrundfarbe_ohne_untere_farbe_faellt_auf_einfarbig_zurueck() -> void:
+	# Geprueft: Fehlt "background_color_bottom", gilt die obere Farbe auch
+	# unten. Warum: Nur eine Farbe ergibt einen einfarbigen Hintergrund;
+	# der Verlauf-Fall (zwei Farben) ist oben abgedeckt.
+	_test_wurzel_leeren()
+	_theme_anlegen("Einfarbig", "", {"background_color": "#2d4a2b"})
+
+	var infos := ThemeScanner.scan(TEST_WURZEL)
+	assert_eq(infos.size(), 1, "Ein Theme-Ordner erwartet")
+	if infos.is_empty():
+		return
+	var info := infos[0]
+	assert_true(info.has_background_color, "Eine gueltige Farbe reicht fuer das Flag")
+	assert_eq(info.background_color_bottom, info.background_color, \
+			"Ohne zweite Farbe gilt unten dieselbe Farbe (einfarbig)")
+
+
+func test_ungueltige_hex_farbe_wird_ignoriert() -> void:
+	# Geprueft: Ein ungueltiger Wert ("gruen") ergibt "keine Farbe" plus
+	# Warnung, macht das Theme aber NICHT ungueltig. Warum: theme.json ist
+	# optional und darf kaputte Zusatzfelder verzeihen (AK K31).
+	_test_wurzel_leeren()
+	_theme_anlegen("Schrott", "", {"background_color": "gruen"})
+
+	var infos := ThemeScanner.scan(TEST_WURZEL)
+	assert_eq(infos.size(), 1, "Ein Theme-Ordner erwartet")
+	if infos.is_empty():
+		return
+	var info := infos[0]
+	assert_true(not info.has_background_color, \
+			"Ungueltiger Hex-Wert => has_background_color false (keine Farbe)")
+	assert_true(info.is_valid, \
+			"Ungueltige Farbe macht das Theme nicht ungueltig")
+	assert_true(info.problems.is_empty(), \
+			"Keine Probleme erwartet: " + str(info.problems))
+
+
+func test_theme_ohne_hintergrund_angaben_bleibt_gueltig() -> void:
+	# Geprueft: Ein Theme ohne background.png und ohne Farbfelder bleibt
+	# vollwertig gueltig und alle Hintergrund-Flags sind false. Warum: Die
+	# Angaben sind OPTIONAL (AK K31); das Standard-Theme aendert sich nicht.
+	_test_wurzel_leeren()
+	_theme_anlegen("OhneHintergrund", "Normal")
+
+	var infos := ThemeScanner.scan(TEST_WURZEL)
+	assert_eq(infos.size(), 1, "Ein Theme-Ordner erwartet")
+	if infos.is_empty():
+		return
+	var info := infos[0]
+	assert_true(info.is_valid, "Theme ohne Hintergrund-Angaben bleibt gueltig")
+	assert_true(not info.has_background_color, "Kein Farbfeld => Flag false")
+	assert_true(not info.has_background_image, "Kein background.png => Flag false")
+
+
+func test_background_png_wird_nicht_beanstandet() -> void:
+	# Geprueft: Eine zusaetzliche Datei background.png wird vom Scanner
+	# weder als Problem gemeldet noch macht sie das Theme ungueltig; das
+	# Flag has_background_image wird true. Warum: Das Bild ist ein
+	# fester Teil des Theme-Formats (AK K31), keine "fremde" Datei.
+	_test_wurzel_leeren()
+	var pfad := _theme_anlegen("MitBild")
+	_schreibe_datei(pfad.path_join("background.png"), "")
+
+	var infos := ThemeScanner.scan(TEST_WURZEL)
+	assert_eq(infos.size(), 1, "Ein Theme-Ordner erwartet")
+	if infos.is_empty():
+		return
+	var info := infos[0]
+	assert_true(info.has_background_image, \
+			"background.png => has_background_image true")
+	assert_true(info.is_valid, \
+			"background.png macht das Theme nicht ungueltig")
+	assert_true(info.problems.is_empty(), \
+			"background.png wird nicht beanstandet: " + str(info.problems))
+
+
 ## ---------- Helfer (keine Tests) ----------
 
 
@@ -154,9 +251,11 @@ func _test_wurzel_leeren() -> void:
 
 
 ## Legt einen vollstaendigen Theme-Ordner an: 42 leere Stein-Bilder plus
-## theme.json mit display_name (wenn nicht leer). Liefert den Ordnerpfad
-## mit abschliessendem Slash zurueck.
-func _theme_anlegen(ordner_name: String, display_name := "") -> String:
+## theme.json mit display_name (wenn nicht leer) und optionalen Zusatz-
+## feldern wie background_color (K31). Liefert den Ordnerpfad mit
+## abschliessendem Slash zurueck.
+func _theme_anlegen(ordner_name: String, display_name := "", \
+		zusatz_json: Dictionary = {}) -> String:
 	var pfad := TEST_WURZEL.path_join(ordner_name)
 	assert_eq(DirAccess.make_dir_recursive_absolute(pfad), OK, \
 			"Ordner laesst sich nicht anlegen: " + pfad)
@@ -166,8 +265,11 @@ func _theme_anlegen(ordner_name: String, display_name := "") -> String:
 	for art: StringName in TileKinds.all_kinds():
 		_schreibe_datei(pfad.path_join(String(art) + ".png"), "")
 
+	var inhalt_dict := zusatz_json.duplicate()
 	if display_name != "":
-		var inhalt := JSON.stringify({"display_name": display_name})
+		inhalt_dict["display_name"] = display_name
+	if not inhalt_dict.is_empty():
+		var inhalt := JSON.stringify(inhalt_dict)
 		_schreibe_datei(pfad.path_join("theme.json"), inhalt)
 
 	return pfad + "/"

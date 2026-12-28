@@ -157,6 +157,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 | `[x]` | K26 | Spielbereich per FRAME_FILL_RATIO verkleinern und mittig lassen (Hintergrund rundherum) | Wunsch des Entwicklers, Schwere "sollte behoben werden", Abhängigkeit T08 |
 | `[x]` | K29 | HUD als Leiste am oberen Rand des GameFrames anordnen | Wunsch des Entwicklers, Schwere "sollte behoben werden", Abhängigkeit T26 |
 | `[x]` | K30 | Mischen zeigt entfernte Steine nicht mehr (refresh_textures statt build) | Spieltest des Entwicklers, Schwere "kritisch" |
+| `[x]` | K31 | Theme-Hintergrund: Daten und Loader (Teil 1 von 2) | Wunsch des Entwicklers, Schwere "sollte behoben werden", Abhängigkeit Theme-Loader/ThemeManager |
 
 ## Arbeitsanweisung für den Act-Modus
 1. **Lesen:** diese `SPEC.md`, `docs/spec/03_konventionen.md`, `docs/spec/06_git_und_sicherheit.md`, nur die Phasendatei der aktuellen Aufgabe und die Dateien ihrer Abhängigkeiten. Nicht das ganze Projekt lesen.

@@ -29,6 +29,12 @@ extends RefCounted
 ## Warnung, aber kein Lade-Fehler.
 const SEITENVERHAELTNIS_TOLERANZ := 0.01
 
+## Groesse der Verlaufs-Textur aus create_gradient_texture() (K31): 2 px breit
+## genuegt (der Verlauf ist horizontal konstant), 256 px hoch fuer einen weichen
+## Uebergang samt Mipmaps.
+const VERLAUF_BREITE := 2
+const VERLAUF_HOEHE := 256
+
 
 ## Laedt alle 42 Stein-Bilder des Themes und liefert sie als Dictionary:
 ## Schluessel = Steinart (StringName, z. B. "bamboo_1"), Wert = Texture2D.
@@ -90,3 +96,36 @@ static func _pruefe_seitenverhaeltnis(bild: Image, art: StringName) -> void:
 		push_warning("Theme-Bild '" + String(art) + "' hat abweichendes " \
 				+ "Seitenverhaeltnis (" + str(bild.get_width()) + "x" \
 				+ str(bild.get_height()) + "); erwartet ~8:11 wie TILE_SIZE.")
+
+
+## Laedt das optionale Hintergrundbild "background.png" eines Themes (K31).
+## Liefert die Textur fuer den Spielfeld-Hintergrund; bei FEHLENDDEM oder
+## DEFEKTEM Bild: Warnung + null, ohne Absturz. Die Auswahl-Reihenfolge
+## (Bild -> Farbe/Verlauf -> Standardverlauf) wertet erst Teil 2 (Anzeige)
+## ueber die Flags der ThemeInfo aus. PNG-Bytes werden wie in _lade_bild()
+## dekodiert, weil Image.load_from_file() in Godot 4.8 veraltet ist (T30-Notiz).
+static func load_background(info: ThemeInfo) -> Texture2D:
+	var datei_pfad: String = info.path.path_join("background.png")
+	var bild := _lade_bild(datei_pfad)
+	if bild == null:
+		push_warning("Theme '" + info.id + "': Hintergrundbild nicht geladen: " \
+				+ datei_pfad)
+		return null
+	bild.convert(Image.FORMAT_RGBA8)
+	bild.generate_mipmaps()
+	return ImageTexture.create_from_image(bild)
+
+
+## Erzeugt aus zwei Farben eine senkrechte Verlaufs-Textur (K31): Das oberste
+## Pixel hat die obere Farbe, das untere die untere Farbe, dazwischen linear.
+## Wird von Teil 2 (Anzeige) fuer "zwei Farben in theme.json" benutzt; die
+## Standard-Verlaufsfarbe folgt spaeter ebenfalls diesem Weg.
+static func create_gradient_texture(color_top: Color, color_bottom: Color) -> Texture2D:
+	var bild := Image.create(VERLAUF_BREITE, VERLAUF_HOEHE, false, \
+			Image.FORMAT_RGBA8)
+	for y in VERLAUF_HOEHE:
+		var farbe := color_top.lerp(color_bottom, float(y) / float(VERLAUF_HOEHE - 1))
+		for x in VERLAUF_BREITE:
+			bild.set_pixel(x, y, farbe)
+	bild.generate_mipmaps()
+	return ImageTexture.create_from_image(bild)

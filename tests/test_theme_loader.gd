@@ -114,6 +114,84 @@ func test_abweichendes_seitenverhaeltnis_liefert_trotzdem_texturen() -> void:
 
 	_verzeichnis_leeren()
 
+
+func test_load_background_liefert_textur_fuer_vorhandenes_bild() -> void:
+	# Geprueft: Ein echtes background.png ergibt eine Texture2D in der
+	# gespeicherten Bildgroesse. Warum: Das ist der Erfolgsfall von K31 –
+	# die Spaetere Anzeige (Teil 2) braucht eine nutzbare Textur.
+	_verzeichnis_leeren()
+	var pfad := TEST_WURZEL.path_join("MitHintergrund")
+	assert_eq(DirAccess.make_dir_recursive_absolute(pfad), OK, \
+			"Ordner laesst sich nicht anlegen: " + pfad)
+	var bild := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	bild.fill(Color(0.2, 0.4, 0.1))
+	assert_eq(bild.save_png(pfad.path_join("background.png")), OK, \
+			"Testbild laesst sich nicht speichern")
+
+	var textur := ThemeLoader.load_background(_info_fuer("MitHintergrund", pfad))
+	assert_true(textur is Texture2D, "Vorhandenes Bild => Textur (war null)")
+	if textur is Texture2D:
+		# get_size() liefert Vector2 (Fluss), nicht Vector2i.
+		assert_eq((textur as Texture2D).get_size(), Vector2(64, 32), \
+				"Textur muss das gespeicherte Bild sein")
+
+	_verzeichnis_leeren()
+
+
+func test_load_background_liefert_null_fuer_fehlendes_bild() -> void:
+	# Geprueft: Ohne background.png gibt load_background() null zurueck –
+	# ohne Absturz. Warum: Das Feld ist OPTIONAL (AK K31); Teil 2 faellt
+	# dann auf Farbe oder Standardverlauf zurueck.
+	_verzeichnis_leeren()
+	var pfad := TEST_WURZEL.path_join("OhneBild")
+	assert_eq(DirAccess.make_dir_recursive_absolute(pfad), OK, \
+			"Ordner laesst sich nicht anlegen: " + pfad)
+
+	var textur := ThemeLoader.load_background(_info_fuer("OhneBild", pfad))
+	assert_true(textur == null, \
+			"Fehlendes background.png => null (erwartet null)")
+
+	_verzeichnis_leeren()
+
+
+func test_load_background_liefert_null_fuer_defektes_bild() -> void:
+	# Geprueft: Ein defektes background.png (kein PNG) ergibt null plus
+	# Warnung, statt zu crashen. Warum: Ein kaputtes Bild darf das Spiel
+	# nicht mitreiszen; der Hinweis per push_warning ist der Debug-Weg.
+	_verzeichnis_leeren()
+	var pfad := TEST_WURZEL.path_join("DefektesBild")
+	assert_eq(DirAccess.make_dir_recursive_absolute(pfad), OK, \
+			"Ordner laesst sich nicht anlegen: " + pfad)
+	_schreibe_rohdatei(pfad.path_join("background.png"), \
+			"Das ist kein PNG, nur Text zum Thueringen.")
+
+	var textur := ThemeLoader.load_background(_info_fuer("DefektesBild", pfad))
+	assert_true(textur == null, \
+			"Defektes background.png => null (erwartet null)")
+
+	_verzeichnis_leeren()
+
+
+func test_verlaufs_textur_zwei_farben_erzeugen_verlauf() -> void:
+	# Geprueft: create_gradient_texture() erzeugt aus zwei Farben einen
+	# senkrechten Verlauf: oben Farbe A, unten Farbe B. Warum: Zwei
+	# Hex-Farben in theme.json sollen genau diesen Verlauf ergeben (AK K31).
+	var textur := ThemeLoader.create_gradient_texture(Color.RED, Color.BLUE)
+	assert_true(textur is Texture2D, "Verlaufs-Textur ist keine Texture2D")
+	if not textur is Texture2D:
+		return
+	var bild := (textur as Texture2D).get_image()
+	# Image.get_size() liefert Vector2i (nicht Vector2 wie Texture2D).
+	assert_eq(bild.get_size(), Vector2i(ThemeLoader.VERLAUF_BREITE, \
+			ThemeLoader.VERLAUF_HOEHE), "Falsche Verlaufs-Groesse")
+	# Oberste und unterste Pixelzeile muessen den Randfarben entsprechen.
+	var oben: Color = bild.get_pixel(0, 0)
+	var unten: Color = bild.get_pixel(0, bild.get_height() - 1)
+	assert_true(oben.is_equal_approx(Color.RED), \
+			"Oberste Zeile ist die obere Farbe: " + str(oben))
+	assert_true(unten.is_equal_approx(Color.BLUE), \
+			"Unterste Zeile ist die untere Farbe: " + str(unten))
+
 ## ---------- Helfer (keine Tests) ----------
 
 
