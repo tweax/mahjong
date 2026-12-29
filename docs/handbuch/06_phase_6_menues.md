@@ -90,3 +90,45 @@ und das eigentliche Einstellungsmenü (T44).
 - **user://:** Das beschreibbare Verzeichnis des Spielers (bei Windows
   `%APPDATA%\Godot\app_userdata\<Projekt>`). Nie ins Projekt schreiben.
 - **INI-Datei:** Einfaches Textformat `[abschnitt]` + `schlüssel=wert`.
+
+## T40 – AudioManager und Busse (in drei Teilen)
+
+### Was wurde gebaut
+
+Aufgabe T40 war für einen Durchlauf zu groß und wurde in drei Teile geteilt:
+
+- **Teil A:** `default_bus_layout.tres` (Audio-Busse `Master`, `Music`,
+  `SFX`; `Music` und `SFX` leiten an `Master` weiter) und
+  `scripts/audio/sound_names.gd` (Klasse `SoundNames` mit den neun
+  Sound-Konstanten laut Sound-Liste in `docs/spec/04_datenmodelle.md`).
+- **Teil B:** `scripts/audio/sound_pool.gd` (Klasse `SoundPool`, ein Node
+  mit 8 `AudioStreamPlayer` am Bus `SFX`; `play(stream)` wählt einen
+  freien Player, damit sich kurze Effekte überlagern).
+- **Teil C:** `autoload/audio_manager.gd` (Autoload `AudioManager` mit
+  `play_sfx()`, `play_music()`, `set_bus_volume()`; lauscht auf
+  `SettingsManager.setting_changed`).
+
+### So funktioniert es (Schritt für Schritt)
+
+1. Ein Aufrufer schreibt `AudioManager.play_sfx(SoundNames.SFX_MATCH)`.
+2. Der AudioManager prüft, ob `assets/audio/sfx/sfx_match.wav` existiert.
+   Fehlt die Datei, kommt genau EINE Warnung und das Spiel bleibt still.
+3. Der geladene Stream geht an den `SoundPool`, der einen freien Player
+   aussucht und abspielt.
+4. Beim Start und bei jeder Lautstärke-Änderung (`setting_changed`) setzt
+   `set_bus_volume()` die Bus-Lautstärke aus dem SettingsManager.
+
+### Wo ändere ich was?
+
+- **Neuer Sound:** Konstante in `scripts/audio/sound_names.gd` + WAV-Datei
+  unter `assets/audio/sfx/`.
+- **Mehr gleichzeitige Effekte:** Pool-Größe im `SoundPool` (`POOL_GROESSE`).
+- **Bus-Lautstärke:** `AudioManager.set_bus_volume()` bzw. die Busse in
+  `default_bus_layout.tres`.
+
+### Begriffe
+
+- **Audio-Bus:** Ein Lautstärke-Kanal (Master/Music/SFX), der über
+  `AudioServer.set_bus_volume_linear()` gesteuert wird.
+- **Player-Pool:** Mehrere AudioStreamPlayer; statt alles auf einem Player
+  abzuspielen, wird ein freier ausgewählt – Töne unterbrechen sich nicht.

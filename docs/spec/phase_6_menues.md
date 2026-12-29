@@ -19,6 +19,10 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Schritte:** 1. Busse. 2. Manager. 3. Aufrufe in Controller (select, match, invalid, hint, shuffle, undo, win, lose) und Menü-Buttons (click).
 - **Akzeptanzkriterien:** Ohne Sounddateien keine Fehler. Mit Dateien hört man die Effekte, Lautstärkeregler wirken. AK-STD.
 - **Teststrategie:** Manuell.
+- **Umsetzung:** In drei Teile geteilt (Teilauftrag zu groß für einen Durchlauf):
+  Teil A = `default_bus_layout.tres` + `scripts/audio/sound_names.gd`,
+  Teil B = `scripts/audio/sound_pool.gd` (Klasse `SoundPool`, Pool von 8 Playern),
+  Teil C = `autoload/audio_manager.gd` (Autoload, nutzt `SoundPool`).
 - **Status:** `[ ]`
 
 ### T41 – Platzhalter-Sounds erzeugen
