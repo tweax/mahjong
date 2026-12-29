@@ -93,7 +93,7 @@ Dies ist der **Index**. Details stehen in `docs/spec/`. Lies im Act-Modus nur, w
 |---|---|---|---|
 | `[x]` | T39 | SettingsStore und SettingsManager | `docs/spec/phase_6_menues.md` |
 | `[x]` | T40 | AudioManager und Busse | `docs/spec/phase_6_menues.md` |
-| `[ ]` | T41 | Platzhalter-Sounds erzeugen | `docs/spec/phase_6_menues.md` |
+| `[x]` | T41 | Platzhalter-Sounds erzeugen | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T42 | Lokalisierung DE/EN | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T43 | Hauptmenü | `docs/spec/phase_6_menues.md` |
 | `[ ]` | T44 | Einstellungsmenü | `docs/spec/phase_6_menues.md` |

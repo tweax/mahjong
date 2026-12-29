@@ -33,7 +33,7 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
 - **Schritte:** 1. Generator. 2. Ausführen. 3. In Godot anhören.
 - **Akzeptanzkriterien:** 9 Dateien mit den Namen aus `04`, spielen im Spiel ab, kein Knacken. Austausch durch echte Dateien gleichen Namens funktioniert ohne Codeänderung. AK-STD.
 - **Teststrategie:** Manuell.
-- **Status:** `[ ]`
+- **Status:** `[x]`
 
 ### T42 – Lokalisierung DE/EN
 - **Ziel:** Alle sichtbaren Texte über `tr()`.
