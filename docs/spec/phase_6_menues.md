@@ -23,7 +23,7 @@ Gilt für alle Aufgaben: AK-STD. Menüs: große Buttons, wenig Ebenen, zentriert
   Teil A = `default_bus_layout.tres` + `scripts/audio/sound_names.gd`,
   Teil B = `scripts/audio/sound_pool.gd` (Klasse `SoundPool`, Pool von 8 Playern),
   Teil C = `autoload/audio_manager.gd` (Autoload, nutzt `SoundPool`).
-- **Status:** `[ ]`
+- **Status:** `[x]`
 
 ### T41 – Platzhalter-Sounds erzeugen
 - **Ziel:** 9 WAV-Dateien per Skript.
