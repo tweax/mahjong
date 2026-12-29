@@ -23,9 +23,11 @@ func _ready() -> void:
 
 ## Handler: Der Button "Spiel starten" wurde geklickt.
 func _on_start_game_button_pressed() -> void:
+	AudioManager.play_sfx(SoundNames.SFX_CLICK)  # T40: Menue-Klick-Geraeusch.
 	SceneRouter.go_to_game()
 
 
 ## Handler: Der Button "Einstellungen" wurde geklickt.
 func _on_settings_button_pressed() -> void:
+	AudioManager.play_sfx(SoundNames.SFX_CLICK)  # T40: Menue-Klick-Geraeusch.
 	SceneRouter.go_to_settings()

@@ -250,6 +250,7 @@ func _aktualisiere_knoepfe() -> void:
 ## wird dessen Hervorhebung zuerst zurückgesetzt.
 ## [param stein] Der neu gewählte Stein.
 func _on_stein_gewaehlt(stein: Tile) -> void:
+	AudioManager.play_sfx(SoundNames.SFX_SELECT)  # T40: Klick-Geraeusch.
 	# Den alten gewählten Stein (falls einer) wieder auf FREE setzen.
 	if _gewaehlter_stein != null:
 		var alte_view: TileView = _view_von(_gewaehlter_stein)
@@ -276,6 +277,7 @@ func _on_stein_abgewaehlt(stein: Tile) -> void:
 ## [param alter_stein] Der zuerst gewählte Stein.
 ## [param neuer_stein] Der neu geklickte Stein (jetzt gewählt).
 func _on_auswahl_ungueltig(alter_stein: Tile, neuer_stein: Tile) -> void:
+	AudioManager.play_sfx(SoundNames.SFX_INVALID)  # T40: Fehler-Geraeusch.
 	var alte_view: TileView = _view_von(alter_stein)
 	if alte_view != null:
 		alte_view.set_visual_state(TileView.VisualState.FREE)
@@ -290,6 +292,7 @@ func _on_auswahl_ungueltig(alter_stein: Tile, neuer_stein: Tile) -> void:
 ## [param stein_a] Der erste Stein des Paares.
 ## [param stein_b] Der zweite Stein des Paares.
 func _on_paar_entfernt(stein_a: Tile, stein_b: Tile) -> void:
+	AudioManager.play_sfx(SoundNames.SFX_MATCH)  # T40: Erfolgs-Geraeusch.
 	_gewaehlter_stein = null
 	_fade_starten(stein_a)
 	_fade_starten(stein_b)
@@ -305,6 +308,7 @@ func _on_paar_entfernt(stein_a: Tile, stein_b: Tile) -> void:
 ## [param stein_a] Der erste zurückgekommene Stein.
 ## [param stein_b] Der zweite zurückgekommene Stein.
 func _on_undo_zurueck(stein_a: Tile, stein_b: Tile) -> void:
+	AudioManager.play_sfx(SoundNames.SFX_UNDO)  # T40: Undo-Geraeusch.
 	_gewaehlter_stein = null
 	_fade_abbrechen(stein_a)
 	_fade_abbrechen(stein_b)
@@ -332,6 +336,7 @@ func _fade_abbrechen(Stein: Tile) -> void:
 ## bestehenden Views stehen und bekommen über refresh_textures() (K30)
 ## einfach ihre neuen Texturen.
 func _on_brett_gemischt() -> void:
+	AudioManager.play_sfx(SoundNames.SFX_SHUFFLE)  # T40: Misch-Geraeusch.
 	_gewaehlter_stein = null
 	# Ein aktiver Hinweis und eine alte Färbung dürfen die gemischte
 	# Partie nicht mehr betreffen.
@@ -410,6 +415,7 @@ func _notification(was: int) -> void:
 func _on_spiel_beendet(ergebnis: Dictionary) -> void:
 	GameEvents.game_finished.emit(ergebnis)
 	if bool(ergebnis["won"]):
+		AudioManager.play_sfx(SoundNames.SFX_WIN)  # T40: Sieg-Geraeusch.
 		_end_dialog.show_win(ergebnis)
 
 
@@ -463,6 +469,7 @@ func _view_von(stein: Tile) -> TileView:
 ## [param stein_a] Der erste Hinweis-Stein.
 ## [param stein_b] Der zweite Hinweis-Stein.
 func _on_hinweis_gezeigt(stein_a: Tile, stein_b: Tile) -> void:
+	AudioManager.play_sfx(SoundNames.SFX_HINT)  # T40: Hinweis-Geraeusch.
 	# Erst einen alten Hinweis verwerfen (Timer + Markierung), dann die
 	# neuen Steine markieren.
 	_hinweis_beenden()
@@ -513,6 +520,7 @@ func _hinweis_beenden() -> void:
 ## die Übersetzungen kommen (T42), erscheint der Schlüssel selbst -
 ## genau wie bei allen anderen HUD-Texten auch.
 func _on_kein_zug_moeglich() -> void:
+	AudioManager.play_sfx(SoundNames.SFX_LOSE)  # T40: Festfahr-Geraeusch.
 	_hud.show_message(tr("HUD_KEIN_ZUG"))
 
 

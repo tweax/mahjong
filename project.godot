@@ -21,6 +21,7 @@ GameEvents="*res://autoload/game_events.gd"
 SceneRouter="*res://autoload/scene_router.gd"
 ThemeManager="*res://autoload/theme_manager.gd"
 SettingsManager="*res://autoload/settings_manager.gd"
+AudioManager="*res://autoload/audio_manager.gd"
 
 [display]
 
